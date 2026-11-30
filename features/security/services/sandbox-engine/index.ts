@@ -38,15 +38,22 @@ export class SandboxEngine {
       throw new Error('Sandbox target is required.');
     }
 
-    const simplified = target.replace(/\\/g, '/');
-    const traversal = simplified.includes('../') || simplified.includes('..\\') || simplified === '..';
-    if (traversal || simplified.startsWith('/')) {
+    const simplified = target.trim().replace(/\\/g, '/');
+    const hasTraversal = simplified.includes('../') || simplified.includes('..\\') || simplified === '..' || simplified.split('/').includes('..');
+    const root = this.normalizeRoot(this.root);
+
+    if (hasTraversal) {
       throw new Error(`Sandbox violation: target escapes the sandbox root: ${target}`);
     }
 
-    const anchored = `${this.root.replace(/\/$/, '')}/${simplified.replace(/^\//, '')}`;
-    const canonical = anchored.replace(/\/+/g, '/');
-    if (!canonical.startsWith(`${this.root.replace(/\/$/, '')}/`) && canonical !== this.root) {
+    let canonical = simplified;
+    if (simplified.startsWith('/')) {
+      canonical = simplified.replace(/\/+/g, '/');
+    } else {
+      canonical = `${root}/${simplified.replace(/^\//, '')}`.replace(/\/+/g, '/');
+    }
+
+    if (!canonical.startsWith(`${root}/`) && canonical !== root) {
       throw new Error(`Sandbox violation: target escapes the sandbox root: ${target}`);
     }
     return canonical;

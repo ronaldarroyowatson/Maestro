@@ -4,6 +4,12 @@
 
 ### Added
 
+- Added Maestro `0.7.1` bugfix release artifacts:
+  - Bumped package, Otto module manifest, Otto module index, and Maestro payload metadata to `0.7.1`.
+  - Added AI Center and Otto notification persistence.
+  - Added collapsible, auto-fit, drag-reorder, resize, and persisted layout controls.
+  - Fixed Runtime Status starting collapsed or with an invalid persisted small size.
+  - Added live Ollama model rescanning and AI inventory verification.
 - Added sandbox, audit, and approval enforcement modules for controlled AI execution:
   - `features/security/index.ts`
   - `features/security/services/sandbox-engine/index.ts`
@@ -16,9 +22,6 @@
   - `otto-history-engine`
   - `otto-ai-security-engine`
 - Bumped Maestro version to `0.7.0` and synchronized Otto module metadata.
-
-### Added
-
 - Added the first concrete Otto-first graph service implementation:
   - `features/node-graph/services/graph-service/index.ts`
   - `features/node-graph/tests/graph-service.test.ts`
@@ -276,7 +279,7 @@
 - Updated installer workflows to embed Otto runtime components and publish durable `latest` release assets with idempotent GitHub CLI upload/create logic.
 - Updated installer docs and durable URL docs to include MSI/DEB/RPM targets.
 
-### Added
+### Documentation and Contracts
 
 - Added Otto integration discovery and planning docs:
   - `docs/maestro-current-state.md`

@@ -12,9 +12,10 @@
     "enableOttoNodeEngine": false
   },
   "availableViews": [
+    "settings",
     "install-status",
     "workflow-builder",
-    "ai-discovery",
+    "ai-center",
     "runtime-monitor",
     "registry-browser",
     "node-graph",

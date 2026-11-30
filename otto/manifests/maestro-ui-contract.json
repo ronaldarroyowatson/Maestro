@@ -15,6 +15,12 @@
   },
   "pages": [
     {
+      "id": "maestro.settings",
+      "label": "Settings",
+      "route": "/maestro/settings",
+      "panel": "settings"
+    },
+    {
       "id": "maestro.install-status",
       "label": "Install Status",
       "route": "/maestro/install-status",
@@ -45,10 +51,10 @@
       "panel": "registry-browser"
     },
     {
-      "id": "maestro.ai-discovery",
-      "label": "AI Discovery",
-      "route": "/maestro/ai-discovery",
-      "panel": "ai-discovery"
+      "id": "maestro.ai-center",
+      "label": "AI Center",
+      "route": "/maestro/ai-center",
+      "panel": "ai-center"
     },
     {
       "id": "maestro.node-graph",

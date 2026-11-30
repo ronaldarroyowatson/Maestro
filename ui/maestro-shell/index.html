@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Maestro</title>
+    <link rel="stylesheet" href="/ui/maestro-shell/styles.css" />
+  </head>
+  <body>
+    <div id="otto-toast-host" class="otto-toast-host" aria-live="polite" aria-atomic="true"></div>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-mark">M</div>
+          <div>
+            <strong>Maestro</strong>
+            <small>Runtime Console</small>
+          </div>
+        </div>
+        <nav id="nav"></nav>
+      </aside>
+
+      <main class="main-panel">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">Operational status</p>
+            <h1 id="page-title">Install Status</h1>
+          </div>
+          <button id="page-action" class="primary" hidden></button>
+        </header>
+
+        <section class="hero">
+          <div class="status-card ok">
+            <span class="label">Platform</span>
+            <strong>Maestro + Otto</strong>
+          </div>
+          <div class="status-card ok">
+            <span class="label">Installer</span>
+            <strong>Validation passed</strong>
+          </div>
+          <div class="status-card warn">
+            <span class="label">Permission mode</span>
+            <strong>Manual</strong>
+          </div>
+        </section>
+
+        <section class="content-grid">
+          <article id="panel-summary" class="panel panel-lg" data-layout-id="panel-summary"></article>
+          <article class="panel" id="runtime-health" data-layout-id="runtime-health">
+            <h2>Runtime health</h2>
+            <ul class="metrics">
+              <li><span>Node engine</span><strong>online</strong></li>
+              <li><span>Sandbox</span><strong>isolated</strong></li>
+              <li><span>History</span><strong>checkpointed</strong></li>
+              <li><span>Security</span><strong>enforced</strong></li>
+            </ul>
+          </article>
+          <article class="panel" id="node-graph" data-layout-id="node-graph">
+            <h2>Node graph</h2>
+            <div class="graph-preview">
+              <div class="node start">A</div>
+              <div class="edge"></div>
+              <div class="node mid">B</div>
+              <div class="edge"></div>
+              <div class="node end">C</div>
+            </div>
+          </article>
+        </section>
+      </main>
+    </div>
+
+    <script type="module" src="/ui/maestro-shell/app.js"></script>
+  </body>
+</html>

@@ -4,6 +4,11 @@
   "section": "Maestro",
   "entries": [
     {
+      "id": "maestro.settings",
+      "label": "Settings",
+      "panel": "settings"
+    },
+    {
       "id": "maestro.install-status",
       "label": "Install Status",
       "panel": "install-status"
@@ -29,9 +34,9 @@
       "panel": "registry-browser"
     },
     {
-      "id": "maestro.ai-discovery",
-      "label": "AI Discovery",
-      "panel": "ai-discovery"
+      "id": "maestro.ai-center",
+      "label": "AI Center",
+      "panel": "ai-center"
     },
     {
       "id": "maestro.node-graph",

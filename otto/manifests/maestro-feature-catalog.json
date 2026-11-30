@@ -5,6 +5,15 @@
   "entryFeature": "maestro.install-status",
   "features": [
     {
+      "id": "maestro.settings",
+      "label": "Settings",
+      "route": "/maestro/settings",
+      "panel": "settings",
+      "category": "settings",
+      "status": "stable",
+      "description": "Manage layout preferences, restore defaults, and persist user settings."
+    },
+    {
       "id": "maestro.install-status",
       "label": "Install Status",
       "route": "/maestro/install-status",
@@ -50,13 +59,13 @@
       "description": "Explores discovered resources, versions, health, and capability metadata."
     },
     {
-      "id": "maestro.ai-discovery",
-      "label": "AI Discovery",
-      "route": "/maestro/ai-discovery",
-      "panel": "ai-discovery",
+      "id": "maestro.ai-center",
+      "label": "AI Center",
+      "route": "/maestro/ai-center",
+      "panel": "ai-center",
       "category": "discovery",
       "status": "preview",
-      "description": "Runs discovery scans, reports status/logs, and groups discovered resources by type."
+      "description": "Runs local AI discovery and browses persisted AI resources and details in one view."
     },
     {
       "id": "maestro.node-graph",

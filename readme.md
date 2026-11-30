@@ -4,12 +4,17 @@ Maestro is the orchestration runtime for graph-based workflows, provider discove
 
 ## Project status
 
-This repository has completed the contract-first runtime foundation phase and moved into lifecycle hardening and governance validation:
+This repository has completed the contract-first runtime foundation phase and moved into product validation and live runtime stabilization:
 
 - Otto remains the external platform/service backbone.
 - Maestro owns orchestration contracts, graph/runtime services, workflow routing logic, and security/governance enforcement.
 - Commands, CLI/API exposure, and UI registration remain routed through Otto's command-service layer rather than being implemented ad hoc in Maestro.
 - The security boundary for sandboxed execution, approval validation, and recoverability is now part of the runtime contract.
+- A live local UI shell is now running at <http://localhost:3000> and exposes health, validation, and sandbox-probe endpoints backed by real runtime logic.
+- The AI Discovery tab now runs a real read-only local scan through `POST /api/discovery/scan` and displays detected resources and registry/graph counts.
+- AI discovery results persist in `runtime/discovery-inventory.json`; the AI Tools tab reads the saved inventory across navigation and exposes per-resource details.
+- Install Status, Diagnostics, Logs, and Telemetry are grouped under Settings, and tab-specific commands replace the former generic validation button.
+- The sandbox path validator was corrected to allow valid in-scope absolute paths while still blocking traversal and escape attempts; this was verified by the passing security and UI validation suite.
 - Feature wiring is being continuously validated with automated tests across the runtime, discovery, provider, workflow, and security surfaces.
 
 ## Validation status
@@ -19,6 +24,9 @@ Current verification evidence is complete and working:
 - `npm test` passes for Maestro and the Otto node/sandbox/history/security repos.
 - `npm run build` passes for the same set of repositories.
 - The security path, approval workflow, and recovery/snapshot logic are covered by automated tests and are ready to be kept in CI.
+- The Windows product packaging path is confirmed working: a portable ZIP and MSI build path are generated from a staged install bundle, and the final build produced both `Maestro-Windows-Portable.zip` and `Maestro-Windows-Installer.msi` successfully after fixing staging recursion and WiX EULA handling.
+- First-run defaults are defined as Manual mode with a persisted permission profile for filesystem, git, network, tool, MCP, and repository access.
+- Maestro `0.7.1` includes the bugfix UI pass for AI Center, Otto notifications, persistent panel layout, and Runtime Status startup stability.
 
 ## Why this repo exists
 
