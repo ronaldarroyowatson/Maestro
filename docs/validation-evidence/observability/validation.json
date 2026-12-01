@@ -1,0 +1,41 @@
+{
+  "ok": true,
+  "capturedAt": "2026-11-30T23:42:37.689Z",
+  "baseUrl": "http://localhost:3000",
+  "captures": [
+    {
+      "label": "Diagnostics",
+      "file": "D:\\OneDrive\\Documents\\GitHub\\Maestro\\docs\\validation-evidence\\observability\\diagnostics.png",
+      "selector": ".diagnostic-package",
+      "title": "Diagnostics",
+      "matchedElements": 7,
+      "panelOverflow": false,
+      "packageOverflowCount": 0
+    },
+    {
+      "label": "Telemetry",
+      "file": "D:\\OneDrive\\Documents\\GitHub\\Maestro\\docs\\validation-evidence\\observability\\telemetry.png",
+      "selector": ".telemetry-card",
+      "title": "Telemetry",
+      "matchedElements": 6,
+      "panelOverflow": false,
+      "packageOverflowCount": 0
+    },
+    {
+      "label": "Logs",
+      "file": "D:\\OneDrive\\Documents\\GitHub\\Maestro\\docs\\validation-evidence\\observability\\logs.png",
+      "selector": ".settings-form",
+      "title": "Logs",
+      "matchedElements": 1,
+      "panelOverflow": false,
+      "packageOverflowCount": 0
+    }
+  ],
+  "layoutIssues": [],
+  "exceptions": [],
+  "uiState": {
+    "page": "Logs",
+    "logControls": true,
+    "exceptions": []
+  }
+}

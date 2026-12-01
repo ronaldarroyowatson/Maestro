@@ -20,7 +20,7 @@ Repository foundation, security boundary validation, productization, and live ru
 - Verified a live discovery scan on Windows detected 3 resources, 4 registry entries, 4 graph nodes, and 3 graph edges.
 - Added persistent AI discovery inventory storage at `runtime/discovery-inventory.json`.
 - Added an AI Tools browser with resource cards and drill-down details for location, status, disk usage, memory availability, and discovery metadata.
-- Completed the 0.7.1 bugfix UI pass: AI Center, persistent Otto notifications, Settings layout persistence, collapsible panels, drag/resize controls, and Runtime Status layout recovery.
+- Completed the 0.7.2 bugfix UI pass: AI Center, persistent Otto notifications, Settings layout persistence, collapsible panels, drag/resize controls, Runtime Status layout recovery, and Diagnostics layout overflow hardening.
 
 ## Near-Term Priorities
 

@@ -3,7 +3,7 @@
   "contractId": "maestro-otto-ui-contract",
   "version": "1.0.0",
   "runtime": "maestro",
-  "entryPageId": "maestro.install-status",
+  "entryPageId": "maestro.runtime-status",
   "source": {
     "navigation": "ui/navigation/maestro-panels.json",
     "nodeGraphs": "ui/nodes/maestro-node-graphs.json",
@@ -19,12 +19,6 @@
       "label": "Settings",
       "route": "/maestro/settings",
       "panel": "settings"
-    },
-    {
-      "id": "maestro.install-status",
-      "label": "Install Status",
-      "route": "/maestro/install-status",
-      "panel": "install-status"
     },
     {
       "id": "maestro.workflow-builder",
@@ -55,6 +49,12 @@
       "label": "AI Center",
       "route": "/maestro/ai-center",
       "panel": "ai-center"
+    },
+    {
+      "id": "maestro.ai-discovery",
+      "label": "AI Discovery",
+      "route": "/maestro/ai-discovery",
+      "panel": "ai-discovery"
     },
     {
       "id": "maestro.node-graph",

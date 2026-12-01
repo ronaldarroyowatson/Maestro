@@ -54,7 +54,7 @@ export function validateMaestroOttoModuleDefinition(repoRoot: string): {
     problems.push(`Unexpected runtime '${definition.runtime}'. Expected 'maestro'.`);
   }
 
-  if (definition.entryRoute !== '/maestro/install-status') {
+  if (definition.entryRoute !== '/maestro/runtime-status') {
     problems.push(`Unexpected entryRoute '${definition.entryRoute}'.`);
   }
 

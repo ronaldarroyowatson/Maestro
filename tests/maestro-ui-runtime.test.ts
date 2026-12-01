@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
+import http from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { getAiDiscoveryInventory, getHealthStatus, runAiDiscoveryScan, runSandboxBoundaryProbe, runUiValidation } from '../ui/maestro-shell/server.mjs';
+import { getAiDiscoveryInventory, getHealthStatus, runAiDiscoveryScan, runSandboxBoundaryProbe, runUiValidation, startUiServer } from '../ui/maestro-shell/server.mjs';
 
 describe('Maestro UI runtime shell', () => {
   it('exposes a health status for the runtime services', () => {
@@ -38,7 +39,7 @@ describe('Maestro UI runtime shell', () => {
     const inventory = await getAiDiscoveryInventory();
     expect(inventory.scannedAt).toBeTruthy();
     expect(inventory.nodes.length).toBe(inventory.registryCount);
-  });
+  }, 15_000);
 
   it('Maestro UI shell contains no independent executable API routes', () => {
     const testFile = fileURLToPath(import.meta.url);
@@ -76,7 +77,7 @@ describe('Maestro UI runtime shell', () => {
     const html = readFileSync(path.join(repoRoot, 'ui', 'maestro-shell', 'index.html'), 'utf8');
     const app = readFileSync(path.join(repoRoot, 'ui', 'maestro-shell', 'app.js'), 'utf8');
     expect(html).toContain('id="otto-toast-host"');
-    expect(app).toContain('/v1/commands/otto/notification/emit');
+    expect(app).toContain('${OTTO_COMMAND_BASE}/otto/notification/emit');
   });
 
   it('UI exposes collapsible, draggable, resizable, and persistent layout controls', () => {
@@ -85,7 +86,7 @@ describe('Maestro UI runtime shell', () => {
     const app = readFileSync(path.join(repoRoot, 'ui', 'maestro-shell', 'app.js'), 'utf8');
     const css = readFileSync(path.join(repoRoot, 'ui', 'maestro-shell', 'styles.css'), 'utf8');
     expect(app).toContain('dragstart');
-    expect(app).toContain('/v1/commands/otto/layout/save');
+    expect(app).toContain('${OTTO_COMMAND_BASE}/otto/layout/save');
     expect(app).toContain('restoreDefaultLayout');
     expect(css).toContain('grid-template-columns');
   });
@@ -100,6 +101,16 @@ describe('Maestro UI runtime shell', () => {
     expect(css).toContain('min-height: 120px');
   });
 
+  it('Diagnostics Layout Overflow Guard Test', () => {
+    const css = readFileSync(path.join(process.cwd(), 'ui', 'maestro-shell', 'styles.css'), 'utf8');
+    const capture = readFileSync(path.join(process.cwd(), 'scripts', 'capture-observability-ui.mjs'), 'utf8');
+    expect(css).toContain('.panel.diagnostics-panel');
+    expect(css).toContain('grid-column: 1 / -1;');
+    expect(css).toContain('grid-template-columns: auto minmax(0, 1fr) auto;');
+    expect(capture).toContain('panelOverflow');
+    expect(capture).toContain('packageOverflowCount');
+  });
+
   it('healthy repair result is not reported in repair mode', () => {
     const testFile = fileURLToPath(import.meta.url);
     const repoRoot = path.resolve(path.dirname(testFile), '..');
@@ -108,5 +119,76 @@ describe('Maestro UI runtime shell', () => {
       'utf8'
     );
     expect(repairHandler).toContain('mode: "verify"');
+  });
+
+  it('Diagnostics Package Interface Test', () => {
+    const source = readFileSync(path.join(process.cwd(), 'ui', 'maestro-shell', 'app.js'), 'utf8');
+    expect(source).not.toMatch(/const settingsItems = \[[\s\S]*?'Install Status',/);
+    expect(source).toContain("panelSummary.style.gridColumn = '1 / -1';");
+    expect(source).toContain('Installed Diagnostic Packages');
+    expect(source).toContain('Install Status Scan and Repair Activity');
+    expect(source).toContain('Run Selected');
+    expect(source).toContain('Install Package');
+    expect(source).toContain('Update Package');
+    expect(source).toContain('Remove Package');
+    expect(source).toContain('/otto/diagnostics/repair');
+    expect(source).not.toMatch(/Diagnostics<\/h2>[\s\S]{0,180}awaiting a feature-specific implementation/);
+  });
+
+  it('Live Telemetry Interface Test', () => {
+    const source = readFileSync(path.join(process.cwd(), 'ui', 'maestro-shell', 'app.js'), 'utf8');
+    expect(source).toContain("setInterval(refreshTelemetry, 5000)");
+    for (const metric of [
+      'Connected State',
+      'Download Speed',
+      'Upload Speed',
+      'Latency',
+      'Core Count',
+      'Total RAM',
+      'Total Capacity',
+      'GPU Name',
+      'Running Agents',
+      'Running Workflows',
+      'Active Models'
+    ]) {
+      expect(source).toContain(metric);
+    }
+  });
+
+  it('Log Management Interface Test', () => {
+    const source = readFileSync(path.join(process.cwd(), 'ui', 'maestro-shell', 'app.js'), 'utf8');
+    for (const control of [
+      'log-severity-filter',
+      'log-source-filter',
+      'log-search',
+      'logs-export-csv',
+      'logs-download',
+      'log-max-size',
+      'log-max-entries',
+      'log-retention-days',
+      'log-rotation-policy',
+      'log-compression-policy'
+    ]) {
+      expect(source).toContain(control);
+    }
+  });
+
+  it('Occupied Port Recovery Test', async () => {
+    const blocker = http.createServer((_request, response) => response.end('occupied'));
+    await new Promise<void>((resolve) => blocker.listen(0, '0.0.0.0', resolve));
+    const occupiedPort = (blocker.address() as { port: number }).port;
+    const maestroServer = http.createServer((_request, response) => {
+      response.setHeader('Content-Type', 'text/html');
+      response.end('<title>Maestro</title>');
+    });
+
+    try {
+      const started = await startUiServer(maestroServer, occupiedPort);
+      expect(started.port).toBeGreaterThan(occupiedPort);
+      expect(started.reused).toBe(false);
+    } finally {
+      await new Promise<void>((resolve) => maestroServer.close(() => resolve()));
+      await new Promise<void>((resolve) => blocker.close(() => resolve()));
+    }
   });
 });

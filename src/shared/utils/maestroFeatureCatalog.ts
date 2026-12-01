@@ -10,15 +10,6 @@ export interface MaestroFeature {
 
 export const MAESTRO_FEATURE_CATALOG: MaestroFeature[] = [
   {
-    id: 'maestro.install-status',
-    label: 'Install Status',
-    route: '/maestro/install-status',
-    panel: 'install-status',
-    category: 'install',
-    status: 'stable',
-    description: 'Tracks install state and Otto bootstrap health.'
-  },
-  {
     id: 'maestro.runtime-status',
     label: 'Runtime Status',
     route: '/maestro/runtime-status',
@@ -115,5 +106,5 @@ export function getMaestroFeatureCatalog(): MaestroFeature[] {
 }
 
 export function getMaestroEntryFeature(): MaestroFeature {
-  return getMaestroFeatureCatalog().find((feature) => feature.id === 'maestro.install-status') ?? MAESTRO_FEATURE_CATALOG[0];
+  return getMaestroFeatureCatalog().find((feature) => feature.id === 'maestro.runtime-status') ?? MAESTRO_FEATURE_CATALOG[0];
 }

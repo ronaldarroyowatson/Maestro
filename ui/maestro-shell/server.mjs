@@ -12,7 +12,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const repoRoot = path.resolve(__dirname, '..', '..');
 const runtimeRoot = path.join(repoRoot, 'runtime');
-const port = Number(process.env.PORT || 3000);
+const preferredPort = Number(process.env.PORT || 3000);
 
 const mimeTypes = {
   '.html': 'text/html; charset=utf-8',
@@ -199,10 +199,79 @@ const server = http.createServer(async (req, res) => {
   res.end(fileBuffer);
 });
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  server.listen(port, '0.0.0.0', () => {
-    console.log(`Maestro UI shell running at http://localhost:${port}`);
+function canStartOnPort(serverInstance, port) {
+  return new Promise((resolve) => {
+    const onError = (error) => {
+      serverInstance.off('listening', onListening);
+      resolve({ ok: false, error });
+    };
+    const onListening = () => {
+      serverInstance.off('error', onError);
+      resolve({ ok: true });
+    };
+    serverInstance.once('error', onError);
+    serverInstance.once('listening', onListening);
+    serverInstance.listen(port, '0.0.0.0');
   });
+}
+
+async function probeExistingMaestro(port) {
+  return await new Promise((resolve) => {
+    const request = http.get({ host: '127.0.0.1', port, path: '/', timeout: 1000 }, (response) => {
+      let content = '';
+      response.setEncoding('utf8');
+      response.on('data', (chunk) => {
+        content += chunk;
+      });
+      response.on('end', () => {
+        resolve(response.statusCode === 200 && /<title>Maestro<\/title>/i.test(content));
+      });
+    });
+    request.on('timeout', () => request.destroy(new Error('Port probe timed out')));
+    request.on('error', () => resolve(false));
+  });
+}
+
+async function registerUiPort(port, reused) {
+  await fs.mkdir(runtimeRoot, { recursive: true });
+  await fs.writeFile(
+    path.join(runtimeRoot, 'maestro-ui-port.json'),
+    JSON.stringify({ port, reused, registeredAt: new Date().toISOString() }, null, 2),
+    'utf8'
+  );
+}
+
+export async function startUiServer(serverInstance = server, preferred = preferredPort) {
+  if (!Number.isInteger(preferred) || preferred < 1 || preferred > 65535) {
+    throw new Error(`Invalid preferred port: ${preferred}`);
+  }
+
+  for (let offset = 0; offset < 20; offset += 1) {
+    const candidate = preferred + offset;
+    if (candidate > 65535) break;
+    const attempt = await canStartOnPort(serverInstance, candidate);
+    if (attempt.ok) {
+      await registerUiPort(candidate, false);
+      return { server: serverInstance, port: candidate, reused: false, url: `http://localhost:${candidate}` };
+    }
+    if (attempt.error?.code !== 'EADDRINUSE') {
+      throw attempt.error;
+    }
+    if (await probeExistingMaestro(candidate)) {
+      await registerUiPort(candidate, true);
+      return { server: null, port: candidate, reused: true, url: `http://localhost:${candidate}` };
+    }
+  }
+  throw new Error(`No available Maestro UI port found from ${preferred} through ${preferred + 19}.`);
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const started = await startUiServer();
+  console.log(
+    started.reused
+      ? `Maestro UI shell already running at ${started.url}`
+      : `Maestro UI shell running at ${started.url}`
+  );
 }
 
 export { server };

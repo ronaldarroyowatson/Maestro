@@ -141,6 +141,7 @@ export class AiSecurityEngine {
   createApproval(action: SandboxAction, userId: string): SecurityApproval {
     const nonce = randomUUID();
     const subject = `${action.agentId}:${action.actionType}:${action.target}`;
+    const expiresAt = Date.now() + 600_000;
     const signatureData = JSON.stringify({
       userId,
       subject,
@@ -148,7 +149,7 @@ export class AiSecurityEngine {
       target: action.target,
       nonce,
       scope: action.scope ?? [],
-      expiresAt: Date.now() + 600_000
+      expiresAt
     });
     const signature = createHash('sha256').update(signatureData).digest('hex');
     return {
@@ -157,7 +158,7 @@ export class AiSecurityEngine {
       subject,
       action: action.actionType,
       nonce,
-      expiresAt: Date.now() + 600_000,
+      expiresAt,
       scope: action.scope ?? [],
       signature
     };

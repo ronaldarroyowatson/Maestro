@@ -9,11 +9,6 @@
       "panel": "settings"
     },
     {
-      "id": "maestro.install-status",
-      "label": "Install Status",
-      "panel": "install-status"
-    },
-    {
       "id": "maestro.runtime-status",
       "label": "Runtime Status",
       "panel": "runtime-status"
@@ -37,6 +32,11 @@
       "id": "maestro.ai-center",
       "label": "AI Center",
       "panel": "ai-center"
+    },
+    {
+      "id": "maestro.ai-discovery",
+      "label": "AI Discovery",
+      "panel": "ai-discovery"
     },
     {
       "id": "maestro.node-graph",

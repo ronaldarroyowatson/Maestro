@@ -4,8 +4,17 @@
 
 ### Added
 
-- Added Maestro `0.7.1` bugfix release artifacts:
-  - Bumped package, Otto module manifest, Otto module index, and Maestro payload metadata to `0.7.1`.
+- Added end-user observability operations to the Maestro UI:
+  - Seven executable Otto diagnostic packages with run, install, update, and remove controls.
+  - Added Install Status as a Diagnostics package so install scans and repair attempts are visible in one window.
+  - Hardened Diagnostics panel autosizing/containment to prevent package card overflow and clipping.
+  - Live auto-refreshing network, CPU, memory, storage, GPU, and runtime telemetry.
+  - Log severity/source/search filters, CSV/JSONL export, and persisted retention settings.
+  - Otto command-service schemas and handlers for diagnostics, telemetry, and log policies.
+  - Automated Maestro UI and Otto server port reuse/fallback registration.
+  - Browser-validated screenshots and machine-readable observability evidence, including overflow regression checks.
+- Added Maestro `0.7.2` bugfix release artifacts:
+  - Bumped package, Otto module manifest, Otto module index, and Maestro payload metadata to `0.7.2`.
   - Added AI Center and Otto notification persistence.
   - Added collapsible, auto-fit, drag-reorder, resize, and persisted layout controls.
   - Fixed Runtime Status starting collapsed or with an invalid persisted small size.

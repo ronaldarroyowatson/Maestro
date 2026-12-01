@@ -26,7 +26,7 @@ Current verification evidence is complete and working:
 - The security path, approval workflow, and recovery/snapshot logic are covered by automated tests and are ready to be kept in CI.
 - The Windows product packaging path is confirmed working: a portable ZIP and MSI build path are generated from a staged install bundle, and the final build produced both `Maestro-Windows-Portable.zip` and `Maestro-Windows-Installer.msi` successfully after fixing staging recursion and WiX EULA handling.
 - First-run defaults are defined as Manual mode with a persisted permission profile for filesystem, git, network, tool, MCP, and repository access.
-- Maestro `0.7.1` includes the bugfix UI pass for AI Center, Otto notifications, persistent panel layout, and Runtime Status startup stability.
+- Maestro `0.7.2` includes the bugfix UI pass for AI Center, Otto notifications, persistent panel layout, Runtime Status startup stability, and Diagnostics layout overflow hardening.
 
 ## Why this repo exists
 

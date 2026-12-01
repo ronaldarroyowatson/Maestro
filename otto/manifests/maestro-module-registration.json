@@ -4,10 +4,9 @@
   "displayName": "Maestro",
   "category": "runtime",
   "modulePackage": "otto/modules/maestro/manifest.json",
-  "entryRoute": "/maestro/install-status",
+  "entryRoute": "/maestro/runtime-status",
   "uiContract": "otto/manifests/maestro-ui-contract.json",
   "panels": [
-    "install-status",
     "runtime-status",
     "workflow-builder",
     "ai-discovery",

@@ -8,6 +8,7 @@ This directory contains repository-level architecture, design, validation, and o
 - [../ROADMAP.md](../ROADMAP.md)
 - [../CHANGELOG.md](../CHANGELOG.md)
 - [adr/0001-repository-purpose.md](adr/0001-repository-purpose.md)
+- [observability-ui-validation.md](observability-ui-validation.md)
 
 ## ADRs
 

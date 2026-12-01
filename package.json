@@ -1,6 +1,6 @@
 {
     "name": "maestro",
-    "version": "0.7.1",
+    "version": "0.7.2",
     "private": true,
     "type": "module",
     "scripts": {
@@ -22,6 +22,7 @@
         "validate:ai-discovery-continuous": "node --import tsx ./scripts/validate-continuous-ai-discovery.ts",
         "validate:phase-i-end-to-end": "node --import tsx ./scripts/validate-phase-i-end-to-end.ts",
         "verify:product-features": "node --import tsx ./scripts/verify-maestro-product-features.ts",
+        "capture:observability-evidence": "node ./scripts/capture-observability-ui.mjs",
         "ui:serve": "node --import tsx ./ui/maestro-shell/server.mjs"
     },
     "dependencies": {

@@ -42,7 +42,7 @@ export function validateMaestroModuleRegistration(repoRoot: string): {
     problems.push(`Unexpected modulePackage '${registration.modulePackage}'. Expected 'otto/modules/maestro/manifest.json'.`);
   }
 
-  if (registration.entryRoute !== '/maestro/install-status') {
+  if (registration.entryRoute !== '/maestro/runtime-status') {
     problems.push(`Unexpected entryRoute '${registration.entryRoute}'.`);
   }
 

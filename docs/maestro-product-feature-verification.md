@@ -1,6 +1,6 @@
 # Maestro Product Feature Verification
 
-Executed: 2026-11-30T01:19:16.392Z
+Executed: 2026-11-30T04:44:11.081Z
 
 Failures: 0
 
@@ -17,6 +17,7 @@ PASS - All executable verification checks passed.
 - Runtime Monitor: preview (runtime) - /maestro/runtime-monitor
 - Registry Browser: preview (registry) - /maestro/registry-browser
 - AI Center: preview (discovery) - /maestro/ai-center
+- AI Discovery: legacy (discovery) - /maestro/ai-discovery
 - Node Graph: preview (workflow) - /maestro/node-graph
 - Execution Timeline: preview (runtime) - /maestro/execution-timeline
 - Diagnostics: preview (diagnostics) - /maestro/diagnostics

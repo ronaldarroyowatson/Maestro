@@ -10,7 +10,6 @@ const navItems = [
 
 const settingsItems = [
   'Settings',
-  'Install Status',
   'Diagnostics',
   'Logs',
   'Telemetry'
@@ -22,6 +21,24 @@ const panelSummary = document.getElementById('panel-summary');
 const pageAction = document.getElementById('page-action');
 
 let activePage = navItems[0];
+let telemetryRefreshTimer = null;
+let logEntries = [];
+const OTTO_COMMAND_BASE = await resolveOttoCommandBase();
+
+async function resolveOttoCommandBase() {
+  try {
+    const response = await fetch('/runtime/otto-server-port.json', { cache: 'no-store' });
+    if (response.ok) {
+      const registration = await response.json();
+      if (Number.isInteger(registration.port)) {
+        return `http://127.0.0.1:${registration.port}/v1/commands`;
+      }
+    }
+  } catch (error) {
+    console.warn('Otto port registration unavailable; using the preferred port.', error);
+  }
+  return 'http://127.0.0.1:7430/v1/commands';
+}
 
 function setPageAction(label, handler) {
   pageAction.hidden = !label;
@@ -60,7 +77,7 @@ async function saveUserLayout() {
 
   userLayout = { panelOrder, collapsed, sizes };
   try {
-    await fetch('http://127.0.0.1:7430/v1/commands/otto/layout/save', {
+    await fetch(`${OTTO_COMMAND_BASE}/otto/layout/save`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ layout: userLayout })
@@ -96,7 +113,10 @@ function shouldCollapsePanelByDefault(panel) {
 
 function updatePanelCompact(panel) {
   const compact = panel.querySelector(':scope > .panel-compact');
-  if (compact) compact.textContent = compactTextForPanel(panel);
+  const nextText = compactTextForPanel(panel);
+  if (compact && compact.textContent !== nextText) {
+    compact.textContent = nextText;
+  }
 }
 
 function enhancePanel(panel) {
@@ -122,7 +142,7 @@ function enhancePanel(panel) {
   header.appendChild(heading);
   header.appendChild(dragHandle);
   header.appendChild(toggle);
-  panel.insertBefore(header, heading.nextSibling);
+  panel.insertBefore(header, panel.firstChild);
 
   const body = document.createElement('div');
   body.className = 'panel-body';
@@ -198,7 +218,7 @@ function applyUserLayout() {
 
 async function loadUserLayout() {
   try {
-    const response = await fetch('http://127.0.0.1:7430/v1/commands/otto/layout/get');
+    const response = await fetch(`${OTTO_COMMAND_BASE}/otto/layout/get`);
     const payload = await response.json();
     if (response.ok && payload.ok) {
       userLayout = payload.layout || {};
@@ -211,7 +231,7 @@ async function loadUserLayout() {
 
 async function restoreDefaultLayout() {
   try {
-    await fetch('http://127.0.0.1:7430/v1/commands/otto/layout/reset', { method: 'POST' });
+    await fetch(`${OTTO_COMMAND_BASE}/otto/layout/reset`, { method: 'POST' });
     userLayout = {};
     document.querySelectorAll('[data-layout-id]').forEach((panel) => {
       panel.classList.remove('collapsed');
@@ -262,7 +282,7 @@ function showToast(level, title, message) {
 async function emitOttoNotification(level, source, title, message) {
   showToast(level, title, message);
   try {
-    await fetch('http://127.0.0.1:7430/v1/commands/otto/notification/emit', {
+    await fetch(`${OTTO_COMMAND_BASE}/otto/notification/emit`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ level, source, title, message })
@@ -272,7 +292,37 @@ async function emitOttoNotification(level, source, title, message) {
   }
 }
 
+async function ottoRequest(path, options = {}) {
+  const response = await fetch(`${OTTO_COMMAND_BASE}${path}`, options);
+  const payload = await response.json();
+  if (!response.ok || payload.ok === false) {
+    throw new Error(payload.error || `Otto request failed with HTTP ${response.status}`);
+  }
+  return payload;
+}
+
+function postOptions(body = {}) {
+  return {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body)
+  };
+}
+
+function formatStatus(value) {
+  const normalized = String(value || 'not-run').toLowerCase();
+  return `<span class="status-badge ${escapeHtml(normalized)}">${escapeHtml(normalized)}</span>`;
+}
+
+function stopTelemetryRefresh() {
+  if (telemetryRefreshTimer !== null) {
+    window.clearInterval(telemetryRefreshTimer);
+    telemetryRefreshTimer = null;
+  }
+}
+
 function renderGenericPage(label) {
+  stopTelemetryRefresh();
   activePage = label;
   pageTitle.textContent = label;
   setPageAction(null);
@@ -292,7 +342,7 @@ async function runDiscovery() {
   `;
 
   try {
-    const response = await fetch('http://127.0.0.1:7430/v1/commands/ai/discovery/scan', {
+    const response = await fetch(`${OTTO_COMMAND_BASE}/ai/discovery/scan`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: '{}'
@@ -378,7 +428,7 @@ async function renderAiCenter() {
   `;
 
   try {
-    const response = await fetch('http://127.0.0.1:7430/v1/commands/ai/discovery/inventory');
+    const response = await fetch(`${OTTO_COMMAND_BASE}/ai/discovery/inventory`);
     const inventory = await response.json();
     if (!response.ok || !inventory.ok) {
       throw new Error(inventory.error || 'Unable to read AI inventory');
@@ -451,16 +501,6 @@ async function runDiscoveryFromCenter() {
   await renderAiCenter();
 }
 
-function renderInstallStatus() {
-  activePage = 'Install Status';
-  pageTitle.textContent = 'Install Status';
-  setPageAction('Verify & Repair', verifyAndRepairInstall);
-  panelSummary.innerHTML = `
-    <h2>Installation</h2>
-    <p>Maestro runtime shell and Otto integration are installed for this local session.</p>
-  `;
-}
-
 function renderSettingsLayout() {
   activePage = 'Settings';
   pageTitle.textContent = 'Settings';
@@ -495,7 +535,7 @@ async function verifyAndRepairInstall() {
   `;
 
   try {
-    const response = await fetch('http://127.0.0.1:7430/v1/commands/maestro/repair', {
+    const response = await fetch(`${OTTO_COMMAND_BASE}/maestro/repair`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ verifyOnly: false })
@@ -521,6 +561,7 @@ async function verifyAndRepairInstall() {
 }
 
 async function renderLogs() {
+  stopTelemetryRefresh();
   activePage = 'Logs';
   pageTitle.textContent = 'Logs';
   setPageAction('Refresh logs', renderLogs);
@@ -530,36 +571,391 @@ async function renderLogs() {
   `;
 
   try {
-    const response = await fetch('http://127.0.0.1:7430/v1/commands/otto/notification/list?limit=100');
-    const payload = await response.json();
-    if (!response.ok || !payload.ok) {
-      throw new Error(payload.error || 'Unable to load logs');
-    }
-
-    const rows = payload.entries?.length
-      ? payload.entries.map((entry) => `
-          <div class="discovery-resource">
-            <div>
-              <strong>${escapeHtml(entry.title)}</strong>
-              <small>${escapeHtml(entry.level)} · ${escapeHtml(entry.source)} · ${escapeHtml(entry.timestamp)}</small>
-            </div>
-            <code>${escapeHtml(entry.message)}</code>
-          </div>
-        `).join('')
-      : '<p class="muted">No Otto notification entries have been recorded yet.</p>';
-
+    const [logs, policy] = await Promise.all([
+      ottoRequest('/otto/notification/list?limit=500'),
+      ottoRequest('/otto/logs/settings/get')
+    ]);
+    logEntries = logs.entries ?? [];
+    const settings = policy.settings;
     panelSummary.innerHTML = `
-      <h2>Otto Notifications and Logs</h2>
-      <p class="muted">Persisted feedback entries can be retrieved across tabs and sessions.</p>
-      <div class="discovery-results">${rows}</div>
+      <div class="view-heading">
+        <div>
+          <h2>Otto Notifications and Logs</h2>
+          <p class="muted">Search, filter, export, and retain persisted Otto feedback.</p>
+        </div>
+        <div class="button-row">
+          <button id="logs-export-csv" type="button">Export CSV</button>
+          <button id="logs-download" class="primary" type="button">Download</button>
+        </div>
+      </div>
+      <div class="filter-bar">
+        <label>Severity
+          <select id="log-severity-filter">
+            <option value="">All severities</option>
+            <option value="info">Info</option>
+            <option value="success">Success</option>
+            <option value="warning">Warning</option>
+            <option value="error">Error</option>
+          </select>
+        </label>
+        <label>Source
+          <input id="log-source-filter" type="search" placeholder="Filter source" />
+        </label>
+        <label>Search
+          <input id="log-search" type="search" placeholder="Title or message" />
+        </label>
+      </div>
+      <div class="log-result-count" id="log-result-count"></div>
+      <div class="discovery-results log-list" id="log-list"></div>
+      <section class="settings-form">
+        <h3>Retention and Rotation</h3>
+        <div class="form-grid">
+          <label>Max Log File Size (MB)
+            <input id="log-max-size" type="number" min="1" max="1024" value="${Number(settings.maxLogFileSizeMb)}" />
+          </label>
+          <label>Max Log Entries
+            <input id="log-max-entries" type="number" min="100" max="1000000" value="${Number(settings.maxLogEntries)}" />
+          </label>
+          <label>Retention Duration (Days)
+            <input id="log-retention-days" type="number" min="1" max="3650" value="${Number(settings.retentionDays)}" />
+          </label>
+          <label>Rotation Policy
+            <select id="log-rotation-policy">
+              ${['size', 'daily', 'weekly'].map((value) => `<option value="${value}" ${settings.rotationPolicy === value ? 'selected' : ''}>${value}</option>`).join('')}
+            </select>
+          </label>
+          <label>Compression Policy
+            <select id="log-compression-policy">
+              ${['none', 'gzip'].map((value) => `<option value="${value}" ${settings.compressionPolicy === value ? 'selected' : ''}>${value}</option>`).join('')}
+            </select>
+          </label>
+        </div>
+        <button id="save-log-settings" class="primary" type="button">Save Log Settings</button>
+      </section>
     `;
+    const renderFilteredLogs = () => {
+      const severity = document.getElementById('log-severity-filter').value;
+      const source = document.getElementById('log-source-filter').value.trim().toLowerCase();
+      const search = document.getElementById('log-search').value.trim().toLowerCase();
+      const filtered = logEntries.filter((entry) =>
+        (!severity || entry.level === severity) &&
+        (!source || String(entry.source).toLowerCase().includes(source)) &&
+        (!search || `${entry.title} ${entry.message}`.toLowerCase().includes(search))
+      );
+      document.getElementById('log-result-count').textContent = `${filtered.length} of ${logEntries.length} entries`;
+      document.getElementById('log-list').innerHTML = filtered.length
+        ? filtered.map((entry) => `
+            <div class="log-row ${escapeHtml(entry.level)}">
+              <div>
+                <strong>${escapeHtml(entry.title)}</strong>
+                <small>${escapeHtml(entry.level)} · ${escapeHtml(entry.source)} · ${escapeHtml(entry.timestamp)}</small>
+              </div>
+              <p>${escapeHtml(entry.message)}</p>
+            </div>
+          `).join('')
+        : '<p class="muted">No log entries match the current filters.</p>';
+      return filtered;
+    };
+    ['log-severity-filter', 'log-source-filter', 'log-search'].forEach((id) => {
+      document.getElementById(id).addEventListener('input', renderFilteredLogs);
+      document.getElementById(id).addEventListener('change', renderFilteredLogs);
+    });
+    document.getElementById('logs-export-csv').addEventListener('click', () => downloadLogs(renderFilteredLogs(), 'csv'));
+    document.getElementById('logs-download').addEventListener('click', () => downloadLogs(renderFilteredLogs(), 'jsonl'));
+    document.getElementById('save-log-settings').addEventListener('click', async (event) => {
+      event.currentTarget.disabled = true;
+      try {
+        await ottoRequest('/otto/logs/settings/save', postOptions({
+          settings: {
+            maxLogFileSizeMb: Number(document.getElementById('log-max-size').value),
+            maxLogEntries: Number(document.getElementById('log-max-entries').value),
+            retentionDays: Number(document.getElementById('log-retention-days').value),
+            rotationPolicy: document.getElementById('log-rotation-policy').value,
+            compressionPolicy: document.getElementById('log-compression-policy').value
+          }
+        }));
+        await emitOttoNotification('success', 'logs', 'Log settings saved', 'Retention and rotation policy updated.');
+      } catch (error) {
+        await emitOttoNotification('error', 'logs', 'Log settings failed', error.message);
+      } finally {
+        event.currentTarget.disabled = false;
+      }
+    });
+    renderFilteredLogs();
   } catch (error) {
     await emitOttoNotification('error', 'logs', 'Log load failed', error.message);
-    panelSummary.innerHTML = `
-      <h2>Logs unavailable</h2>
-      <p>${escapeHtml(error.message)}</p>
-    `;
+    panelSummary.innerHTML = `<h2>Logs unavailable</h2><p>${escapeHtml(error.message)}</p>`;
   }
+}
+
+function downloadLogs(entries, format) {
+  const csvCell = (value) => `"${String(value ?? '').replaceAll('"', '""')}"`;
+  const content = format === 'csv'
+    ? ['timestamp,level,source,title,message', ...entries.map((entry) =>
+      [entry.timestamp, entry.level, entry.source, entry.title, entry.message].map(csvCell).join(',')
+    )].join('\n')
+    : entries.map((entry) => JSON.stringify(entry)).join('\n');
+  const blob = new Blob([content], { type: format === 'csv' ? 'text/csv' : 'application/x-ndjson' });
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement('a');
+  anchor.href = url;
+  anchor.download = `maestro-logs-${new Date().toISOString().replaceAll(':', '-')}.${format}`;
+  anchor.click();
+  URL.revokeObjectURL(url);
+}
+
+async function runDiagnosticPackages(packageIds) {
+  await ottoRequest('/otto/diagnostics/run', postOptions({ packageIds }));
+  await renderDiagnostics();
+  await emitOttoNotification(
+    packageIds.length ? 'success' : 'info',
+    'diagnostics',
+    'Diagnostics completed',
+    `${packageIds.length || 'All'} diagnostic package(s) executed.`
+  );
+}
+
+async function attemptInstallRepair(packageId) {
+  try {
+    await ottoRequest('/otto/diagnostics/repair', postOptions({ packageId }));
+    await renderDiagnostics();
+    await emitOttoNotification('success', 'diagnostics', 'Repair attempt completed', 'Install Status repair attempt was recorded.');
+  } catch (error) {
+    await emitOttoNotification('error', 'diagnostics', 'Repair attempt failed', error.message);
+  }
+}
+
+async function renderDiagnostics() {
+  stopTelemetryRefresh();
+  activePage = 'Diagnostics';
+  pageTitle.textContent = 'Diagnostics';
+  panelSummary.classList.add('diagnostics-panel');
+  panelSummary.style.gridColumn = '1 / -1';
+  panelSummary.style.height = 'auto';
+  panelSummary.style.width = '100%';
+  panelSummary.style.resize = 'none';
+  panelSummary.style.overflow = 'visible';
+  setPageAction('Run All', () => runDiagnosticPackages([]));
+  panelSummary.innerHTML = '<h2>Diagnostics</h2><p class="muted">Loading installed Otto diagnostic packages.</p>';
+
+  try {
+    const { packages, availablePackages = [] } = await ottoRequest('/otto/diagnostics/packages');
+    const installStatusPackage = packages.find((item) => item.packageId === 'otto.diagnostics.install-status');
+    const rows = packages.map((item) => `
+      <article class="diagnostic-package">
+        <input class="diagnostic-select" type="checkbox" value="${escapeHtml(item.packageId)}" aria-label="Select ${escapeHtml(item.packageName)}" />
+        <div class="diagnostic-package-main">
+          <div class="diagnostic-package-title">
+            <div>
+              <h3>${escapeHtml(item.packageName)}</h3>
+              <small>v${escapeHtml(item.version)}</small>
+            </div>
+            ${formatStatus(item.status)}
+          </div>
+          <p>${escapeHtml(item.description)}</p>
+          <div class="diagnostic-meta">
+            <span>Last run: <strong>${escapeHtml(item.lastRun || 'Never')}</strong></span>
+            <span>Duration: <strong>${item.lastResult?.executionDuration ?? '—'}${item.lastResult ? ' ms' : ''}</strong></span>
+          </div>
+          ${item.lastResult ? `<p class="diagnostic-message">${escapeHtml(item.lastResult.message)}${item.lastResult.recommendation ? ` Recommendation: ${escapeHtml(item.lastResult.recommendation)}` : ''}</p>` : ''}
+        </div>
+        <div class="package-actions">
+          <button class="run-package primary" type="button" data-package-id="${escapeHtml(item.packageId)}">Run</button>
+          ${item.packageId === 'otto.diagnostics.install-status'
+            ? `<button class="repair-package" type="button" data-package-id="${escapeHtml(item.packageId)}">Repair</button>`
+            : ''}
+          <button class="update-package" type="button" data-package-id="${escapeHtml(item.packageId)}">Update</button>
+        </div>
+      </article>
+    `).join('');
+    const installHistoryRows = (installStatusPackage?.repairHistory ?? []).length
+      ? installStatusPackage.repairHistory.map((entry) => `
+          <div class="discovery-resource">
+            <div>
+              <strong>${escapeHtml(entry.repaired ? 'Repair succeeded' : 'Repair attempted')}</strong>
+              <small>${escapeHtml(entry.status)} · ${escapeHtml(entry.attemptedAt)} · mode=${escapeHtml(entry.mode || 'repair')}</small>
+            </div>
+            <code>${escapeHtml(entry.error || (entry.missing?.length ? `Missing: ${entry.missing.join(', ')}` : 'No missing artifacts reported.'))}</code>
+          </div>
+        `).join('')
+      : '<p class="muted">No repair attempts have been recorded yet.</p>';
+    panelSummary.innerHTML = `
+      <div class="view-heading">
+        <div>
+          <h2>Installed Diagnostic Packages</h2>
+          <p class="muted">${packages.length} Otto packages available for live validation.</p>
+        </div>
+        <div class="button-row">
+          <button id="diagnostics-run-selected" class="primary" type="button">Run Selected</button>
+          <button id="diagnostics-run-all" type="button">Run All</button>
+          <button id="diagnostics-install" type="button">Install Package</button>
+          <button id="diagnostics-update" type="button">Update Package</button>
+          <button id="diagnostics-remove" type="button">Remove Package</button>
+        </div>
+      </div>
+      <div class="diagnostic-list">${rows || '<p class="muted">No diagnostic packages are installed.</p>'}</div>
+      <section class="settings-form">
+        <h3>Install Status Scan and Repair Activity</h3>
+        <p class="muted">All install scans and repair attempts appear here so users can review outcomes in one window.</p>
+        <div class="discovery-results">${installHistoryRows}</div>
+      </section>
+    `;
+    panelSummary.querySelectorAll('.run-package').forEach((button) =>
+      button.addEventListener('click', () => runDiagnosticPackages([button.dataset.packageId]))
+    );
+    panelSummary.querySelectorAll('.update-package').forEach((button) =>
+      button.addEventListener('click', () => updateDiagnosticPackage([button.dataset.packageId]))
+    );
+    panelSummary.querySelectorAll('.repair-package').forEach((button) =>
+      button.addEventListener('click', () => attemptInstallRepair(button.dataset.packageId))
+    );
+    document.getElementById('diagnostics-run-selected').addEventListener('click', () => {
+      const selected = selectedDiagnosticPackages();
+      if (selected.length === 0) {
+        showToast('warning', 'Select a package', 'Select at least one diagnostic package to run.');
+        return;
+      }
+      void runDiagnosticPackages(selected);
+    });
+    document.getElementById('diagnostics-run-all').addEventListener('click', () => runDiagnosticPackages([]));
+    document.getElementById('diagnostics-install').addEventListener('click', () => installDiagnosticPackage(availablePackages));
+    document.getElementById('diagnostics-update').addEventListener('click', () => updateDiagnosticPackage(selectedDiagnosticPackages()));
+    document.getElementById('diagnostics-remove').addEventListener('click', removeDiagnosticPackages);
+  } catch (error) {
+    panelSummary.innerHTML = `<h2>Diagnostics unavailable</h2><p>${escapeHtml(error.message)}</p>`;
+  }
+}
+
+function selectedDiagnosticPackages() {
+  return Array.from(document.querySelectorAll('.diagnostic-select:checked')).map((input) => input.value);
+}
+
+async function installDiagnosticPackage(availablePackages) {
+  if (availablePackages.length === 0) {
+    showToast('info', 'All packages installed', 'Remove a package before installing it again from the Otto catalog.');
+    return;
+  }
+  const packageId = window.prompt(
+    `Available package IDs:\n${availablePackages.map((item) => `${item.packageId} (${item.packageName})`).join('\n')}`,
+    availablePackages[0].packageId
+  );
+  if (!packageId) return;
+  try {
+    const catalogPackage = availablePackages.find((item) => item.packageId === packageId.trim());
+    if (!catalogPackage) throw new Error('Select a package ID from the available Otto catalog.');
+    await ottoRequest('/otto/diagnostics/install', postOptions({ packageId: catalogPackage.packageId }));
+    await renderDiagnostics();
+    await emitOttoNotification('success', 'diagnostics', 'Package installed', catalogPackage.packageName);
+  } catch (error) {
+    await emitOttoNotification('error', 'diagnostics', 'Install failed', error.message);
+  }
+}
+
+async function updateDiagnosticPackage(packageIds) {
+  if (packageIds.length === 0) {
+    showToast('warning', 'Select a package', 'Select a diagnostic package to update.');
+    return;
+  }
+  try {
+    await Promise.all(packageIds.map((packageId) =>
+      ottoRequest('/otto/diagnostics/update', postOptions({ packageId }))
+    ));
+    await renderDiagnostics();
+    await emitOttoNotification('success', 'diagnostics', 'Packages updated', `${packageIds.length} package(s) updated.`);
+  } catch (error) {
+    await emitOttoNotification('error', 'diagnostics', 'Update failed', error.message);
+  }
+}
+
+async function removeDiagnosticPackages() {
+  const packageIds = selectedDiagnosticPackages();
+  if (packageIds.length === 0) {
+    showToast('warning', 'Select a package', 'Select at least one diagnostic package to remove.');
+    return;
+  }
+  if (!window.confirm(`Remove ${packageIds.length} diagnostic package(s)?`)) return;
+  try {
+    for (const packageId of packageIds) {
+      await ottoRequest('/otto/diagnostics/remove', postOptions({ packageId }));
+    }
+    await renderDiagnostics();
+    await emitOttoNotification('success', 'diagnostics', 'Packages removed', `${packageIds.length} package(s) removed.`);
+  } catch (error) {
+    await emitOttoNotification('error', 'diagnostics', 'Remove failed', error.message);
+  }
+}
+
+async function renderTelemetry() {
+  stopTelemetryRefresh();
+  activePage = 'Telemetry';
+  pageTitle.textContent = 'Telemetry';
+  setPageAction('Refresh now', renderTelemetry);
+  panelSummary.innerHTML = '<h2>Live Telemetry</h2><p class="muted">Collecting Otto runtime and host metrics.</p>';
+  await refreshTelemetry();
+  telemetryRefreshTimer = window.setInterval(refreshTelemetry, 5000);
+}
+
+async function refreshTelemetry() {
+  if (activePage !== 'Telemetry') return;
+  try {
+    const snapshot = await ottoRequest('/otto/telemetry/snapshot');
+    panelSummary.innerHTML = `
+      <div class="view-heading">
+        <div>
+          <h2>Live Telemetry</h2>
+          <p class="muted">Auto-refreshes every 5 seconds · Collected ${escapeHtml(snapshot.collectedAt)}</p>
+        </div>
+        <span class="live-indicator"><i></i> Live</span>
+      </div>
+      <div class="telemetry-grid">
+        ${telemetryCard('Network', [
+          ['Connected State', snapshot.network.connected ? 'Connected' : 'Disconnected'],
+          ['Download Speed', `${Number(snapshot.network.downloadSpeed).toFixed(1)} Mbps`],
+          ['Upload Speed', `${Number(snapshot.network.uploadSpeed).toFixed(1)} Mbps`],
+          ['Latency', `${Number(snapshot.network.latency).toFixed(0)} ms`]
+        ])}
+        ${telemetryCard('CPU', [
+          ['Utilization', `${Number(snapshot.cpu.utilization).toFixed(1)}%`],
+          ['Core Count', snapshot.cpu.coreCount],
+          ['Load', Number(snapshot.cpu.load).toFixed(2)]
+        ])}
+        ${telemetryCard('Memory', [
+          ['Total RAM', formatBytes(snapshot.memory.total)],
+          ['Used RAM', formatBytes(snapshot.memory.used)],
+          ['Available RAM', formatBytes(snapshot.memory.available)]
+        ])}
+        ${telemetryCard('Storage', [
+          ['Total Capacity', formatBytes(snapshot.storage.total)],
+          ['Used Capacity', formatBytes(snapshot.storage.used)],
+          ['Available Capacity', formatBytes(snapshot.storage.available)]
+        ])}
+        ${telemetryCard('GPU', [
+          ['GPU Name', snapshot.gpu.name],
+          ['VRAM Total', formatBytes(snapshot.gpu.vramTotal)],
+          ['VRAM Used', formatBytes(snapshot.gpu.vramUsed)]
+        ])}
+        ${telemetryCard('Runtime', [
+          ['Running Agents', snapshot.runtime.runningAgents],
+          ['Running Workflows', snapshot.runtime.runningWorkflows],
+          ['Active Models', snapshot.runtime.activeModels]
+        ])}
+      </div>
+    `;
+  } catch (error) {
+    stopTelemetryRefresh();
+    panelSummary.innerHTML = `<h2>Telemetry unavailable</h2><p>${escapeHtml(error.message)}</p>`;
+  }
+}
+
+function telemetryCard(title, metrics) {
+  return `
+    <article class="telemetry-card">
+      <h3>${escapeHtml(title)}</h3>
+      <dl>
+        ${metrics.map(([label, value]) => `<div><dt>${escapeHtml(label)}</dt><dd>${escapeHtml(value)}</dd></div>`).join('')}
+      </dl>
+    </article>
+  `;
 }
 
 function renderNav() {
@@ -578,22 +974,51 @@ function renderNav() {
       const label = button.dataset.page;
       nav.querySelectorAll('.nav-item').forEach((item) => item.classList.remove('active'));
       button.classList.add('active');
-
-      if (label === 'AI Center') {
-        renderAiCenter();
-      } else if (label === 'Install Status') {
-        renderInstallStatus();
-      } else if (label === 'Logs') {
-        renderLogs();
-      } else if (label === 'Settings') {
-        renderSettingsLayout();
-      } else {
-        renderGenericPage(label);
-      }
+      navigateToPage(label, true);
     });
   });
 
   nav.querySelector('[data-page="Runtime Status"]')?.classList.add('active');
+}
+
+function navigateToPage(label, updateHash = false) {
+  stopTelemetryRefresh();
+  if (label !== 'Diagnostics') {
+    panelSummary.classList.remove('diagnostics-panel');
+    panelSummary.style.gridColumn = '';
+    panelSummary.style.height = '';
+    panelSummary.style.width = '';
+    panelSummary.style.resize = '';
+    panelSummary.style.overflow = '';
+  }
+  if (label === 'AI Center') {
+    renderAiCenter();
+  } else if (label === 'Diagnostics') {
+    renderDiagnostics();
+  } else if (label === 'Logs') {
+    renderLogs();
+  } else if (label === 'Telemetry') {
+    renderTelemetry();
+  } else if (label === 'Settings') {
+    renderSettingsLayout();
+  } else {
+    renderGenericPage(label);
+  }
+  if (updateHash) {
+    window.location.hash = label.toLowerCase().replaceAll(' ', '-');
+  }
+}
+
+function navigateFromHash() {
+  const label = decodeURIComponent(window.location.hash.slice(1))
+    .split('-')
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join(' ');
+  if (![...navItems, ...settingsItems].includes(label)) return;
+  nav.querySelectorAll('.nav-item').forEach((button) => {
+    button.classList.toggle('active', button.dataset.page === label);
+  });
+  navigateToPage(label);
 }
 
 async function loadContract() {
@@ -603,17 +1028,21 @@ async function loadContract() {
     fetch('/otto/manifests/maestro-ui-contract.json').then((r) => r.json())
   ]);
 
-  const installStatus = uiContract.pages.find((page) => page.id === 'maestro.install-status');
   const defaultSettings = settingsData.defaults || {};
+
+  if (window.location.hash) {
+    console.log('Maestro UI shell data loaded', { navData, settingsData, uiContract });
+    return;
+  }
 
   pageTitle.textContent = 'Runtime Status';
 
   panelSummary.innerHTML = `
     <h2>Runtime Status</h2>
-    <p class="muted">Entry route: <strong>${installStatus?.route || '/maestro/install-status'}</strong></p>
+    <p class="muted">Entry route: <strong>${uiContract.pages.find((page) => page.id === uiContract.entryPageId)?.route || '/maestro/runtime-status'}</strong></p>
     <p>Maestro is serving a live runtime shell backed by the installed Otto + Maestro contract and runtime services.</p>
     <div class="summary-list">
-      <div><span>Entry page</span><strong>${uiContract.entryPageId || 'maestro.install-status'}</strong></div>
+      <div><span>Entry page</span><strong>${uiContract.entryPageId || 'maestro.runtime-status'}</strong></div>
       <div><span>Default view</span><strong>${defaultSettings.startView || 'runtime-monitor'}</strong></div>
       <div><span>Mode</span><strong>${defaultSettings.enableOttoNodeEngine ? 'Otto enabled' : 'Manual'}</strong></div>
       <div><span>Telemetry</span><strong>${defaultSettings.telemetryEnabled ? 'enabled' : 'disabled'}</strong></div>
@@ -637,11 +1066,16 @@ async function loadContract() {
 
 renderNav();
 initializeLayoutSystem();
-loadContract().catch((error) => {
-  console.error('Failed to load Maestro UI contract', error);
-  pageTitle.textContent = 'Runtime Status';
-  panelSummary.innerHTML = `
-    <h2>Runtime Status</h2>
-    <p>Maestro runtime shell is active, but the contract metadata could not be loaded.</p>
-  `;
-});
+navigateFromHash();
+loadContract()
+  .then(() => {
+    if (window.location.hash) navigateFromHash();
+  })
+  .catch((error) => {
+    console.error('Failed to load Maestro UI contract', error);
+    pageTitle.textContent = 'Runtime Status';
+    panelSummary.innerHTML = `
+      <h2>Runtime Status</h2>
+      <p>Maestro runtime shell is active, but the contract metadata could not be loaded.</p>
+    `;
+  });
