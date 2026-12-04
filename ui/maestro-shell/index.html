@@ -7,9 +7,11 @@
     <link rel="stylesheet" href="/ui/maestro-shell/styles.css" />
   </head>
   <body>
+    <a class="otto-skip-link" href="#main-content">Skip to main content</a>
+    <div id="otto-page-status" class="otto-sr-only" aria-live="polite" aria-atomic="true"></div>
     <div id="otto-toast-host" class="otto-toast-host" aria-live="polite" aria-atomic="true"></div>
     <div class="app-shell">
-      <aside class="sidebar">
+      <aside class="sidebar" id="primary-sidebar">
         <div class="brand">
           <div class="brand-mark">M</div>
           <div>
@@ -17,16 +19,25 @@
             <small>Runtime Console</small>
           </div>
         </div>
-        <nav id="nav"></nav>
+        <nav id="nav" aria-label="Primary navigation"></nav>
       </aside>
 
-      <main class="main-panel">
-        <header class="topbar">
+      <main class="main-panel" id="main-content" tabindex="-1">
+        <header class="topbar" aria-label="Page header">
+          <button
+            id="nav-toggle"
+            class="otto-button otto-button-secondary navigation-toggle"
+            type="button"
+            aria-controls="primary-sidebar"
+            aria-expanded="false"
+          >
+            Menu
+          </button>
           <div>
             <p class="eyebrow">Operational status</p>
-            <h1 id="page-title">Install Status</h1>
+            <h1 id="page-title" tabindex="-1">Install Status</h1>
           </div>
-          <button id="page-action" class="primary" hidden></button>
+          <button id="page-action" class="otto-button otto-button-primary" hidden></button>
         </header>
 
         <section class="hero">

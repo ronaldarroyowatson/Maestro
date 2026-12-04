@@ -1,8 +1,53 @@
+<!-- markdownlint-disable MD013 -->
+
 # Changelog
 
 ## Unreleased
 
 ### Added
+
+- Added Maestro `0.7.3` bugfix release metadata:
+  - Bumped package, package lock, Otto module manifest, Otto module index, and Maestro payload metadata to `0.7.3`.
+  - Completed the Otto/BellForge platform foundation sprint: design tokens, reusable component foundations, accessible application shell, responsive navigation, and accessibility infrastructure.
+  - Added Maestro canonical domain and assumption correction documentation:
+    - `MAESTRO-DOMAIN-MODEL.md`
+    - Explicit BellForge/display-management assumption audit
+    - Registry-first and Agent Profile-primary Maestro domain hierarchy
+  - Added governance planning and implementation handoff documents for Foundation, Core Platform, and AI development.
+  - Added an authorization/effective-permission foundation feature; documented it as non-authoritative Otto/BellForge planning until reclassified for Maestro.
+- Added the Otto/BellForge UX governance framework:
+  - `docs/governance/OTTO-UX-CONSTITUTION.md`
+  - `docs/governance/OTTO-DESIGN-SYSTEM.md`
+  - `docs/governance/OTTO-WORKFLOW-PATTERNS.md`
+  - `docs/governance/OTTO-UI-REVIEW-CHECKLIST.md`
+  - `docs/governance/AI-IMPLEMENTATION-RULES.md`
+- Added the Otto/BellForge product strategy and implementation blueprint:
+  - `docs/governance/PRODUCT-STRATEGY.md`
+  - `docs/governance/INFORMATION-ARCHITECTURE.md`
+  - `docs/governance/FEATURE-INVENTORY.md`
+  - `docs/governance/SCREEN-INVENTORY.md`
+  - `docs/governance/USER-FLOWS.md`
+  - `docs/governance/WIREFRAME-BLUEPRINTS.md`
+  - `docs/governance/IMPLEMENTATION-ROADMAP.md`
+  - `docs/governance/AI-DEVELOPMENT-PLAYBOOK.md`
+- Added [MAESTRO-DOMAIN-MODEL.md](MAESTRO-DOMAIN-MODEL.md) to define the canonical Maestro domain model and audit BellForge/display-management assumptions.
+- Added the Otto/BellForge Foundation implementation and handoff artifacts:
+  - `docs/governance/FOUNDATION-IMPLEMENTATION-PLAN.md`
+  - `docs/governance/FOUNDATION-COMPLIANCE-HANDOFF.md`
+- Added the Otto/BellForge Core Platform authorization foundation and handoff:
+  - `docs/governance/CORE-PLATFORM-IMPLEMENTATION-PLAN.md`
+  - `docs/governance/CORE-PLATFORM-HANDOFF.md`
+- Added the authorization feature implementation:
+  - `features/authorization/models/types.ts`
+  - `features/authorization/services/authorization-engine/index.ts`
+  - `features/authorization/index.ts`
+- Added [MAESTRO_FOUNDATION.md](MAESTRO_FOUNDATION.md) as the ratification-candidate root governing document for Maestro product, architecture, design, security, and AI contribution guidance.
+- Added the first-pass documentation audit in [docs/MAESTRO-DOCUMENTATION-AUDIT.md](docs/MAESTRO-DOCUMENTATION-AUDIT.md).
+- Added canonical [PRODUCT_REQUIREMENTS.md](PRODUCT_REQUIREMENTS.md) derived from the Foundation.
+- Added canonical [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md), [AI_AGENT.md](AI_AGENT.md), and [ARCHITECTURE.md](ARCHITECTURE.md) documentation derived from the Foundation.
+- Updated [SECURITY.md](SECURITY.md) and [ROADMAP.md](ROADMAP.md) to align with the Foundation maturity and governance model.
+- Migrated [.github/copilot-instructions.md](.github/copilot-instructions.md) to a minimal redirect to [AI_AGENT.md](AI_AGENT.md).
+- Added Foundation-aligned ADR recommendations and accepted repository decisions under [docs/adr/](docs/adr/).
 
 - Added end-user observability operations to the Maestro UI:
   - Seven executable Otto diagnostic packages with run, install, update, and remove controls.
@@ -267,7 +312,7 @@
 
 ## 0.1.9
 
-### Added
+### 0.1.9 Added
 
 - Added embedded Otto runtime launchers and runtime entrypoints:
   - `otto/bin/otto`
@@ -282,7 +327,7 @@
   - `docs/maestro-embedded-otto-diagnostic-report.md`
   - `docs/maestro-embedded-otto-final-report.md`
 
-### Changed
+### 0.1.9 Platform Changes
 
 - Reworked platform bootstrap scripts to use embedded Otto pathing and payloads only (no PATH-based Otto lookup).
 - Updated installer workflows to embed Otto runtime components and publish durable `latest` release assets with idempotent GitHub CLI upload/create logic.
@@ -323,7 +368,7 @@
   - `docs/maestro-ui-and-node-graphs.md`
   - `docs/maestro-otto-live-test-report.md`
 
-### Changed
+### 0.1.9 Documentation and Integration Updates
 
 - Rewrote `readme.md` for Otto-managed install, durable installer links, and production integration documentation.
 - Extracted command service layer into standalone repo and rewired all Otto repos to use it.

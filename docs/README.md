@@ -1,15 +1,50 @@
+<!-- markdownlint-disable MD013 -->
+
 # Documentation
 
 This directory contains repository-level architecture, design, validation, and operational guidance for the Maestro runtime.
 
 ## Key entry points
 
+- [../MAESTRO_FOUNDATION.md](../MAESTRO_FOUNDATION.md)
+- [../PRODUCT_REQUIREMENTS.md](../PRODUCT_REQUIREMENTS.md)
 - [../ARCHITECTURE.md](../ARCHITECTURE.md)
+- [../DESIGN_SYSTEM.md](../DESIGN_SYSTEM.md)
+- [../SECURITY.md](../SECURITY.md)
+- [../AI_AGENT.md](../AI_AGENT.md)
 - [../ROADMAP.md](../ROADMAP.md)
 - [../CHANGELOG.md](../CHANGELOG.md)
+- [MAESTRO-DOCUMENTATION-AUDIT.md](MAESTRO-DOCUMENTATION-AUDIT.md)
 - [adr/0001-repository-purpose.md](adr/0001-repository-purpose.md)
 - [observability-ui-validation.md](observability-ui-validation.md)
 
 ## ADRs
 
-- Repository boundaries and ownership decisions live in the `adr/` directory.
+- Architecture and governance decisions live in [adr/README.md](adr/README.md).
+- ADRs are subordinate to the Foundation.
+
+## Otto/BellForge product governance
+
+These documents are Otto/BellForge planning artifacts. They are not canonical
+Maestro product authority. Use [../MAESTRO-DOMAIN-MODEL.md](../MAESTRO-DOMAIN-MODEL.md)
+to distinguish Maestro domains from BellForge-specific assumptions.
+
+- [governance/PRODUCT-STRATEGY.md](governance/PRODUCT-STRATEGY.md)
+- [governance/INFORMATION-ARCHITECTURE.md](governance/INFORMATION-ARCHITECTURE.md)
+- [governance/FEATURE-INVENTORY.md](governance/FEATURE-INVENTORY.md)
+- [governance/SCREEN-INVENTORY.md](governance/SCREEN-INVENTORY.md)
+- [governance/USER-FLOWS.md](governance/USER-FLOWS.md)
+- [governance/WIREFRAME-BLUEPRINTS.md](governance/WIREFRAME-BLUEPRINTS.md)
+- [governance/IMPLEMENTATION-ROADMAP.md](governance/IMPLEMENTATION-ROADMAP.md)
+- [governance/AI-DEVELOPMENT-PLAYBOOK.md](governance/AI-DEVELOPMENT-PLAYBOOK.md)
+- [governance/FOUNDATION-IMPLEMENTATION-PLAN.md](governance/FOUNDATION-IMPLEMENTATION-PLAN.md)
+- [governance/FOUNDATION-COMPLIANCE-HANDOFF.md](governance/FOUNDATION-COMPLIANCE-HANDOFF.md)
+- [governance/CORE-PLATFORM-IMPLEMENTATION-PLAN.md](governance/CORE-PLATFORM-IMPLEMENTATION-PLAN.md)
+- [governance/CORE-PLATFORM-HANDOFF.md](governance/CORE-PLATFORM-HANDOFF.md)
+
+## Document classes
+
+- **Governance:** Foundation, PRD, Architecture, Design System, Security, AI Agent, and ADRs.
+- **Feature documentation:** implementation contracts and feature-specific validation.
+- **Validation evidence:** test reports, phase reports, and machine-readable snapshots.
+- **Historical plans:** retained only for traceability and not used as new authority.

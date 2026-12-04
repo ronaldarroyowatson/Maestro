@@ -173,6 +173,64 @@ describe('Maestro UI runtime shell', () => {
     }
   });
 
+  it('Foundation shell exposes accessible landmarks and navigation controls', () => {
+    const testFile = fileURLToPath(import.meta.url);
+    const repoRoot = path.resolve(path.dirname(testFile), '..');
+    const html = readFileSync(path.join(repoRoot, 'ui', 'maestro-shell', 'index.html'), 'utf8');
+    expect(html).toContain('class="otto-skip-link"');
+    expect(html).toContain('href="#main-content"');
+    expect(html).toContain('id="main-content"');
+    expect(html).toContain('aria-label="Primary navigation"');
+    expect(html).toContain('id="nav-toggle"');
+    expect(html).toContain('aria-expanded="false"');
+    expect(html).toContain('aria-live="polite"');
+  });
+
+  it('Foundation uses semantic blue-orange tokens and reusable components', () => {
+    const testFile = fileURLToPath(import.meta.url);
+    const repoRoot = path.resolve(path.dirname(testFile), '..');
+    const css = readFileSync(path.join(repoRoot, 'ui', 'maestro-shell', 'styles.css'), 'utf8');
+    for (const token of [
+      '--brand-blue-500',
+      '--brand-orange-500',
+      '--surface-canvas',
+      '--text-primary',
+      '--status-success',
+      '--status-warning',
+      '--status-danger',
+      '--focus-ring'
+    ]) {
+      expect(css).toContain(token);
+    }
+    for (const component of [
+      '.otto-button',
+      '.otto-card',
+      '.otto-table',
+      '.otto-form',
+      '.otto-modal',
+      '.otto-sidebar',
+      '.otto-tooltip',
+      '.otto-notification',
+      '.otto-status-badge'
+    ]) {
+      expect(css).toContain(component);
+    }
+  });
+
+  it('Foundation includes navigation and accessibility behavior', () => {
+    const testFile = fileURLToPath(import.meta.url);
+    const repoRoot = path.resolve(path.dirname(testFile), '..');
+    const app = readFileSync(path.join(repoRoot, 'ui', 'maestro-shell', 'app.js'), 'utf8');
+    const css = readFileSync(path.join(repoRoot, 'ui', 'maestro-shell', 'styles.css'), 'utf8');
+    expect(app).toContain('initializeNavigationFramework');
+    expect(app).toContain('aria-current');
+    expect(app).toContain('closeNavigation');
+    expect(app).toContain('renderNav(navData)');
+    expect(css).toContain(':focus-visible');
+    expect(css).toContain('@media (prefers-reduced-motion: reduce)');
+    expect(css).toContain('@media (forced-colors: active)');
+  });
+
   it('Occupied Port Recovery Test', async () => {
     const blocker = http.createServer((_request, response) => response.end('occupied'));
     await new Promise<void>((resolve) => blocker.listen(0, '0.0.0.0', resolve));

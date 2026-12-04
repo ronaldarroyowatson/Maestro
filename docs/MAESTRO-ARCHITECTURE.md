@@ -1,5 +1,7 @@
 # Maestro Architecture
 
+> **Authority notice:** This document contains implementation-specific detail. It is subordinate to [MAESTRO_FOUNDATION.md](../MAESTRO_FOUNDATION.md) and [ARCHITECTURE.md](../ARCHITECTURE.md).
+
 ## Purpose
 Maestro is a modular, feature-based AI orchestration runtime with deterministic execution, explicit contracts, and versioned artifacts.
 

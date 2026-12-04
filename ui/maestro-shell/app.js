@@ -958,31 +958,90 @@ function telemetryCard(title, metrics) {
   `;
 }
 
-function renderNav() {
+function renderNav(navContract) {
+  const contractEntries = Array.isArray(navContract?.entries) ? navContract.entries : [];
+  const contractLabels = contractEntries
+    .filter((entry) => entry.id !== 'maestro.ai-discovery')
+    .map((entry) => entry.label)
+    .filter((label, index, labels) => labels.indexOf(label) === index);
+  const contractSettings = contractLabels.filter((label) =>
+    ['Settings', 'Diagnostics', 'Logs', 'Telemetry'].includes(label)
+  );
+  const contractProduct = contractLabels.filter((label) => !contractSettings.includes(label));
+
+  const productItems = contractProduct.length > 0 ? contractProduct : navItems;
+  const settingsItemsForShell = contractSettings.length > 0 ? contractSettings : settingsItems;
+
   const renderGroup = (items, label) => `
-    <p class="nav-group">${escapeHtml(label)}</p>
-    ${items.map((item) => `<button class="nav-item" type="button" data-page="${escapeHtml(item)}">${escapeHtml(item)}</button>`).join('')}
+    <p class="nav-group" id="nav-${escapeHtml(label.toLowerCase())}">${escapeHtml(label)}</p>
+    ${items.map((item) => `<button class="nav-item" type="button" data-page="${escapeHtml(item)}" aria-current="false">${escapeHtml(item)}</button>`).join('')}
   `;
 
   nav.innerHTML = [
-    renderGroup(navItems, 'Product'),
-    renderGroup(settingsItems, 'Settings')
+    renderGroup(productItems, 'Product'),
+    renderGroup(settingsItemsForShell, 'Settings')
   ].join('');
 
   nav.querySelectorAll('.nav-item').forEach((button) => {
     button.addEventListener('click', () => {
       const label = button.dataset.page;
-      nav.querySelectorAll('.nav-item').forEach((item) => item.classList.remove('active'));
+      nav.querySelectorAll('.nav-item').forEach((item) => {
+        item.classList.remove('active');
+        item.setAttribute('aria-current', 'false');
+      });
       button.classList.add('active');
+      button.setAttribute('aria-current', 'page');
       navigateToPage(label, true);
+      closeNavigation();
+      document.getElementById('page-title')?.focus();
     });
   });
 
-  nav.querySelector('[data-page="Runtime Status"]')?.classList.add('active');
+  const activeButton = nav.querySelector('[data-page="Runtime Status"]');
+  activeButton?.classList.add('active');
+  activeButton?.setAttribute('aria-current', 'page');
+}
+
+function openNavigation() {
+  const appShell = document.querySelector('.app-shell');
+  const toggle = document.getElementById('nav-toggle');
+  appShell?.classList.add('navigation-open');
+  toggle?.setAttribute('aria-expanded', 'true');
+}
+
+function closeNavigation() {
+  const appShell = document.querySelector('.app-shell');
+  const toggle = document.getElementById('nav-toggle');
+  appShell?.classList.remove('navigation-open');
+  toggle?.setAttribute('aria-expanded', 'false');
+}
+
+function initializeNavigationFramework() {
+  const toggle = document.getElementById('nav-toggle');
+  toggle?.addEventListener('click', () => {
+    const open = toggle.getAttribute('aria-expanded') === 'true';
+    if (open) closeNavigation();
+    else openNavigation();
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') closeNavigation();
+  });
+
+  const sidebar = document.getElementById('primary-sidebar');
+  sidebar?.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') {
+      closeNavigation();
+      toggle?.focus();
+    }
+  });
 }
 
 function navigateToPage(label, updateHash = false) {
   stopTelemetryRefresh();
+  const pageStatus = document.getElementById('otto-page-status');
+  if (pageStatus) pageStatus.textContent = `${label} page selected`;
+  document.getElementById('page-title')?.setAttribute('aria-live', 'polite');
   if (label !== 'Diagnostics') {
     panelSummary.classList.remove('diagnostics-panel');
     panelSummary.style.gridColumn = '';
@@ -1016,7 +1075,9 @@ function navigateFromHash() {
     .join(' ');
   if (![...navItems, ...settingsItems].includes(label)) return;
   nav.querySelectorAll('.nav-item').forEach((button) => {
-    button.classList.toggle('active', button.dataset.page === label);
+    const active = button.dataset.page === label;
+    button.classList.toggle('active', active);
+    button.setAttribute('aria-current', active ? 'page' : 'false');
   });
   navigateToPage(label);
 }
@@ -1028,6 +1089,7 @@ async function loadContract() {
     fetch('/otto/manifests/maestro-ui-contract.json').then((r) => r.json())
   ]);
 
+  renderNav(navData);
   const defaultSettings = settingsData.defaults || {};
 
   if (window.location.hash) {
@@ -1066,6 +1128,7 @@ async function loadContract() {
 
 renderNav();
 initializeLayoutSystem();
+initializeNavigationFramework();
 navigateFromHash();
 loadContract()
   .then(() => {

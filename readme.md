@@ -1,52 +1,88 @@
+<!-- markdownlint-disable MD013 -->
+
 # Maestro
 
-Maestro is the orchestration runtime for graph-based workflows, provider discovery, execution routing, and workflow observability inside the Otto ecosystem. It is designed to keep Otto as the reusable substrate while Maestro provides the orchestration logic, runtime state management, and operational intelligence that sit above it.
+Maestro is the AI development environment and AI governance platform for the Otto ecosystem.
 
-## Project status
+Builders discover and configure resources, work in the Agent Development Workbench, test and benchmark Agent Profiles, and save reusable evidence. Organizations share, review, approve, compose, deploy, monitor, contain, and retire what builders produce.
 
-This repository has completed the contract-first runtime foundation phase and moved into product validation and live runtime stabilization:
+The Agent Profile is the primary governed object. Otto is the infrastructure platform and Maestro is the AI capability platform.
 
-- Otto remains the external platform/service backbone.
-- Maestro owns orchestration contracts, graph/runtime services, workflow routing logic, and security/governance enforcement.
-- Commands, CLI/API exposure, and UI registration remain routed through Otto's command-service layer rather than being implemented ad hoc in Maestro.
-- The security boundary for sandboxed execution, approval validation, and recoverability is now part of the runtime contract.
-- A live local UI shell is now running at <http://localhost:3000> and exposes health, validation, and sandbox-probe endpoints backed by real runtime logic.
-- The AI Discovery tab now runs a real read-only local scan through `POST /api/discovery/scan` and displays detected resources and registry/graph counts.
-- AI discovery results persist in `runtime/discovery-inventory.json`; the AI Tools tab reads the saved inventory across navigation and exposes per-resource details.
-- Install Status, Diagnostics, Logs, and Telemetry are grouped under Settings, and tab-specific commands replace the former generic validation button.
-- The sandbox path validator was corrected to allow valid in-scope absolute paths while still blocking traversal and escape attempts; this was verified by the passing security and UI validation suite.
-- Feature wiring is being continuously validated with automated tests across the runtime, discovery, provider, workflow, and security surfaces.
+## Foundation and documentation hierarchy
 
-## Validation status
+Start with:
 
-Current verification evidence is complete and working:
+1. [MAESTRO_FOUNDATION.md](MAESTRO_FOUNDATION.md) - authoritative governing foundation.
+2. [PRODUCT_REQUIREMENTS.md](PRODUCT_REQUIREMENTS.md) - product scope and requirements.
+3. [ARCHITECTURE.md](ARCHITECTURE.md) - system and service architecture.
+4. [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) - workbench and control-surface design.
+5. [SECURITY.md](SECURITY.md) - trust, threat, permission, approval, audit, and recovery.
+6. [AI_AGENT.md](AI_AGENT.md) - authoritative coding and managed-agent guidance.
+7. [ROADMAP.md](ROADMAP.md) - maturity and delivery sequence.
+8. [MAESTRO-DOMAIN-MODEL.md](MAESTRO-DOMAIN-MODEL.md) - canonical Maestro
+   business domains and BellForge assumption audit.
 
-- `npm test` passes for Maestro and the Otto node/sandbox/history/security repos.
-- `npm run build` passes for the same set of repositories.
-- The security path, approval workflow, and recovery/snapshot logic are covered by automated tests and are ready to be kept in CI.
-- The Windows product packaging path is confirmed working: a portable ZIP and MSI build path are generated from a staged install bundle, and the final build produced both `Maestro-Windows-Portable.zip` and `Maestro-Windows-Installer.msi` successfully after fixing staging recursion and WiX EULA handling.
-- First-run defaults are defined as Manual mode with a persisted permission profile for filesystem, git, network, tool, MCP, and repository access.
-- Maestro `0.7.2` includes the bugfix UI pass for AI Center, Otto notifications, persistent panel layout, Runtime Status startup stability, and Diagnostics layout overflow hardening.
+Otto/BellForge UX governance is maintained in:
 
-## Why this repo exists
+- [OTTO-UX-CONSTITUTION.md](docs/governance/OTTO-UX-CONSTITUTION.md) - permanent experience
+  principles and override rules.
+- [OTTO-DESIGN-SYSTEM.md](docs/governance/OTTO-DESIGN-SYSTEM.md) - visual language,
+  components, tokens, and accessibility standards.
+- [OTTO-WORKFLOW-PATTERNS.md](docs/governance/OTTO-WORKFLOW-PATTERNS.md) - approved user
+  interaction and workflow patterns.
+- [OTTO-UI-REVIEW-CHECKLIST.md](docs/governance/OTTO-UI-REVIEW-CHECKLIST.md) - feature,
+  human-review, and AI-agent approval checks.
+- [AI-IMPLEMENTATION-RULES.md](docs/governance/AI-IMPLEMENTATION-RULES.md) -
+  mandatory operating rules for human and AI-assisted implementation.
+- [PRODUCT-STRATEGY.md](docs/governance/PRODUCT-STRATEGY.md) - long-term
+  product definition and roadmap authority.
+- [INFORMATION-ARCHITECTURE.md](docs/governance/INFORMATION-ARCHITECTURE.md) -
+  platform structure and navigation.
+- [FEATURE-INVENTORY.md](docs/governance/FEATURE-INVENTORY.md) - MVP through
+  future feature priorities.
+- [SCREEN-INVENTORY.md](docs/governance/SCREEN-INVENTORY.md) - canonical
+  screen and module inventory.
+- [USER-FLOWS.md](docs/governance/USER-FLOWS.md) - approved end-to-end workflows.
+- [WIREFRAME-BLUEPRINTS.md](docs/governance/WIREFRAME-BLUEPRINTS.md) -
+  responsive text layout blueprints.
+- [IMPLEMENTATION-ROADMAP.md](docs/governance/IMPLEMENTATION-ROADMAP.md) -
+  executable product and platform sequence.
+- [AI-DEVELOPMENT-PLAYBOOK.md](docs/governance/AI-DEVELOPMENT-PLAYBOOK.md) -
+  phase-by-phase implementation guidance for AI contributors.
+- [FOUNDATION-IMPLEMENTATION-PLAN.md](docs/governance/FOUNDATION-IMPLEMENTATION-PLAN.md) -
+  foundation sprint scope and acceptance criteria.
+- [FOUNDATION-COMPLIANCE-HANDOFF.md](docs/governance/FOUNDATION-COMPLIANCE-HANDOFF.md) -
+  completed foundation validation and next-sprint recommendation.
+- [CORE-PLATFORM-IMPLEMENTATION-PLAN.md](docs/governance/CORE-PLATFORM-IMPLEMENTATION-PLAN.md) -
+  authorization foundation plan and scope.
+- [CORE-PLATFORM-HANDOFF.md](docs/governance/CORE-PLATFORM-HANDOFF.md) -
+  authorization implementation, debt review, and next-sprint recommendation.
 
-Maestro is not a standalone frontend app by itself. It is a runtime and service layer that provides:
+Implementation evidence and integration history live under [docs/](docs/). Superseded plans remain historical until marked with a redirect or ADR.
 
-- graph persistence and traversal contracts
-- workflow runtime lifecycle management
-- checkpoint and restore semantics
-- provider registry and capability classification
-- health/performance-aware resource selection
-- Otto-compatible manifests and module registration metadata
+## Otto relationship
+
+- Otto owns infrastructure: installation, registry storage, discovery infrastructure, state, events, runtime, permissions, sandbox, logging, telemetry, and command infrastructure.
+- Maestro owns AI semantics: providers, models, profiles, agents, prompts, contexts, tools, MCP adapters, evaluations, trust records, workflows, and AI policy.
+- Every capability is searched and classified before creation through the Otto First Capability Existence Check.
+- Maestro consumes Otto contracts and never reimplements Otto infrastructure.
+- CLI, API, UI, and agent surfaces are projections of registered Otto command contracts.
+
+## Current maturity
+
+Maestro has a feature-first runtime, discovery and registry foundations, graph/workflow primitives, security modules, Otto integration contracts, packaging, and validation evidence. The primary current product target is the Agent Development Workbench.
+
+The repository is not yet at full governed workflow or operations maturity. See [ROADMAP.md](ROADMAP.md) for L0-L6 progression.
 
 ## Repository layout
 
-- `features/` - runtime feature modules (graph, workflow runtime, provider registry, etc.)
-- `src/shared/` - shared platform contracts and validation utilities
-- `otto/` - Otto integration manifests, payloads, and module metadata
-- `docs/` - architecture, state, and integration documentation
-- `installer/` - installer/bootstrap assets
-- `tests/` - focused validation and integration coverage
+- `features/` - feature-owned runtime modules
+- `src/shared/` - shared contracts and utilities
+- `otto/` - Otto module, payload, manifest, and integration metadata
+- `ui/` - workbench and UI contracts
+- `docs/` - architecture, validation, integration, and feature documentation
+- `installer/` - packaging and bootstrap assets
+- `tests/` - cross-feature validation
 
 ## Quick start
 
@@ -56,54 +92,16 @@ npm run typecheck
 npm test
 ```
 
-Otto integration validation and bridge helpers:
+## Development and contribution
 
-```bash
-npm run validate:otto-upstream-contract
-npm run check:otto-upstreams
-npm run sync:otto-upstreams
-npm run verify:otto-upstreams-live
-npm run verify:observability-bridge-diagnostics
-```
+Before changing code or documentation, read [AI_AGENT.md](AI_AGENT.md), [CONTRIBUTING.md](CONTRIBUTING.md), and [.github/copilot-instructions.md](.github/copilot-instructions.md).
 
-## Otto integration boundaries
-
-The architectural rule for this project is explicit:
-
-- Otto owns reusable platform capabilities and command service registration.
-- Maestro consumes those platforms via contracts and manifests.
-- Maestro does not create a separate CLI/API surface outside the Otto command-service layer.
-
-This means the source tree may contain manifests, service contracts, and runtime implementations, but the final command surface is still expected to be registered and exposed by Otto's upstream command-service layer.
-
-## Security and sandbox controls
-
-The runtime now includes a deterministic security boundary for AI execution:
-
-- `features/security/` - sandbox, history, and permission enforcement
-- `docs/maestro-security-architecture.md` - security architecture and policy model
-- `docs/security-validation-report.md` - validation evidence and test results
-- `docs/security-threat-model.md` - threat model and risk mitigations
-- `docs/permission-architecture.md` - enforceable permission model
-- `docs/sandbox-architecture.md` - execution boundary design
-
-## Documentation
-
-- `docs/maestro-master-architecture-plan.md` - architecture and execution roadmap
-- `docs/maestro-current-state.md` - current status and implementation milestones
-- `docs/maestro-otto-integration-plan.md` - integration execution tracker
-- `docs/maestro-otto-payload.md` - payload and runtime contract details
-- `docs/maestro-installation-via-otto.md` - install and bootstrap sequence
-- `docs/MAESTRO-ARCHITECTURE.md` - architecture notes
-
-## Contributing
-
-Please read `CONTRIBUTING.md` before opening a pull request.
+Run the smallest relevant test first, then complete end-to-end validation when behavior crosses feature boundaries.
 
 ## Security
 
-Please report vulnerabilities in accordance with `SECURITY.md`.
+Report suspected vulnerabilities through the private process in [SECURITY.md](SECURITY.md). Do not open a public issue for an active security problem.
 
 ## License
 
-This project is licensed under the MIT License. See `LICENSE` for details.
+MIT. See [LICENSE](LICENSE).

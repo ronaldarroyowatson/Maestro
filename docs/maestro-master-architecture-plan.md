@@ -1,6 +1,10 @@
 # Maestro Master Architecture & Execution Plan
 
-Status: Draft v1.5 (architecture-first plan + Otto-first contract-core iteration in progress)
+# Historical Architecture Plan
+
+> **Authority notice:** This document is superseded by [MAESTRO_FOUNDATION.md](../MAESTRO_FOUNDATION.md) and [ARCHITECTURE.md](../ARCHITECTURE.md). It is retained only as implementation history. Do not use it for new product or governance decisions.
+
+Status: Historical Draft v1.5
 Date: 2026-10-17  
 Scope: Preserve all completed Otto↔Maestro foundation work and define the next long-range build phases for Maestro as a graph-based orchestration platform on Otto, while progressively formalizing the contract layer for graph, runtime, discovery, and checkpoint services.
 

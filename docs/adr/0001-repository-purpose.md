@@ -6,11 +6,15 @@ Accepted
 
 ## Context
 
-Maestro is the orchestration runtime for Otto graph-based execution, discovery, routing, and governance. The repository must stay focused on orchestration behavior and not drift into provider-specific or infrastructure ownership that belongs in adjacent Otto repos.
+Maestro is the AI capability and governance layer for Otto. It must not reimplement Otto infrastructure or own infrastructure semantics that belong in adjacent Otto repositories.
 
 ## Decision
 
-Maestro owns runtime orchestration, graph execution state, discovery integration, registry logic, command wiring, audit/security enforcement, and operational contracts. Shared platform capabilities remain owned by the Otto ecosystem and are consumed through explicit contracts, adapters, and command-service registration.
+Maestro owns providers, models, Agent Profiles, agents, prompts, contexts, tools, MCP semantics, evaluations, trust records, AI governance, workflows, experimentation, and AI orchestration.
+
+Otto owns infrastructure, registry storage, discovery machinery, command infrastructure, state, events, runtime, logging, permissions, sandbox, and audit mechanisms.
+
+This ADR is governed by [MAESTRO_FOUNDATION.md](../../MAESTRO_FOUNDATION.md) and is subordinate to it.
 
 ## Consequences
 
