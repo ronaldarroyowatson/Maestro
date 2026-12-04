@@ -57,6 +57,24 @@ Otto/BellForge UX governance is maintained in:
   authorization foundation plan and scope.
 - [CORE-PLATFORM-HANDOFF.md](docs/governance/CORE-PLATFORM-HANDOFF.md) -
   authorization implementation, debt review, and next-sprint recommendation.
+- [VERTICAL-SLICE-IMPLEMENTATION-PLAN.md](VERTICAL-SLICE-IMPLEMENTATION-PLAN.md) -
+  implementation plan for the provider/model registry vertical slice.
+- [VERTICAL-SLICE-HANDOFF.md](VERTICAL-SLICE-HANDOFF.md) -
+  completed vertical slice, UX review, architecture review, and next sprint.
+
+Post-governance domain foundation:
+
+- [POST-GOVERNANCE-READINESS-REVIEW.md](POST-GOVERNANCE-READINESS-REVIEW.md)
+- [VERTICAL-SLICE-RECOMMENDATION.md](VERTICAL-SLICE-RECOMMENDATION.md)
+- [DOMAIN-FOUNDATION-HANDOFF.md](DOMAIN-FOUNDATION-HANDOFF.md)
+
+Maestro agent governance is maintained in:
+
+- [AGENT-ARCHITECTURE.md](docs/governance/AGENT-ARCHITECTURE.md)
+- [AGENT-PROFILE-STANDARD.md](docs/governance/AGENT-PROFILE-STANDARD.md)
+- [AGENT-CREATION-PROCESS.md](docs/governance/AGENT-CREATION-PROCESS.md)
+- [AGENT-REFERENCE-PROFILES.md](docs/governance/AGENT-REFERENCE-PROFILES.md)
+- [AGENT-ARCHITECTURE-RECOMMENDATION.md](docs/governance/AGENT-ARCHITECTURE-RECOMMENDATION.md)
 
 Implementation evidence and integration history live under [docs/](docs/). Superseded plans remain historical until marked with a redirect or ADR.
 

@@ -25,6 +25,22 @@ Maestro is the AI development and governance platform for the Otto ecosystem.
 It is not a display-management product, content-management product, scheduler,
 analytics suite, or standalone chat product.
 
+## Agent Architecture Prerequisite
+
+Agent runtime, orchestration, delegation, and production promotion must wait
+for ratification of:
+
+- [AGENT-ARCHITECTURE.md](docs/governance/AGENT-ARCHITECTURE.md);
+- [AGENT-PROFILE-STANDARD.md](docs/governance/AGENT-PROFILE-STANDARD.md);
+- [AGENT-CREATION-PROCESS.md](docs/governance/AGENT-CREATION-PROCESS.md);
+- [AGENT-REFERENCE-PROFILES.md](docs/governance/AGENT-REFERENCE-PROFILES.md);
+- [AGENT-ARCHITECTURE-RECOMMENDATION.md](docs/governance/AGENT-ARCHITECTURE-RECOMMENDATION.md).
+
+Registry and Agent Profile data-model work may proceed as read-only or
+non-executing design work. Managed-agent runtime implementation is blocked
+until the architecture, authority, lifecycle, and approval boundaries are
+approved.
+
 ## Product System Context
 
 Maestro answers five questions for AI capabilities:

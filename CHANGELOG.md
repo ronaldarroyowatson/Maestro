@@ -6,6 +6,34 @@
 
 ### Added
 
+- Added Maestro `0.7.4` bugfix release metadata:
+  - Bumped package, package lock, Otto module manifest, Otto module index, and Maestro payload metadata to `0.7.4`.
+  - Synced the completed provider/model Registry Browser vertical slice and supporting domain foundation.
+  - Added Agent Architecture governance prerequisites and the canonical resource registry foundation.
+- Added the provider/model Registry Browser vertical slice:
+  - provider and model registration commands;
+  - canonical registry lifecycle actions;
+  - SQLite-backed registry repository and event audit;
+  - responsive and accessible Registry Browser UI;
+  - `VERTICAL-SLICE-IMPLEMENTATION-PLAN.md`;
+  - `VERTICAL-SLICE-HANDOFF.md`.
+- Added the post-governance canonical registry foundation:
+  - `POST-GOVERNANCE-READINESS-REVIEW.md`
+  - `VERTICAL-SLICE-RECOMMENDATION.md`
+  - `DOMAIN-FOUNDATION-HANDOFF.md`
+  - `features/canonical-registry/models/types.ts`
+  - `features/canonical-registry/models/validation.ts`
+  - `features/canonical-registry/services/canonical-registry-store/index.ts`
+  - `features/canonical-registry/services/canonical-registry-event-bus/index.ts`
+  - `features/canonical-registry/services/canonical-registry-service/index.ts`
+  - `features/canonical-registry/tests/canonical-registry.test.ts`
+- Added the Maestro agent governance framework:
+  - `docs/governance/AGENT-ARCHITECTURE.md`
+  - `docs/governance/AGENT-PROFILE-STANDARD.md`
+  - `docs/governance/AGENT-CREATION-PROCESS.md`
+  - `docs/governance/AGENT-REFERENCE-PROFILES.md`
+  - `docs/governance/AGENT-ARCHITECTURE-RECOMMENDATION.md`
+  - Managed-agent runtime implementation is explicitly paused until this governance suite is ratified.
 - Added Maestro `0.7.3` bugfix release metadata:
   - Bumped package, package lock, Otto module manifest, Otto module index, and Maestro payload metadata to `0.7.3`.
   - Completed the Otto/BellForge platform foundation sprint: design tokens, reusable component foundations, accessible application shell, responsive navigation, and accessibility infrastructure.

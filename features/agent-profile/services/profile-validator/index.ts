@@ -1,0 +1,108 @@
+import type {
+  AgentProfile,
+  CreateAgentProfileInput,
+  UpdateAgentProfileDraftInput
+} from '../../models/types.js';
+
+export class AgentProfileValidationError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'AgentProfileValidationError';
+  }
+}
+
+export class AgentProfileValidator {
+  validateCreate(input: CreateAgentProfileInput): void {
+    this.requireText(input.profileName, 'profileName', 3, 80);
+    this.requireText(input.ownerId, 'ownerId', 1, 120);
+    this.requireText(input.intendedUse, 'intendedUse', 3, 500);
+
+    if (!input.modelBinding ||
+      !input.modelBinding.providerId?.trim() ||
+      !input.modelBinding.modelId?.trim()) {
+      throw new AgentProfileValidationError(
+        'modelBinding.providerId and modelBinding.modelId are required.'
+      );
+    }
+
+    this.validateSecretLikeText(input.profileName, 'profileName');
+    this.validateSecretLikeText(input.description ?? '', 'description');
+    this.validateSecretLikeText(input.intendedUse, 'intendedUse');
+    this.validateSecretLikeText(input.prohibitedUse ?? '', 'prohibitedUse');
+
+    for (const limitation of input.knownLimitations ?? []) {
+      this.validateSecretLikeText(limitation, 'knownLimitations');
+    }
+
+    for (const tool of input.toolGrants ?? []) {
+      if (!tool.toolId?.trim() || !tool.commandId?.trim() || !tool.commandVersion?.trim()) {
+        throw new AgentProfileValidationError(
+          'Each tool grant requires toolId, commandId, and commandVersion.'
+        );
+      }
+    }
+  }
+
+  validateUpdate(input: UpdateAgentProfileDraftInput): void {
+    this.requireText(input.profileId, 'profileId', 1, 120);
+    if (input.profileName !== undefined) this.requireText(input.profileName, 'profileName', 3, 80);
+    if (input.ownerId !== undefined) this.requireText(input.ownerId, 'ownerId', 1, 120);
+    if (input.intendedUse !== undefined) this.requireText(input.intendedUse, 'intendedUse', 3, 500);
+    if (input.modelBinding !== undefined &&
+      (!input.modelBinding.providerId?.trim() || !input.modelBinding.modelId?.trim())) {
+      throw new AgentProfileValidationError(
+        'modelBinding.providerId and modelBinding.modelId are required.'
+      );
+    }
+
+    for (const [label, value] of [
+      ['description', input.description],
+      ['intendedUse', input.intendedUse],
+      ['prohibitedUse', input.prohibitedUse]
+    ] as const) {
+      if (value !== undefined) this.validateSecretLikeText(value, label);
+    }
+
+    for (const limitation of input.knownLimitations ?? []) {
+      this.validateSecretLikeText(limitation, 'knownLimitations');
+    }
+
+    for (const tool of input.toolGrants ?? []) {
+      if (!tool.toolId?.trim() || !tool.commandId?.trim() || !tool.commandVersion?.trim()) {
+        throw new AgentProfileValidationError(
+          'Each tool grant requires toolId, commandId, and commandVersion.'
+        );
+      }
+    }
+  }
+
+  validateProfile(profile: AgentProfile): void {
+    this.requireText(profile.profileId, 'profileId', 1, 120);
+    this.requireText(profile.profileName, 'profileName', 3, 80);
+    this.requireText(profile.ownerId, 'ownerId', 1, 120);
+    this.requireText(profile.intendedUse, 'intendedUse', 3, 500);
+    if (!/^\d+\.\d+\.\d+$/.test(profile.profileVersion)) {
+      throw new AgentProfileValidationError('profileVersion must use semantic version format x.y.z.');
+    }
+  }
+
+  private requireText(value: string, label: string, minimum: number, maximum: number): void {
+    if (typeof value !== 'string') {
+      throw new AgentProfileValidationError(`${label} is required.`);
+    }
+    const length = value.trim().length;
+    if (length < minimum || length > maximum) {
+      throw new AgentProfileValidationError(
+        `${label} must contain between ${minimum} and ${maximum} characters.`
+      );
+    }
+  }
+
+  private validateSecretLikeText(value: string, label: string): void {
+    if (/-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----|password\s*=|secret\s*=|api[_-]?key\s*=/i.test(value)) {
+      throw new AgentProfileValidationError(
+        `${label} must not contain secrets or credential material.`
+      );
+    }
+  }
+}

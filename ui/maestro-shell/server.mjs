@@ -7,12 +7,20 @@ import { AiSecurityEngine } from '../../features/security/services/security-engi
 import { HistoryEngine } from '../../features/security/services/history-engine/index.ts';
 import { SandboxEngine } from '../../features/security/services/sandbox-engine/index.ts';
 import { executeCommand } from '@otto/command-service';
+import {
+  CanonicalRegistryService,
+  CanonicalRegistryStore
+} from '../../features/canonical-registry/index.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const repoRoot = path.resolve(__dirname, '..', '..');
 const runtimeRoot = path.join(repoRoot, 'runtime');
 const preferredPort = Number(process.env.PORT || 3000);
+const canonicalRegistryStore = new CanonicalRegistryStore(
+  path.join(runtimeRoot, 'canonical-registry.db')
+);
+const canonicalRegistryService = new CanonicalRegistryService(canonicalRegistryStore);
 
 const mimeTypes = {
   '.html': 'text/html; charset=utf-8',
@@ -169,10 +177,84 @@ async function safeRead(filePath) {
   }
 }
 
+async function readJsonBody(req) {
+  const chunks = [];
+  for await (const chunk of req) {
+    chunks.push(chunk);
+  }
+  if (chunks.length === 0) {
+    return {};
+  }
+  try {
+    return JSON.parse(Buffer.concat(chunks).toString('utf8'));
+  } catch (error) {
+    throw new Error(`Malformed JSON command payload: ${error instanceof Error ? error.message : 'unknown error'}`);
+  }
+}
+
+async function handleCanonicalRegistryCommand(req, res, commandName) {
+  try {
+    const payload = await readJsonBody(req);
+    const actorId = String(payload.actorId || 'maestro-ui');
+    let result;
+
+    if (commandName === 'maestro.registry.register') {
+      result = canonicalRegistryService.register(payload.resource, actorId);
+    } else if (commandName === 'maestro.registry.discover') {
+      result = canonicalRegistryService.discover(payload.resource, actorId);
+    } else if (commandName === 'maestro.registry.list') {
+      result = canonicalRegistryService.list(payload.filter || {});
+    } else if (commandName === 'maestro.registry.get') {
+      result = canonicalRegistryService.get(payload.resourceId, payload.version);
+    } else if (commandName === 'maestro.registry.health') {
+      result = canonicalRegistryService.getHealth();
+    } else if (commandName === 'maestro.registry.activate') {
+      result = canonicalRegistryService.activate(
+        payload.resourceId,
+        payload.version,
+        actorId,
+        payload.reason || 'Activated by Maestro'
+      );
+    } else if (commandName === 'maestro.registry.deprecate') {
+      result = canonicalRegistryService.deprecate(
+        payload.resourceId,
+        payload.version,
+        actorId,
+        payload.reason || 'Deprecated by Maestro'
+      );
+    } else if (commandName === 'maestro.registry.retire') {
+      result = canonicalRegistryService.retire(
+        payload.resourceId,
+        payload.version,
+        actorId,
+        payload.reason || 'Retired by Maestro'
+      );
+    } else {
+      res.writeHead(404, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ ok: false, error: `Unknown registry command: ${commandName}` }));
+      return;
+    }
+
+    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+    res.end(JSON.stringify({ ok: true, result }));
+  } catch (error) {
+    res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
+    res.end(JSON.stringify({
+      ok: false,
+      error: error instanceof Error ? error.message : 'Registry command failed'
+    }));
+  }
+}
+
 const server = http.createServer(async (req, res) => {
   const requestUrl = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
 
   const pathname = requestUrl.pathname === '/' ? '/index.html' : requestUrl.pathname;
+  if (req.method === 'POST' && pathname.startsWith('/v1/commands/')) {
+    const commandName = pathname.slice('/v1/commands/'.length);
+    await handleCanonicalRegistryCommand(req, res, commandName);
+    return;
+  }
   const normalized = pathname.replace(/^\/+/, '');
   const candidate = path.resolve(repoRoot, normalized);
   const allowedRoot = path.resolve(repoRoot);

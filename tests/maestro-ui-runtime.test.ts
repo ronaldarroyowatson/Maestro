@@ -231,6 +231,47 @@ describe('Maestro UI runtime shell', () => {
     expect(css).toContain('@media (forced-colors: active)');
   });
 
+  it('Registry Browser vertical slice exposes provider and model controls', () => {
+    const testFile = fileURLToPath(import.meta.url);
+    const repoRoot = path.resolve(path.dirname(testFile), '..');
+    const app = readFileSync(path.join(repoRoot, 'ui', 'maestro-shell', 'app.js'), 'utf8');
+    const css = readFileSync(path.join(repoRoot, 'ui', 'maestro-shell', 'styles.css'), 'utf8');
+    const html = readFileSync(path.join(repoRoot, 'ui', 'maestro-shell', 'index.html'), 'utf8');
+
+    expect(app).toContain("label === 'Registry Browser'");
+    expect(app).toContain('registry-provider-form');
+    expect(app).toContain('registry-model-form');
+    expect(app).toContain("postRegistryCommand('maestro.registry.register'");
+    expect(app).toContain("postRegistryCommand('maestro.registry.list'");
+    expect(app).toContain("aria-live=\"polite\"");
+    expect(css).toContain('.registry-browser-panel');
+    expect(css).toContain('.registry-health');
+    expect(html).toContain('id="main-content"');
+  });
+
+  it('Registry vertical slice is routed through a command gateway', () => {
+    const testFile = fileURLToPath(import.meta.url);
+    const repoRoot = path.resolve(path.dirname(testFile), '..');
+    const server = readFileSync(path.join(repoRoot, 'ui', 'maestro-shell', 'server.mjs'), 'utf8');
+    const manifest = readFileSync(path.join(repoRoot, 'otto', 'maestro-commands.json'), 'utf8');
+
+    expect(server).toContain("pathname.startsWith('/v1/commands/')");
+    expect(server).toContain('CanonicalRegistryService');
+    expect(server).toContain('maestro.registry.register');
+    expect(server).toContain('maestro.registry.health');
+    expect(manifest).toContain('maestro.registry.register');
+    expect(manifest).toContain('maestro.registry.activate');
+  });
+
+  it('Registry Browser no longer contains BellForge-specific screen assumptions', () => {
+    const testFile = fileURLToPath(import.meta.url);
+    const repoRoot = path.resolve(path.dirname(testFile), '..');
+    const app = readFileSync(path.join(repoRoot, 'ui', 'maestro-shell', 'app.js'), 'utf8');
+    expect(app).not.toContain('Content Library');
+    expect(app).not.toContain('Display Inventory');
+    expect(app).not.toContain('Schedule Editor');
+  });
+
   it('Occupied Port Recovery Test', async () => {
     const blocker = http.createServer((_request, response) => response.end('occupied'));
     await new Promise<void>((resolve) => blocker.listen(0, '0.0.0.0', resolve));

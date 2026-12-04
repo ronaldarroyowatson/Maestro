@@ -70,6 +70,126 @@
           }
         }
       }
+    },
+    {
+      "id": "maestro.registry.register",
+      "command": "maestro registry register",
+      "description": "Register a canonical Maestro provider, model, tool, or resource.",
+      "commandServiceSchema": "maestro.registry.register",
+      "payload": {
+        "required": ["resource"],
+        "properties": {
+          "resource": {
+            "type": "object"
+          },
+          "actorId": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "id": "maestro.registry.discover",
+      "command": "maestro registry discover",
+      "description": "Record a discovered resource before registration.",
+      "commandServiceSchema": "maestro.registry.discover",
+      "payload": {
+        "required": ["resource"],
+        "properties": {
+          "resource": {
+            "type": "object"
+          },
+          "actorId": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "id": "maestro.registry.list",
+      "command": "maestro registry list",
+      "description": "List canonical registry resources with optional filters.",
+      "commandServiceSchema": "maestro.registry.list",
+      "payload": {
+        "required": [],
+        "properties": {
+          "filter": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    {
+      "id": "maestro.registry.get",
+      "command": "maestro registry get",
+      "description": "Get a canonical registry resource by identity and optional version.",
+      "commandServiceSchema": "maestro.registry.get",
+      "payload": {
+        "required": ["resourceId"],
+        "properties": {
+          "resourceId": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "id": "maestro.registry.health",
+      "command": "maestro registry health",
+      "description": "Report canonical registry lifecycle and health counts.",
+      "commandServiceSchema": "maestro.registry.health",
+      "payload": {
+        "required": [],
+        "properties": {}
+      }
+    },
+    {
+      "id": "maestro.registry.activate",
+      "command": "maestro registry activate",
+      "description": "Activate a registered canonical resource.",
+      "commandServiceSchema": "maestro.registry.activate",
+      "payload": {
+        "required": ["resourceId", "version"],
+        "properties": {
+          "resourceId": { "type": "string" },
+          "version": { "type": "string" },
+          "reason": { "type": "string" },
+          "actorId": { "type": "string" }
+        }
+      }
+    },
+    {
+      "id": "maestro.registry.deprecate",
+      "command": "maestro registry deprecate",
+      "description": "Deprecate an active canonical resource.",
+      "commandServiceSchema": "maestro.registry.deprecate",
+      "payload": {
+        "required": ["resourceId", "version"],
+        "properties": {
+          "resourceId": { "type": "string" },
+          "version": { "type": "string" },
+          "reason": { "type": "string" },
+          "actorId": { "type": "string" }
+        }
+      }
+    },
+    {
+      "id": "maestro.registry.retire",
+      "command": "maestro registry retire",
+      "description": "Retire a canonical resource.",
+      "commandServiceSchema": "maestro.registry.retire",
+      "payload": {
+        "required": ["resourceId", "version"],
+        "properties": {
+          "resourceId": { "type": "string" },
+          "version": { "type": "string" },
+          "reason": { "type": "string" },
+          "actorId": { "type": "string" }
+        }
+      }
     }
   ]
 }

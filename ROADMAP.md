@@ -19,6 +19,11 @@ Otto/BellForge content and display-management assumptions.
 
 The roadmap is phased by the Foundation maturity model. A level is complete only after implementation, tests, failure-mode checks, edge-case checks, documentation, and known limitations are recorded.
 
+Agent architecture prerequisite: managed-agent runtime and production
+promotion remain blocked until the Agent Architecture, Agent Profile Standard,
+Agent Creation Process, reference profiles, and ratification recommendation
+are approved.
+
 ## Phase 1 — Discovery
 
 Outcome: the ecosystem registry is the visible source of available AI resources.

@@ -1037,6 +1037,235 @@ function initializeNavigationFramework() {
   });
 }
 
+async function postRegistryCommand(commandName, payload = {}) {
+  const response = await fetch(`/v1/commands/${commandName}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ actorId: 'maestro-ui', ...payload })
+  });
+  const body = await response.json().catch(() => ({ ok: false, error: 'Invalid registry command response.' }));
+  if (!response.ok || body.ok !== true) {
+    throw new Error(body.error || `Registry command ${commandName} failed.`);
+  }
+  return body.result;
+}
+
+async function renderRegistryBrowser() {
+  activePage = 'Registry Browser';
+  setPageAction('Refresh registry', renderRegistryBrowser);
+  panelSummary.classList.add('registry-browser-panel');
+  panelSummary.style.gridColumn = '1 / -1';
+
+  try {
+    const [resources, health] = await Promise.all([
+      postRegistryCommand('maestro.registry.list'),
+      postRegistryCommand('maestro.registry.health')
+    ]);
+
+    const providers = resources.filter((resource) => resource.kind === 'provider');
+    panelSummary.innerHTML = `
+      <div class="view-heading">
+        <div>
+          <h2>Registry Browser</h2>
+          <p class="muted">Register provider and model resources with canonical identity.</p>
+        </div>
+      </div>
+      <div class="registry-health" aria-label="Registry health summary">
+        <div><span>Total</span><strong>${escapeHtml(String(health.total))}</strong></div>
+        <div><span>Registered</span><strong>${escapeHtml(String(health.byLifecycle.registered ?? 0))}</strong></div>
+        <div><span>Active</span><strong>${escapeHtml(String(health.byLifecycle.active ?? 0))}</strong></div>
+        <div><span>Degraded</span><strong>${escapeHtml(String(health.byHealth.degraded ?? 0))}</strong></div>
+      </div>
+      <div class="registry-create-grid">
+        <form id="registry-provider-form" class="otto-form registry-form">
+          <h3>Register provider</h3>
+          <label>
+            Provider name
+            <input name="resourceName" required minlength="2" maxlength="120" />
+          </label>
+          <label>
+            Owner
+            <input name="ownerId" required maxlength="120" value="maestro-platform" />
+          </label>
+          <label>
+            Owner layer
+            <select name="ownerLayer" required>
+              <option value="maestro">Maestro</option>
+              <option value="otto">Otto</option>
+            </select>
+          </label>
+          <label>
+            Provenance
+            <input name="provenance" required minlength="3" maxlength="500" value="registered from Registry Browser" />
+          </label>
+          <button class="otto-button otto-button-primary" type="submit">Register provider</button>
+        </form>
+        <form id="registry-model-form" class="otto-form registry-form">
+          <h3>Register model</h3>
+          <label>
+            Model name
+            <input name="resourceName" required minlength="2" maxlength="120" />
+          </label>
+          <label>
+            Provider
+            <select name="providerId" required ${providers.length === 0 ? 'disabled' : ''}>
+              ${providers.length === 0
+                ? '<option value="">Register a provider first</option>'
+                : providers.map((provider) => `<option value="${escapeHtml(provider.resourceId)}">${escapeHtml(provider.resourceName)} (${escapeHtml(provider.version)})</option>`).join('')}
+            </select>
+          </label>
+          <label>
+            Model version
+            <input name="version" required pattern="\\d+\\.\\d+\\.\\d+" value="1.0.0" />
+          </label>
+          <label>
+            Owner
+            <input name="ownerId" required maxlength="120" value="maestro-platform" />
+          </label>
+          <label>
+            Provenance
+            <input name="provenance" required minlength="3" maxlength="500" value="registered from Registry Browser" />
+          </label>
+          <button class="otto-button otto-button-primary" type="submit" ${providers.length === 0 ? 'disabled' : ''}>Register model</button>
+        </form>
+      </div>
+      <div id="registry-status" class="otto-status-region" role="status" aria-live="polite"></div>
+      <div class="otto-table-wrap">
+        <table class="otto-table">
+          <thead>
+            <tr>
+              <th scope="col">Resource</th>
+              <th scope="col">Kind</th>
+              <th scope="col">Version</th>
+              <th scope="col">Lifecycle</th>
+              <th scope="col">Health</th>
+              <th scope="col">Owner</th>
+              <th scope="col">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${resources.length === 0
+              ? '<tr><td colspan="7">No registry resources are registered.</td></tr>'
+              : resources.map((resource) => `
+                <tr>
+                  <td>${escapeHtml(resource.resourceName)}</td>
+                  <td>${escapeHtml(resource.kind)}</td>
+                  <td><code>${escapeHtml(resource.version)}</code></td>
+                  <td><span class="otto-status-badge otto-status-${escapeHtml(resource.lifecycle === 'active' ? 'success' : resource.lifecycle === 'retired' ? 'danger' : 'info')}">${escapeHtml(resource.lifecycle)}</span></td>
+                  <td><span class="otto-status-badge otto-status-${escapeHtml(resource.health === 'healthy' ? 'success' : resource.health === 'degraded' || resource.health === 'unreachable' ? 'danger' : 'unknown')}">${escapeHtml(resource.health)}</span></td>
+                  <td>${escapeHtml(resource.ownerId)} · ${escapeHtml(resource.ownerLayer)}</td>
+                  <td>
+                    <div class="button-row">
+                      ${resource.lifecycle === 'registered' ? `<button class="otto-button otto-button-secondary" type="button" data-registry-action="activate" data-resource-id="${escapeHtml(resource.resourceId)}" data-resource-version="${escapeHtml(resource.version)}">Activate</button>` : ''}
+                      ${resource.lifecycle === 'active' ? `<button class="otto-button otto-button-secondary" type="button" data-registry-action="deprecate" data-resource-id="${escapeHtml(resource.resourceId)}" data-resource-version="${escapeHtml(resource.version)}">Deprecate</button>` : ''}
+                      ${resource.lifecycle !== 'retired' ? `<button class="otto-button otto-button-danger" type="button" data-registry-action="retire" data-resource-id="${escapeHtml(resource.resourceId)}" data-resource-version="${escapeHtml(resource.version)}">Retire</button>` : ''}
+                    </div>
+                  </td>
+                </tr>
+              `).join('')}
+          </tbody>
+        </table>
+      </div>
+    `;
+
+    const statusRegion = document.getElementById('registry-status');
+    const showStatus = (message, type = 'info') => {
+      if (!statusRegion) return;
+      statusRegion.className = `otto-status-region otto-status-${type}`;
+      statusRegion.textContent = message;
+    };
+
+    const providerForm = document.getElementById('registry-provider-form');
+    providerForm?.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const form = event.currentTarget;
+      if (!(form instanceof HTMLFormElement) || !form.reportValidity()) return;
+      const data = new FormData(form);
+      try {
+        await postRegistryCommand('maestro.registry.register', {
+          resource: {
+            resourceName: String(data.get('resourceName')),
+            kind: 'provider',
+            version: '1.0.0',
+            ownerId: String(data.get('ownerId')),
+            ownerLayer: String(data.get('ownerLayer')),
+            provenance: String(data.get('provenance')),
+            health: 'unknown',
+            metadata: {}
+          }
+        });
+        showStatus('Provider registered successfully.', 'success');
+        await renderRegistryBrowser();
+      } catch (error) {
+        showStatus(error instanceof Error ? error.message : 'Provider registration failed.', 'danger');
+        void emitOttoNotification('error', 'registry', 'Provider registration failed', error instanceof Error ? error.message : 'Unknown error');
+      }
+    });
+
+    const modelForm = document.getElementById('registry-model-form');
+    modelForm?.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const form = event.currentTarget;
+      if (!(form instanceof HTMLFormElement) || !form.reportValidity()) return;
+      const data = new FormData(form);
+      const providerId = String(data.get('providerId'));
+      const selectedProvider = providers.find((provider) => provider.resourceId === providerId);
+      try {
+        await postRegistryCommand('maestro.registry.register', {
+          resource: {
+            resourceName: String(data.get('resourceName')),
+            kind: 'model',
+            version: String(data.get('version')),
+            ownerId: String(data.get('ownerId')),
+            ownerLayer: 'maestro',
+            provenance: String(data.get('provenance')),
+            health: 'unknown',
+            metadata: {
+              providerId,
+              providerVersion: selectedProvider?.version
+            }
+          }
+        });
+        showStatus('Model registered successfully.', 'success');
+        await renderRegistryBrowser();
+      } catch (error) {
+        showStatus(error instanceof Error ? error.message : 'Model registration failed.', 'danger');
+        void emitOttoNotification('error', 'registry', 'Model registration failed', error instanceof Error ? error.message : 'Unknown error');
+      }
+    });
+
+    panelSummary.querySelectorAll('[data-registry-action]').forEach((button) => {
+      button.addEventListener('click', async () => {
+        const action = button.dataset.registryAction;
+        const resourceId = button.dataset.resourceId;
+        const resourceVersion = button.dataset.resourceVersion;
+        if (!action || !resourceId || !resourceVersion) return;
+        if (action === 'retire' && !window.confirm('Retire this registry resource?')) return;
+        try {
+          await postRegistryCommand(`maestro.registry.${action}`, {
+            resourceId,
+            version: resourceVersion,
+            reason: `${action} requested from Registry Browser`
+          });
+          showStatus(`Resource ${action}d successfully.`, 'success');
+          await renderRegistryBrowser();
+        } catch (error) {
+          showStatus(error instanceof Error ? error.message : `Resource ${action} failed.`, 'danger');
+        }
+      });
+    });
+  } catch (error) {
+    panelSummary.innerHTML = `
+      <div class="otto-empty-state" role="alert">
+        <h2>Registry unavailable</h2>
+        <p>${escapeHtml(error instanceof Error ? error.message : 'The registry could not be loaded.')}</p>
+        <button class="otto-button otto-button-secondary" type="button" id="registry-retry">Retry</button>
+      </div>
+    `;
+    document.getElementById('registry-retry')?.addEventListener('click', renderRegistryBrowser);
+  }
+}
+
 function navigateToPage(label, updateHash = false) {
   stopTelemetryRefresh();
   const pageStatus = document.getElementById('otto-page-status');
@@ -1052,6 +1281,8 @@ function navigateToPage(label, updateHash = false) {
   }
   if (label === 'AI Center') {
     renderAiCenter();
+  } else if (label === 'Registry Browser') {
+    renderRegistryBrowser();
   } else if (label === 'Diagnostics') {
     renderDiagnostics();
   } else if (label === 'Logs') {

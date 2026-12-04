@@ -936,6 +936,78 @@ select {
 .otto-status-info { color: var(--status-info); }
 .otto-status-unknown { color: var(--status-unknown); }
 
+.registry-browser-panel {
+  min-height: 420px;
+}
+
+.registry-health {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(120px, 1fr));
+  gap: var(--space-3);
+  margin: var(--space-4) 0;
+}
+
+.registry-health div {
+  display: grid;
+  gap: var(--space-1);
+  min-height: 72px;
+  padding: var(--space-4);
+  background: var(--surface-raised);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-medium);
+}
+
+.registry-health span {
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+}
+
+.registry-create-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(220px, 1fr));
+  gap: var(--space-4);
+  margin-bottom: var(--space-4);
+}
+
+.registry-form {
+  padding: var(--space-4);
+  background: var(--surface-raised);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-medium);
+}
+
+.registry-form h3 {
+  margin: 0;
+}
+
+.otto-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-medium);
+}
+
+.otto-status-region {
+  min-height: 24px;
+  margin: var(--space-3) 0;
+  color: var(--text-secondary);
+}
+
+.otto-status-region.otto-status-success {
+  color: var(--status-success);
+}
+
+.otto-status-region.otto-status-danger {
+  color: var(--status-danger);
+}
+
+.otto-empty-state {
+  display: grid;
+  place-items: center;
+  gap: var(--space-3);
+  min-height: 260px;
+  text-align: center;
+}
+
 .navigation-toggle {
   display: none;
 }
@@ -947,6 +1019,14 @@ select {
 
   .topbar {
     align-items: center;
+  }
+
+  .registry-health {
+    grid-template-columns: repeat(2, minmax(120px, 1fr));
+  }
+
+  .registry-create-grid {
+    grid-template-columns: 1fr;
   }
 
   .sidebar {
