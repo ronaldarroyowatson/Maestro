@@ -3,6 +3,9 @@ import { HistoricalContextStore } from './services/historical-context/index.js';
 import { LayoutHintStore } from './services/layout-hint/index.js';
 import { ContextSerializer } from './services/serializer/index.js';
 import { VocabularyStore } from './services/vocabulary/index.js';
+import { ContextLibraryService } from './services/context-library-service/index.js';
+import { ContextLibraryStore } from './services/context-library-store/index.js';
+import { ContextLibraryValidator } from './services/context-library-validator/index.js';
 
 export type {
   DocumentContext,
@@ -11,6 +14,22 @@ export type {
   SerializedContext,
   VocabularyEntry
 } from './models/types.js';
+export type {
+  ContextClassification,
+  ContextLibraryEvent,
+  ContextLibraryEventType,
+  ContextLifecycle,
+  CreateContextInput,
+  StoredContextAsset,
+  StoredHistoricalContext,
+  UpdateContextInput
+} from './models/types.js';
+export { ContextLibraryService } from './services/context-library-service/index.js';
+export { ContextLibraryStore } from './services/context-library-store/index.js';
+export {
+  ContextLibraryValidator,
+  ContextLibraryValidationError
+} from './services/context-library-validator/index.js';
 
 /** Context-engine facade for collecting and serializing prompt context inputs. */
 export class ContextEngine {

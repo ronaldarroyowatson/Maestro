@@ -589,21 +589,19 @@ Preserve these Maestro-aligned assumptions:
 
 ## Recommended Next Sprint
 
-Recommended next sprint: **Core Registry and Agent Capability Infrastructure**.
+Recommended next sprint: **Knowledge Source Library**.
 
 Scope the sprint to:
 
-1. complete provider and model registry semantics;
-2. complete Agent Type and Agent Profile registration;
-3. define canonical IDs and version rules;
-4. add tool, MCP, context, prompt, and knowledge source registrations;
-5. implement discover, register, get, query, list, deprecate, and retire
-   contracts;
-6. add duplicate, stale, orphaned, drift, and owner-validation checks;
-7. expose registry health and completeness diagnostics;
-8. preserve registry lifecycle and provenance metadata;
-9. integrate a one-profile Agent Profile draft aggregate only when the registry
-   foundation is stable.
+1. define canonical Knowledge Source identity and lifecycle;
+2. add provenance and source classification;
+3. add ingestion boundaries without external retrieval behavior;
+4. bind knowledge sources to Context assets;
+5. preserve source freshness and revocation;
+6. add source lineage and audit events;
+7. expose only registered source contracts;
+8. leave Agent Profile, managed-agent runtime, approval, and execution work
+   blocked until ratification.
 
 Do not implement:
 

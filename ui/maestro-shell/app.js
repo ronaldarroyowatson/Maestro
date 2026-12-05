@@ -3,6 +3,8 @@ const navItems = [
   'Workflow Builder',
   'Runtime Monitor',
   'Registry Browser',
+  'Prompt Library',
+  'Context Library',
   'AI Center',
   'Node Graph',
   'Execution Timeline'
@@ -1266,6 +1268,568 @@ async function renderRegistryBrowser() {
   }
 }
 
+async function postPromptCommand(commandName, payload = {}) {
+  const response = await fetch(`/v1/commands/${commandName}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ actorId: 'maestro-ui', ...payload })
+  });
+  const body = await response.json().catch(() => ({ ok: false, error: 'Invalid prompt command response.' }));
+  if (!response.ok || body.ok !== true) {
+    throw new Error(body.error || `Prompt command ${commandName} failed.`);
+  }
+  return body.result;
+}
+
+async function renderPromptLibrary(selectedPromptId = null) {
+  activePage = 'Prompt Library';
+  setPageAction('New prompt', () => renderPromptLibrary());
+  panelSummary.classList.add('prompt-library-panel');
+  panelSummary.style.gridColumn = '1 / -1';
+
+  try {
+    const prompts = await postPromptCommand('maestro.prompt.list');
+    const selected = selectedPromptId
+      ? await postPromptCommand('maestro.prompt.get', { promptId: selectedPromptId })
+      : null;
+
+    panelSummary.innerHTML = `
+      <div class="view-heading">
+        <div>
+          <h2>Prompt Library</h2>
+          <p class="muted">Create, preview, share, and retire reusable prompt assets.</p>
+        </div>
+      </div>
+      <div class="prompt-library-grid">
+        <form id="prompt-create-form" class="otto-form prompt-form">
+          <h3>${selected ? 'Edit prompt draft' : 'Create prompt draft'}</h3>
+          <input type="hidden" name="promptId" value="${selected ? escapeHtml(selected.promptId) : ''}" />
+          <label>
+            Prompt name
+            <input name="promptName" required minlength="3" maxlength="120" value="${selected ? escapeHtml(selected.promptName) : ''}" />
+          </label>
+          <label>
+            Title
+            <input name="title" required minlength="3" maxlength="160" value="${selected ? escapeHtml(selected.title) : ''}" />
+          </label>
+          <label>
+            Owner
+            <input name="ownerId" required maxlength="120" value="${selected ? escapeHtml(selected.ownerId) : 'maestro-platform'}" />
+          </label>
+          <label>
+            Intended use
+            <textarea name="intendedUse" required minlength="3" maxlength="500" rows="3">${selected ? escapeHtml(selected.intendedUse) : ''}</textarea>
+          </label>
+          <label>
+            Prohibited use
+            <textarea name="prohibitedUse" maxlength="500" rows="2">${selected ? escapeHtml(selected.prohibitedUse) : 'None stated'}</textarea>
+          </label>
+          <label>
+            Variables
+            <input name="variables" maxlength="500" value="${selected ? escapeHtml(selected.variables.join(', ')) : ''}" aria-describedby="prompt-variable-help" />
+            <small id="prompt-variable-help">Comma-separated names used as {{variable}} placeholders.</small>
+          </label>
+          <label>
+            Prompt template
+            <textarea name="template" required minlength="3" maxlength="20000" rows="12">${selected ? escapeHtml(selected.template) : ''}</textarea>
+          </label>
+          <div class="button-row">
+            <button class="otto-button otto-button-primary" type="submit">${selected ? 'Save new draft version' : 'Create draft'}</button>
+            ${selected ? '<button class="otto-button otto-button-secondary" type="button" id="prompt-preview-button">Preview</button>' : ''}
+          </div>
+        </form>
+        <section class="prompt-preview-panel" aria-labelledby="prompt-preview-heading">
+          <h3 id="prompt-preview-heading">Preview</h3>
+          <div id="prompt-preview-values" class="prompt-preview-values"></div>
+          <pre id="prompt-preview-output" class="prompt-preview-output" aria-live="polite">${selected ? escapeHtml(selected.template) : 'Create or open a prompt to preview it.'}</pre>
+        </section>
+      </div>
+      <div id="prompt-status" class="otto-status-region" role="status" aria-live="polite"></div>
+      <div class="otto-table-wrap">
+        <table class="otto-table">
+          <thead>
+            <tr>
+              <th scope="col">Prompt</th>
+              <th scope="col">Owner</th>
+              <th scope="col">Version</th>
+              <th scope="col">Lifecycle</th>
+              <th scope="col">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${prompts.length === 0
+              ? '<tr><td colspan="5">No prompt assets are saved.</td></tr>'
+              : prompts.map((prompt) => `
+                <tr>
+                  <td><button class="otto-button otto-button-secondary" type="button" data-prompt-open="${escapeHtml(prompt.promptId)}">${escapeHtml(prompt.promptName)}</button></td>
+                  <td>${escapeHtml(prompt.ownerId)}</td>
+                  <td><code>${escapeHtml(prompt.promptVersion)}</code></td>
+                  <td><span class="otto-status-badge otto-status-${escapeHtml(prompt.lifecycle === 'Shared' ? 'success' : prompt.lifecycle === 'Archived' ? 'danger' : 'info')}">${escapeHtml(prompt.lifecycle)}</span></td>
+                  <td>
+                    <div class="button-row">
+                      ${prompt.lifecycle === 'Draft' ? `<button class="otto-button otto-button-secondary" type="button" data-prompt-action="share" data-prompt-id="${escapeHtml(prompt.promptId)}">Share</button>` : ''}
+                      ${prompt.lifecycle === 'Shared' ? `<button class="otto-button otto-button-secondary" type="button" data-prompt-action="deprecate" data-prompt-id="${escapeHtml(prompt.promptId)}">Deprecate</button>` : ''}
+                      ${prompt.lifecycle === 'Deprecated' ? `<button class="otto-button otto-button-danger" type="button" data-prompt-action="archive" data-prompt-id="${escapeHtml(prompt.promptId)}">Archive</button>` : ''}
+                    </div>
+                  </td>
+                </tr>
+              `).join('')}
+          </tbody>
+        </table>
+      </div>
+    `;
+
+    const statusRegion = document.getElementById('prompt-status');
+    const showStatus = (message, type = 'info') => {
+      if (!statusRegion) return;
+      statusRegion.className = `otto-status-region otto-status-${type}`;
+      statusRegion.textContent = message;
+    };
+
+    const form = document.getElementById('prompt-create-form');
+    form?.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (!(event.currentTarget instanceof HTMLFormElement) || !event.currentTarget.reportValidity()) return;
+      const data = new FormData(event.currentTarget);
+      const variables = String(data.get('variables') || '')
+        .split(',')
+        .map((value) => value.trim())
+        .filter(Boolean);
+      const promptId = String(data.get('promptId') || '');
+      try {
+        const prompt = promptId
+          ? await postPromptCommand('maestro.prompt.update', {
+              prompt: {
+                promptId,
+                promptName: String(data.get('promptName')),
+                ownerId: String(data.get('ownerId')),
+                title: String(data.get('title')),
+                intendedUse: String(data.get('intendedUse')),
+                prohibitedUse: String(data.get('prohibitedUse')),
+                variables,
+                template: String(data.get('template'))
+              }
+            })
+          : await postPromptCommand('maestro.prompt.create', {
+              prompt: {
+                promptName: String(data.get('promptName')),
+                ownerId: String(data.get('ownerId')),
+                title: String(data.get('title')),
+                intendedUse: String(data.get('intendedUse')),
+                prohibitedUse: String(data.get('prohibitedUse')),
+                variables,
+                template: String(data.get('template'))
+              }
+            });
+        showStatus(promptId ? 'Prompt draft updated as a new version.' : 'Prompt draft created.', 'success');
+        await renderPromptLibrary(prompt.promptId);
+      } catch (error) {
+        showStatus(error instanceof Error ? error.message : 'Prompt save failed.', 'danger');
+        void emitOttoNotification('error', 'prompt-library', 'Prompt save failed', error instanceof Error ? error.message : 'Unknown error');
+      }
+    });
+
+    const previewButton = document.getElementById('prompt-preview-button');
+    const preparePreview = () => {
+      const formElement = document.getElementById('prompt-create-form');
+      const templateInput = formElement?.querySelector('[name="template"]');
+      const variablesInput = formElement?.querySelector('[name="variables"]');
+      if (!(templateInput instanceof HTMLTextAreaElement) || !(variablesInput instanceof HTMLInputElement)) return;
+      const variables = variablesInput.value.split(',').map((value) => value.trim()).filter(Boolean);
+      const previewValues = document.getElementById('prompt-preview-values');
+      if (!previewValues) return;
+      previewValues.innerHTML = variables.map((variable) => `
+        <label>
+          ${escapeHtml(variable)}
+          <input type="text" data-preview-variable="${escapeHtml(variable)}" value="${escapeHtml(variable)} value" />
+        </label>
+      `).join('');
+      const output = document.getElementById('prompt-preview-output');
+      if (output) output.textContent = templateInput.value;
+      previewValues.querySelectorAll('[data-preview-variable]').forEach((input) => {
+        input.addEventListener('input', () => {
+          let rendered = templateInput.value;
+          previewValues.querySelectorAll('[data-preview-variable]').forEach((variableInput) => {
+            if (!(variableInput instanceof HTMLInputElement)) return;
+            rendered = rendered.replaceAll(`{{${variableInput.dataset.previewVariable}}}`, variableInput.value);
+          });
+          if (output) output.textContent = rendered;
+        });
+      });
+    };
+    previewButton?.addEventListener('click', preparePreview);
+    if (selected) preparePreview();
+
+    panelSummary.querySelectorAll('[data-prompt-open]').forEach((button) => {
+      button.addEventListener('click', () => renderPromptLibrary(button.dataset.promptOpen));
+    });
+
+    panelSummary.querySelectorAll('[data-prompt-action]').forEach((button) => {
+      button.addEventListener('click', async () => {
+        const action = button.dataset.promptAction;
+        const promptId = button.dataset.promptId;
+        if (!action || !promptId) return;
+        if (action === 'archive' && !window.confirm('Archive this prompt?')) return;
+        try {
+          await postPromptCommand(`maestro.prompt.${action}`, {
+            promptId,
+            reason: `${action} requested from Prompt Library`
+          });
+          showStatus(`Prompt ${action}d successfully.`, 'success');
+          await renderPromptLibrary(promptId);
+        } catch (error) {
+          showStatus(error instanceof Error ? error.message : `Prompt ${action} failed.`, 'danger');
+        }
+      });
+    });
+  } catch (error) {
+    panelSummary.innerHTML = `
+      <div class="otto-empty-state" role="alert">
+        <h2>Prompt Library unavailable</h2>
+        <p>${escapeHtml(error instanceof Error ? error.message : 'The Prompt Library could not be loaded.')}</p>
+        <button class="otto-button otto-button-secondary" type="button" id="prompt-retry">Retry</button>
+      </div>
+    `;
+    document.getElementById('prompt-retry')?.addEventListener('click', () => renderPromptLibrary());
+  }
+}
+
+async function postContextCommand(commandName, payload = {}) {
+  const response = await fetch(`/v1/commands/${commandName}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ actorId: 'maestro-ui', ...payload })
+  });
+  const body = await response.json().catch(() => ({ ok: false, error: 'Invalid context command response.' }));
+  if (!response.ok || body.ok !== true) {
+    throw new Error(body.error || `Context command ${commandName} failed.`);
+  }
+  return body.result;
+}
+
+async function renderContextLibrary(selectedContextId = null) {
+  activePage = 'Context Library';
+  setPageAction('New context', () => renderContextLibrary());
+  panelSummary.classList.add('context-library-panel');
+  panelSummary.style.gridColumn = '1 / -1';
+
+  try {
+    const [contexts, prompts] = await Promise.all([
+      postContextCommand('maestro.context.list'),
+      postPromptCommand('maestro.prompt.list')
+    ]);
+    const selected = selectedContextId
+      ? await postContextCommand('maestro.context.get', { contextId: selectedContextId })
+      : null;
+
+    const vocabularyText = selected
+      ? selected.vocabulary.map((entry) => `${entry.term}=${entry.definition}`).join('\n')
+      : '';
+    const layoutText = selected
+      ? selected.layoutHints.map((hint) => `${hint.name}:${hint.value}`).join('\n')
+      : '';
+    const historyText = selected
+      ? selected.historicalContext.map((entry) => `${entry.runId}|${entry.summary}|${entry.timestamp}`).join('\n')
+      : '';
+
+    panelSummary.innerHTML = `
+      <div class="view-heading">
+        <div>
+          <h2>Context Library</h2>
+          <p class="muted">Create, review, serialize, and compose reusable context assets.</p>
+        </div>
+      </div>
+      <div class="context-library-grid">
+        <form id="context-create-form" class="otto-form context-form">
+          <h3>${selected ? 'Edit context draft' : 'Create context draft'}</h3>
+          <input type="hidden" name="contextId" value="${selected ? escapeHtml(selected.contextId) : ''}" />
+          <label>
+            Context name
+            <input name="contextName" required minlength="3" maxlength="120" value="${selected ? escapeHtml(selected.contextName) : ''}" />
+          </label>
+          <label>
+            Owner
+            <input name="ownerId" required maxlength="120" value="${selected ? escapeHtml(selected.ownerId) : 'maestro-platform'}" />
+          </label>
+          <label>
+            Source
+            <input name="sourceId" required maxlength="120" value="${selected ? escapeHtml(selected.sourceId) : ''}" />
+          </label>
+          <label>
+            Classification
+            <select name="classification" required>
+              ${['public', 'internal', 'confidential', 'restricted'].map((classification) =>
+                `<option value="${classification}" ${selected?.classification === classification ? 'selected' : ''}>${classification}</option>`
+              ).join('')}
+            </select>
+          </label>
+          <label>
+            Freshness
+            <input name="freshnessTimestamp" type="datetime-local" required value="${selected ? escapeHtml(selected.freshnessTimestamp.slice(0, 16)) : ''}" />
+          </label>
+          <label>
+            Document ID
+            <input name="documentId" required maxlength="120" value="${selected ? escapeHtml(selected.document.documentId) : ''}" />
+          </label>
+          <label>
+            Page number
+            <input name="pageNumber" type="number" min="1" value="${selected?.document.pageNumber ?? ''}" />
+          </label>
+          <label>
+            Document text
+            <textarea name="documentText" required maxlength="100000" rows="8">${selected ? escapeHtml(selected.document.text) : ''}</textarea>
+          </label>
+          <label>
+            Vocabulary
+            <textarea name="vocabulary" rows="4" placeholder="term=definition">${escapeHtml(vocabularyText)}</textarea>
+          </label>
+          <label>
+            Layout hints
+            <textarea name="layoutHints" rows="4" placeholder="name:value">${escapeHtml(layoutText)}</textarea>
+          </label>
+          <label>
+            Historical context
+            <textarea name="historicalContext" rows="4" placeholder="runId|summary|ISO timestamp">${escapeHtml(historyText)}</textarea>
+          </label>
+          <div class="button-row">
+            <button class="otto-button otto-button-primary" type="submit">${selected ? 'Save new context version' : 'Create context draft'}</button>
+          </div>
+        </form>
+        <section class="context-preview-panel" aria-labelledby="context-preview-heading">
+          <h3 id="context-preview-heading">Preview</h3>
+          <div class="context-preview-section">
+            <h4>Serialized Context</h4>
+            <pre id="context-preview-output" class="context-preview-output" aria-live="polite">${selected ? 'Select Preview Context to serialize this version.' : 'Create or open a context to preview it.'}</pre>
+            ${selected ? '<button class="otto-button otto-button-secondary" type="button" id="context-preview-button">Preview context</button>' : ''}
+          </div>
+          <div class="context-preview-section">
+            <h4>Prompt + Context Preview</h4>
+            <label>
+              Prompt
+              <select id="context-prompt-select" ${prompts.length === 0 ? 'disabled' : ''}>
+                ${prompts.length === 0
+                  ? '<option value="">Create a prompt first</option>'
+                  : prompts.map((prompt) =>
+                      `<option value="${escapeHtml(prompt.promptId)}" data-version="${escapeHtml(prompt.promptVersion)}">${escapeHtml(prompt.promptName)} (${escapeHtml(prompt.promptVersion)})</option>`
+                    ).join('')}
+              </select>
+            </label>
+            <label>
+              Preview values
+              <textarea id="context-preview-values" rows="4" placeholder='{"document":"Example text"}'>{}</textarea>
+            </label>
+            <button class="otto-button otto-button-secondary" type="button" id="context-prompt-preview-button" ${selected && prompts.length > 0 ? '' : 'disabled'}>Preview with prompt</button>
+            <pre id="context-prompt-output" class="context-preview-output" aria-live="polite">Prompt + context preview is unavailable until both assets exist.</pre>
+          </div>
+        </section>
+      </div>
+      <div id="context-status" class="otto-status-region" role="status" aria-live="polite"></div>
+      <div class="otto-table-wrap">
+        <table class="otto-table">
+          <thead>
+            <tr>
+              <th scope="col">Context</th>
+              <th scope="col">Owner</th>
+              <th scope="col">Classification</th>
+              <th scope="col">Freshness</th>
+              <th scope="col">Version</th>
+              <th scope="col">Lifecycle</th>
+              <th scope="col">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${contexts.length === 0
+              ? '<tr><td colspan="7">No context assets are saved.</td></tr>'
+              : contexts.map((context) => `
+                <tr>
+                  <td><button class="otto-button otto-button-secondary" type="button" data-context-open="${escapeHtml(context.contextId)}">${escapeHtml(context.contextName)}</button></td>
+                  <td>${escapeHtml(context.ownerId)}</td>
+                  <td>${escapeHtml(context.classification)}</td>
+                  <td>${escapeHtml(context.freshnessTimestamp)}</td>
+                  <td><code>${escapeHtml(context.contextVersion)}</code></td>
+                  <td><span class="otto-status-badge otto-status-${escapeHtml(context.lifecycle === 'Shared' ? 'success' : context.lifecycle === 'Archived' ? 'danger' : 'info')}">${escapeHtml(context.lifecycle)}</span></td>
+                  <td>
+                    <div class="button-row">
+                      ${context.lifecycle === 'Draft' ? `<button class="otto-button otto-button-secondary" type="button" data-context-action="share" data-context-id="${escapeHtml(context.contextId)}">Share</button>` : ''}
+                      ${context.lifecycle === 'Shared' ? `<button class="otto-button otto-button-secondary" type="button" data-context-action="deprecate" data-context-id="${escapeHtml(context.contextId)}">Deprecate</button>` : ''}
+                      ${context.lifecycle === 'Deprecated' ? `<button class="otto-button otto-button-danger" type="button" data-context-action="archive" data-context-id="${escapeHtml(context.contextId)}">Archive</button>` : ''}
+                    </div>
+                  </td>
+                </tr>
+              `).join('')}
+          </tbody>
+        </table>
+      </div>
+    `;
+
+    const statusRegion = document.getElementById('context-status');
+    const showStatus = (message, type = 'info') => {
+      if (!statusRegion) return;
+      statusRegion.className = `otto-status-region otto-status-${type}`;
+      statusRegion.textContent = message;
+    };
+
+    const form = document.getElementById('context-create-form');
+    form?.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (!(event.currentTarget instanceof HTMLFormElement) || !event.currentTarget.reportValidity()) return;
+      const data = new FormData(event.currentTarget);
+      const parsePairs = (text, separator) => text
+        .split('\n')
+        .map((line) => line.trim())
+        .filter(Boolean)
+        .map((line) => {
+          const index = line.indexOf(separator);
+          return index >= 0
+            ? [line.slice(0, index).trim(), line.slice(index + separator.length).trim()]
+            : [line.trim(), ''];
+        });
+      const vocabulary = parsePairs(String(data.get('vocabulary') || ''), '=')
+        .filter(([term, definition]) => term && definition)
+        .map(([term, definition]) => ({ term, definition }));
+      const layoutHints = parsePairs(String(data.get('layoutHints') || ''), ':')
+        .filter(([name, value]) => name && value)
+        .map(([name, value]) => ({ name, value }));
+      const historicalContext = String(data.get('historicalContext') || '')
+        .split('\n')
+        .map((line) => line.trim())
+        .filter(Boolean)
+        .map((line) => {
+          const [runId, summary, timestamp] = line.split('|').map((value) => value.trim());
+          return { runId, summary, timestamp };
+        })
+        .filter((entry) => entry.runId && entry.summary && entry.timestamp);
+      const contextId = String(data.get('contextId') || '');
+      const documentText = String(data.get('documentText'));
+      const pageNumberValue = String(data.get('pageNumber') || '');
+      const freshnessLocal = String(data.get('freshnessTimestamp'));
+      const freshnessTimestamp = new Date(freshnessLocal).toISOString();
+
+      try {
+        const context = contextId
+          ? await postContextCommand('maestro.context.update', {
+              context: {
+                contextId,
+                contextName: String(data.get('contextName')),
+                ownerId: String(data.get('ownerId')),
+                sourceId: String(data.get('sourceId')),
+                classification: String(data.get('classification')),
+                freshnessTimestamp,
+                document: {
+                  documentId: String(data.get('documentId')),
+                  text: documentText,
+                  pageNumber: pageNumberValue ? Number(pageNumberValue) : undefined
+                },
+                vocabulary,
+                layoutHints,
+                historicalContext
+              }
+            })
+          : await postContextCommand('maestro.context.create', {
+              context: {
+                contextName: String(data.get('contextName')),
+                ownerId: String(data.get('ownerId')),
+                sourceId: String(data.get('sourceId')),
+                classification: String(data.get('classification')),
+                freshnessTimestamp,
+                document: {
+                  documentId: String(data.get('documentId')),
+                  text: documentText,
+                  pageNumber: pageNumberValue ? Number(pageNumberValue) : undefined
+                },
+                vocabulary,
+                layoutHints,
+                historicalContext
+              }
+            });
+        showStatus(contextId ? 'Context draft updated as a new version.' : 'Context draft created.', 'success');
+        await renderContextLibrary(context.contextId);
+      } catch (error) {
+        showStatus(error instanceof Error ? error.message : 'Context save failed.', 'danger');
+        void emitOttoNotification('error', 'context-library', 'Context save failed', error instanceof Error ? error.message : 'Unknown error');
+      }
+    });
+
+    document.getElementById('context-preview-button')?.addEventListener('click', async () => {
+      if (!selected) return;
+      try {
+        const serialized = await postContextCommand('maestro.context.serialize', {
+          contextId: selected.contextId,
+          version: selected.contextVersion
+        });
+        const output = document.getElementById('context-preview-output');
+        if (output) output.textContent = serialized.context;
+        showStatus('Context serialized successfully.', 'success');
+      } catch (error) {
+        showStatus(error instanceof Error ? error.message : 'Context preview failed.', 'danger');
+      }
+    });
+
+    document.getElementById('context-prompt-preview-button')?.addEventListener('click', async () => {
+      if (!selected) return;
+      const promptSelect = document.getElementById('context-prompt-select');
+      const valuesInput = document.getElementById('context-preview-values');
+      if (!(promptSelect instanceof HTMLSelectElement) || !(valuesInput instanceof HTMLTextAreaElement)) return;
+      const selectedOption = promptSelect.options[promptSelect.selectedIndex];
+      let values = {};
+      try {
+        values = JSON.parse(valuesInput.value || '{}');
+      } catch {
+        showStatus('Preview values must be valid JSON.', 'danger');
+        return;
+      }
+      try {
+        const preview = await postContextCommand('maestro.context.preview-with-prompt', {
+          promptId: promptSelect.value,
+          promptVersion: selectedOption?.dataset.version,
+          contextId: selected.contextId,
+          version: selected.contextVersion,
+          values
+        });
+        const output = document.getElementById('context-prompt-output');
+        if (output) {
+          output.textContent = `${preview.prompt}\n\nCONTEXT:\n${preview.context}`;
+        }
+        showStatus('Prompt + Context preview composed.', 'success');
+      } catch (error) {
+        showStatus(error instanceof Error ? error.message : 'Prompt + Context preview failed.', 'danger');
+      }
+    });
+
+    panelSummary.querySelectorAll('[data-context-open]').forEach((button) => {
+      button.addEventListener('click', () => renderContextLibrary(button.dataset.contextOpen));
+    });
+
+    panelSummary.querySelectorAll('[data-context-action]').forEach((button) => {
+      button.addEventListener('click', async () => {
+        const action = button.dataset.contextAction;
+        const contextId = button.dataset.contextId;
+        if (!action || !contextId) return;
+        if (action === 'archive' && !window.confirm('Archive this context?')) return;
+        try {
+          await postContextCommand(`maestro.context.${action}`, {
+            contextId,
+            reason: `${action} requested from Context Library`
+          });
+          showStatus(`Context ${action}d successfully.`, 'success');
+          await renderContextLibrary(contextId);
+        } catch (error) {
+          showStatus(error instanceof Error ? error.message : `Context ${action} failed.`, 'danger');
+        }
+      });
+    });
+  } catch (error) {
+    panelSummary.innerHTML = `
+      <div class="otto-empty-state" role="alert">
+        <h2>Context Library unavailable</h2>
+        <p>${escapeHtml(error instanceof Error ? error.message : 'The Context Library could not be loaded.')}</p>
+        <button class="otto-button otto-button-secondary" type="button" id="context-retry">Retry</button>
+      </div>
+    `;
+    document.getElementById('context-retry')?.addEventListener('click', () => renderContextLibrary());
+  }
+}
+
 function navigateToPage(label, updateHash = false) {
   stopTelemetryRefresh();
   const pageStatus = document.getElementById('otto-page-status');
@@ -1283,6 +1847,10 @@ function navigateToPage(label, updateHash = false) {
     renderAiCenter();
   } else if (label === 'Registry Browser') {
     renderRegistryBrowser();
+  } else if (label === 'Prompt Library') {
+    renderPromptLibrary();
+  } else if (label === 'Context Library') {
+    renderContextLibrary();
   } else if (label === 'Diagnostics') {
     renderDiagnostics();
   } else if (label === 'Logs') {

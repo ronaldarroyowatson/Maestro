@@ -1000,6 +1000,110 @@ select {
   color: var(--status-danger);
 }
 
+.prompt-library-panel {
+  min-height: 420px;
+}
+
+.prompt-library-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(260px, 1fr));
+  gap: var(--space-4);
+  margin-bottom: var(--space-4);
+}
+
+.prompt-form,
+.prompt-preview-panel {
+  padding: var(--space-4);
+  background: var(--surface-raised);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-medium);
+}
+
+.prompt-form h3,
+.prompt-preview-panel h3 {
+  margin: 0 0 var(--space-3);
+}
+
+.prompt-form textarea,
+.prompt-preview-output {
+  font-family: inherit;
+}
+
+.prompt-preview-values {
+  display: grid;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+.prompt-preview-values label {
+  display: grid;
+  gap: var(--space-1);
+  color: var(--text-secondary);
+  font-size: 0.82rem;
+}
+
+.prompt-preview-output {
+  min-height: 260px;
+  margin: 0;
+  padding: var(--space-4);
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: var(--surface-overlay);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-medium);
+}
+
+.context-library-panel {
+  min-height: 420px;
+}
+
+.context-library-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(260px, 1fr));
+  gap: var(--space-4);
+  margin-bottom: var(--space-4);
+}
+
+.context-form,
+.context-preview-panel {
+  padding: var(--space-4);
+  background: var(--surface-raised);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-medium);
+}
+
+.context-form h3,
+.context-preview-panel h3,
+.context-preview-section h4 {
+  margin: 0 0 var(--space-3);
+}
+
+.context-preview-section {
+  display: grid;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.context-preview-section label {
+  display: grid;
+  gap: var(--space-1);
+  color: var(--text-secondary);
+  font-size: 0.82rem;
+}
+
+.context-preview-output {
+  min-height: 180px;
+  margin: 0;
+  padding: var(--space-4);
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: var(--surface-overlay);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-medium);
+}
+
 .otto-empty-state {
   display: grid;
   place-items: center;
@@ -1026,6 +1130,14 @@ select {
   }
 
   .registry-create-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .prompt-library-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .context-library-grid {
     grid-template-columns: 1fr;
   }
 

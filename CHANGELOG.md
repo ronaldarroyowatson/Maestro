@@ -6,6 +6,30 @@
 
 ### Added
 
+- Added Maestro `0.7.5` bugfix release metadata:
+  - Bumped package, package lock, Otto module manifest, Otto module index, and Maestro payload metadata to `0.7.5`.
+  - Synced the completed Context Library primary domain implementation.
+  - Updated Canonical Context and Prompt domain handoffs and downstream domain planning.
+- Added the Context Library primary domain implementation:
+  - document, vocabulary, layout, and historical context assets;
+  - context versioning, lifecycle, repository, events, and preview;
+  - Prompt + Context composition;
+  - Context Library application-shell integration;
+  - `CONTEXT-LIBRARY-HANDOFF.md`.
+- Added Maestro next-domain planning for the Context Library:
+  - `DOMAIN-DEPENDENCY-ANALYSIS.md`
+  - `MAESTRO-CAPABILITY-MAP.md`
+  - `NEXT-DOMAIN-RECOMMENDATION.md`
+  - `NEXT-DOMAIN-IMPLEMENTATION-PLAN.md`
+- Added the Prompt Library primary Maestro domain MVP:
+  - persistent versioned prompt drafts and lifecycle;
+  - prompt list, detail, preview, share, deprecate, and archive workflows;
+  - Prompt Library application-shell integration;
+  - Prompt Library command contracts and SQLite repository;
+  - `DOMAIN-READINESS-REVIEW.md`
+  - `PRIMARY-DOMAIN-SELECTION.md`
+  - `PRIMARY-DOMAIN-IMPLEMENTATION-PLAN.md`
+  - `PRIMARY-DOMAIN-HANDOFF.md`
 - Added Maestro `0.7.4` bugfix release metadata:
   - Bumped package, package lock, Otto module manifest, Otto module index, and Maestro payload metadata to `0.7.4`.
   - Synced the completed provider/model Registry Browser vertical slice and supporting domain foundation.

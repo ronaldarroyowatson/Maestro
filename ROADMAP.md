@@ -13,6 +13,10 @@ Maestro has an implemented runtime foundation, feature-first modules, discovery,
 Foundation progress: design tokens, reusable foundation component classes,
 the accessible application shell, contract-derived navigation, responsive
 navigation, reduced-motion support, and forced-colors support are complete.
+Canonical provider/model registry, Prompt Library, and Context Library
+vertical slices are complete. They provide reusable identity, version,
+lifecycle, repository, event, validation, preview, and application-shell
+foundations without managed-agent execution.
 The canonical [MAESTRO-DOMAIN-MODEL.md](MAESTRO-DOMAIN-MODEL.md) also
 separates Maestro's Agent Profile and registry architecture from historical
 Otto/BellForge content and display-management assumptions.

@@ -272,6 +272,61 @@ describe('Maestro UI runtime shell', () => {
     expect(app).not.toContain('Schedule Editor');
   });
 
+  it('Prompt Library vertical slice exposes create, preview, lifecycle, and navigation', () => {
+    const testFile = fileURLToPath(import.meta.url);
+    const repoRoot = path.resolve(path.dirname(testFile), '..');
+    const app = readFileSync(path.join(repoRoot, 'ui', 'maestro-shell', 'app.js'), 'utf8');
+    const css = readFileSync(path.join(repoRoot, 'ui', 'maestro-shell', 'styles.css'), 'utf8');
+    const nav = readFileSync(path.join(repoRoot, 'ui', 'navigation', 'maestro-panels.json'), 'utf8');
+
+    expect(app).toContain("label === 'Prompt Library'");
+    expect(app).toContain('prompt-create-form');
+    expect(app).toContain('prompt-preview-output');
+    expect(app).toContain('maestro.prompt.create');
+    expect(css).toContain('.prompt-library-grid');
+    expect(nav).toContain('Prompt Library');
+  });
+
+  it('Prompt Library vertical slice routes through the command gateway', () => {
+    const testFile = fileURLToPath(import.meta.url);
+    const repoRoot = path.resolve(path.dirname(testFile), '..');
+    const server = readFileSync(path.join(repoRoot, 'ui', 'maestro-shell', 'server.mjs'), 'utf8');
+    const manifest = readFileSync(path.join(repoRoot, 'otto', 'maestro-commands.json'), 'utf8');
+    expect(server).toContain('PromptLibraryService');
+    expect(server).toContain('maestro.prompt.create');
+    expect(server).toContain('maestro.prompt.render');
+    expect(manifest).toContain('maestro.prompt.create');
+    expect(manifest).toContain('maestro.prompt.share');
+  });
+
+  it('Context Library vertical slice exposes create, preview, and lifecycle controls', () => {
+    const testFile = fileURLToPath(import.meta.url);
+    const repoRoot = path.resolve(path.dirname(testFile), '..');
+    const app = readFileSync(path.join(repoRoot, 'ui', 'maestro-shell', 'app.js'), 'utf8');
+    const css = readFileSync(path.join(repoRoot, 'ui', 'maestro-shell', 'styles.css'), 'utf8');
+    const nav = readFileSync(path.join(repoRoot, 'ui', 'navigation', 'maestro-panels.json'), 'utf8');
+
+    expect(app).toContain("label === 'Context Library'");
+    expect(app).toContain('context-create-form');
+    expect(app).toContain('maestro.context.preview-with-prompt');
+    expect(app).toContain('maestro.context.create');
+    expect(app).toContain('maestro.context.serialize');
+    expect(css).toContain('.context-library-grid');
+    expect(nav).toContain('Context Library');
+  });
+
+  it('Context Library routes through command gateway without provider inference', () => {
+    const testFile = fileURLToPath(import.meta.url);
+    const repoRoot = path.resolve(path.dirname(testFile), '..');
+    const server = readFileSync(path.join(repoRoot, 'ui', 'maestro-shell', 'server.mjs'), 'utf8');
+    const manifest = readFileSync(path.join(repoRoot, 'otto', 'maestro-commands.json'), 'utf8');
+    expect(server).toContain('ContextLibraryService');
+    expect(server).toContain('maestro.context.preview-with-prompt');
+    expect(server).not.toMatch(/maestro\.context\.[a-z-]+.*fetch\(/);
+    expect(manifest).toContain('maestro.context.create');
+    expect(manifest).toContain('maestro.context.preview-with-prompt');
+  });
+
   it('Occupied Port Recovery Test', async () => {
     const blocker = http.createServer((_request, response) => response.end('occupied'));
     await new Promise<void>((resolve) => blocker.listen(0, '0.0.0.0', resolve));

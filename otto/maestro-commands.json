@@ -190,6 +190,235 @@
           "actorId": { "type": "string" }
         }
       }
+    },
+    {
+      "id": "maestro.prompt.create",
+      "command": "maestro prompt create",
+      "description": "Create a versioned prompt draft.",
+      "commandServiceSchema": "maestro.prompt.create",
+      "payload": {
+        "required": ["prompt"],
+        "properties": {
+          "prompt": { "type": "object" },
+          "actorId": { "type": "string" }
+        }
+      }
+    },
+    {
+      "id": "maestro.prompt.update",
+      "command": "maestro prompt update",
+      "description": "Create a new version of a prompt draft.",
+      "commandServiceSchema": "maestro.prompt.update",
+      "payload": {
+        "required": ["prompt"],
+        "properties": {
+          "prompt": { "type": "object" },
+          "actorId": { "type": "string" }
+        }
+      }
+    },
+    {
+      "id": "maestro.prompt.list",
+      "command": "maestro prompt list",
+      "description": "List canonical prompt assets.",
+      "commandServiceSchema": "maestro.prompt.list",
+      "payload": {
+        "required": [],
+        "properties": {
+          "filter": { "type": "object" }
+        }
+      }
+    },
+    {
+      "id": "maestro.prompt.get",
+      "command": "maestro prompt get",
+      "description": "Get a prompt asset and optional version.",
+      "commandServiceSchema": "maestro.prompt.get",
+      "payload": {
+        "required": ["promptId"],
+        "properties": {
+          "promptId": { "type": "string" },
+          "version": { "type": "string" }
+        }
+      }
+    },
+    {
+      "id": "maestro.prompt.render",
+      "command": "maestro prompt render",
+      "description": "Render a prompt with explicit preview values.",
+      "commandServiceSchema": "maestro.prompt.render",
+      "payload": {
+        "required": ["promptId", "version", "values"],
+        "properties": {
+          "promptId": { "type": "string" },
+          "version": { "type": "string" },
+          "values": { "type": "object" }
+        }
+      }
+    },
+    {
+      "id": "maestro.prompt.share",
+      "command": "maestro prompt share",
+      "description": "Share a validated prompt draft.",
+      "commandServiceSchema": "maestro.prompt.share",
+      "payload": {
+        "required": ["promptId"],
+        "properties": {
+          "promptId": { "type": "string" },
+          "reason": { "type": "string" },
+          "actorId": { "type": "string" }
+        }
+      }
+    },
+    {
+      "id": "maestro.prompt.deprecate",
+      "command": "maestro prompt deprecate",
+      "description": "Deprecate a shared prompt.",
+      "commandServiceSchema": "maestro.prompt.deprecate",
+      "payload": {
+        "required": ["promptId"],
+        "properties": {
+          "promptId": { "type": "string" },
+          "reason": { "type": "string" },
+          "actorId": { "type": "string" }
+        }
+      }
+    },
+    {
+      "id": "maestro.prompt.archive",
+      "command": "maestro prompt archive",
+      "description": "Archive a deprecated prompt.",
+      "commandServiceSchema": "maestro.prompt.archive",
+      "payload": {
+        "required": ["promptId"],
+        "properties": {
+          "promptId": { "type": "string" },
+          "reason": { "type": "string" },
+          "actorId": { "type": "string" }
+        }
+      }
+    },
+    {
+      "id": "maestro.context.create",
+      "command": "maestro context create",
+      "description": "Create a versioned context draft.",
+      "commandServiceSchema": "maestro.context.create",
+      "payload": {
+        "required": ["context"],
+        "properties": {
+          "context": { "type": "object" },
+          "actorId": { "type": "string" }
+        }
+      }
+    },
+    {
+      "id": "maestro.context.update",
+      "command": "maestro context update",
+      "description": "Create a new context draft version.",
+      "commandServiceSchema": "maestro.context.update",
+      "payload": {
+        "required": ["context"],
+        "properties": {
+          "context": { "type": "object" },
+          "actorId": { "type": "string" }
+        }
+      }
+    },
+    {
+      "id": "maestro.context.list",
+      "command": "maestro context list",
+      "description": "List canonical context assets.",
+      "commandServiceSchema": "maestro.context.list",
+      "payload": {
+        "required": [],
+        "properties": {
+          "filter": { "type": "object" }
+        }
+      }
+    },
+    {
+      "id": "maestro.context.get",
+      "command": "maestro context get",
+      "description": "Get a context asset and optional version.",
+      "commandServiceSchema": "maestro.context.get",
+      "payload": {
+        "required": ["contextId"],
+        "properties": {
+          "contextId": { "type": "string" },
+          "version": { "type": "string" }
+        }
+      }
+    },
+    {
+      "id": "maestro.context.serialize",
+      "command": "maestro context serialize",
+      "description": "Serialize an exact context version.",
+      "commandServiceSchema": "maestro.context.serialize",
+      "payload": {
+        "required": ["contextId", "version"],
+        "properties": {
+          "contextId": { "type": "string" },
+          "version": { "type": "string" }
+        }
+      }
+    },
+    {
+      "id": "maestro.context.preview-with-prompt",
+      "command": "maestro context preview-with-prompt",
+      "description": "Compose a prompt and context preview without provider inference.",
+      "commandServiceSchema": "maestro.context.preview-with-prompt",
+      "payload": {
+        "required": ["promptId", "promptVersion", "contextId", "version", "values"],
+        "properties": {
+          "promptId": { "type": "string" },
+          "promptVersion": { "type": "string" },
+          "contextId": { "type": "string" },
+          "version": { "type": "string" },
+          "values": { "type": "object" }
+        }
+      }
+    },
+    {
+      "id": "maestro.context.share",
+      "command": "maestro context share",
+      "description": "Share a context draft.",
+      "commandServiceSchema": "maestro.context.share",
+      "payload": {
+        "required": ["contextId"],
+        "properties": {
+          "contextId": { "type": "string" },
+          "reason": { "type": "string" },
+          "actorId": { "type": "string" }
+        }
+      }
+    },
+    {
+      "id": "maestro.context.deprecate",
+      "command": "maestro context deprecate",
+      "description": "Deprecate a shared context.",
+      "commandServiceSchema": "maestro.context.deprecate",
+      "payload": {
+        "required": ["contextId"],
+        "properties": {
+          "contextId": { "type": "string" },
+          "reason": { "type": "string" },
+          "actorId": { "type": "string" }
+        }
+      }
+    },
+    {
+      "id": "maestro.context.archive",
+      "command": "maestro context archive",
+      "description": "Archive a deprecated context.",
+      "commandServiceSchema": "maestro.context.archive",
+      "payload": {
+        "required": ["contextId"],
+        "properties": {
+          "contextId": { "type": "string" },
+          "reason": { "type": "string" },
+          "actorId": { "type": "string" }
+        }
+      }
     }
   ]
 }

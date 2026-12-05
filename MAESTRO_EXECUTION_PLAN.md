@@ -52,6 +52,8 @@
 | Provider adapter registry + health/policy selection | Implemented and tested | **Production-ready for current adapter scope** |
 | Workflow runtime lifecycle/checkpoint/event publication | Implemented core transitions | **Partially complete** (needs governed execution gates) |
 | Security engine (approval, path scope, audit/history) | Implemented in feature modules | **Partially complete** (needs full command-service integration path) |
+| Prompt Library domain | Persistent versioned prompts, lifecycle, preview, events, and UI integration | **Production-ready foundation** |
+| Context Library domain | Persistent versioned contexts, lifecycle, serialization, events, Prompt + Context preview | **Production-ready foundation** |
 | UI shell ([ui/maestro-shell/server.mjs](./ui/maestro-shell/server.mjs), [ui/maestro-shell/app.js](./ui/maestro-shell/app.js)) | Foundation shell, accessible navigation, design tokens, and runtime interactions implemented; profile workbench incomplete | **Foundation complete / workbench partial** |
 | Agent Profile domain model (full Foundation shape) | Not implemented as canonical domain yet | **Missing** |
 | Trust record + evidence lifecycle model | Not implemented as canonical domain yet | **Missing** |

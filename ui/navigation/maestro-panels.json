@@ -29,6 +29,16 @@
       "panel": "registry-browser"
     },
     {
+      "id": "maestro.prompt-library",
+      "label": "Prompt Library",
+      "panel": "prompt-library"
+    },
+    {
+      "id": "maestro.context-library",
+      "label": "Context Library",
+      "panel": "context-library"
+    },
+    {
       "id": "maestro.ai-center",
       "label": "AI Center",
       "panel": "ai-center"

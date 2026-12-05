@@ -29,3 +29,82 @@ export interface SerializedContext {
   context: string;
   metadata: Record<string, unknown>;
 }
+
+export type ContextLifecycle =
+  | 'Draft'
+  | 'Shared'
+  | 'Deprecated'
+  | 'Archived';
+
+export type ContextClassification =
+  | 'public'
+  | 'internal'
+  | 'confidential'
+  | 'restricted';
+
+export interface StoredHistoricalContext {
+  runId: string;
+  summary: string;
+  timestamp: string;
+}
+
+export interface StoredContextAsset {
+  contextId: string;
+  contextName: string;
+  ownerId: string;
+  sourceId: string;
+  classification: ContextClassification;
+  freshnessTimestamp: string;
+  document: DocumentContext;
+  vocabulary: VocabularyEntry[];
+  layoutHints: LayoutHint[];
+  historicalContext: StoredHistoricalContext[];
+  lifecycle: ContextLifecycle;
+  contextVersion: string;
+  contentHash: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateContextInput {
+  contextName: string;
+  ownerId: string;
+  sourceId: string;
+  classification: ContextClassification;
+  freshnessTimestamp: string;
+  document: DocumentContext;
+  vocabulary?: VocabularyEntry[];
+  layoutHints?: LayoutHint[];
+  historicalContext?: StoredHistoricalContext[];
+}
+
+export interface UpdateContextInput {
+  contextId: string;
+  contextName?: string;
+  ownerId?: string;
+  sourceId?: string;
+  classification?: ContextClassification;
+  freshnessTimestamp?: string;
+  document?: DocumentContext;
+  vocabulary?: VocabularyEntry[];
+  layoutHints?: LayoutHint[];
+  historicalContext?: StoredHistoricalContext[];
+}
+
+export type ContextLibraryEventType =
+  | 'context.created'
+  | 'context.updated'
+  | 'context.shared'
+  | 'context.deprecated'
+  | 'context.archived';
+
+export interface ContextLibraryEvent {
+  eventId: string;
+  eventType: ContextLibraryEventType;
+  contextId: string;
+  contextVersion: string;
+  actorId: string;
+  timestamp: string;
+  payloadHash: string;
+  reason: string;
+}

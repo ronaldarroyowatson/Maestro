@@ -16,6 +16,8 @@ Purpose: complete Phase 0 capability inventory and classify current maturity bef
 | Workflow runtime baseline | Run lifecycle transitions, checkpoints, event bus publication | [features/workflow-runtime/](./features/workflow-runtime) | Production-ready foundation slice | **Enhance** |
 | Security engine baseline | Sandbox enforcement, approval checks, history/audit snapshots | [features/security/](./features/security) | Production-ready security primitive | **Wrap** |
 | Otto observability bridge | Adapter boundary for observability forwarding and diagnostics | [features/otto-observability-bridge/](./features/otto-observability-bridge) | Production-ready adapter baseline | **Reuse** |
+| Prompt Library domain | Versioned prompt drafts, lifecycle, repository, events, preview, and shell integration | [features/prompt-engine/](./features/prompt-engine) | Production-ready foundation | **Reuse** |
+| Context Library domain | Versioned context assets, lifecycle, repository, events, serialization, and Prompt + Context preview | [features/context-engine/](./features/context-engine) | Production-ready foundation | **Reuse** |
 
 ## 2) Partial Implementations (Present but Incomplete)
 

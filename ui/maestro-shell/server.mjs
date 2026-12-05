@@ -11,6 +11,14 @@ import {
   CanonicalRegistryService,
   CanonicalRegistryStore
 } from '../../features/canonical-registry/index.ts';
+import {
+  PromptLibraryService,
+  PromptLibraryStore
+} from '../../features/prompt-engine/index.ts';
+import {
+  ContextLibraryService,
+  ContextLibraryStore
+} from '../../features/context-engine/index.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -21,6 +29,14 @@ const canonicalRegistryStore = new CanonicalRegistryStore(
   path.join(runtimeRoot, 'canonical-registry.db')
 );
 const canonicalRegistryService = new CanonicalRegistryService(canonicalRegistryStore);
+const promptLibraryStore = new PromptLibraryStore(
+  path.join(runtimeRoot, 'prompt-library.db')
+);
+const promptLibraryService = new PromptLibraryService(promptLibraryStore);
+const contextLibraryStore = new ContextLibraryStore(
+  path.join(runtimeRoot, 'context-library.db')
+);
+const contextLibraryService = new ContextLibraryService(contextLibraryStore);
 
 const mimeTypes = {
   '.html': 'text/html; charset=utf-8',
@@ -192,6 +208,126 @@ async function readJsonBody(req) {
   }
 }
 
+async function handleContextLibraryCommand(req, res, commandName) {
+  try {
+    const payload = await readJsonBody(req);
+    const actorId = String(payload.actorId || 'maestro-ui');
+    let result;
+
+    if (commandName === 'maestro.context.create') {
+      result = contextLibraryService.createDraft(payload.context, actorId);
+    } else if (commandName === 'maestro.context.update') {
+      result = contextLibraryService.updateDraft(payload.context, actorId);
+    } else if (commandName === 'maestro.context.list') {
+      result = contextLibraryService.list(payload.filter || {});
+    } else if (commandName === 'maestro.context.get') {
+      result = contextLibraryService.get(payload.contextId, payload.version);
+    } else if (commandName === 'maestro.context.serialize') {
+      result = contextLibraryService.serialize(payload.contextId, payload.version);
+    } else if (commandName === 'maestro.context.preview-with-prompt') {
+      const serialized = contextLibraryService.serialize(payload.contextId, payload.version);
+      const prompt = promptLibraryService.render(
+        payload.promptId,
+        payload.promptVersion,
+        payload.values || {}
+      );
+      result = {
+        prompt,
+        context: serialized.context,
+        metadata: serialized.metadata,
+        promptId: payload.promptId,
+        promptVersion: payload.promptVersion,
+        contextId: payload.contextId,
+        contextVersion: payload.version
+      };
+    } else if (commandName === 'maestro.context.share') {
+      result = contextLibraryService.share(
+        payload.contextId,
+        actorId,
+        payload.reason || 'Shared by Maestro'
+      );
+    } else if (commandName === 'maestro.context.deprecate') {
+      result = contextLibraryService.deprecate(
+        payload.contextId,
+        actorId,
+        payload.reason || 'Deprecated by Maestro'
+      );
+    } else if (commandName === 'maestro.context.archive') {
+      result = contextLibraryService.archive(
+        payload.contextId,
+        actorId,
+        payload.reason || 'Archived by Maestro'
+      );
+    } else {
+      res.writeHead(404, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ ok: false, error: `Unknown context command: ${commandName}` }));
+      return;
+    }
+
+    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+    res.end(JSON.stringify({ ok: true, result }));
+  } catch (error) {
+    res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
+    res.end(JSON.stringify({
+      ok: false,
+      error: error instanceof Error ? error.message : 'Context command failed'
+    }));
+  }
+}
+
+async function handlePromptLibraryCommand(req, res, commandName) {
+  try {
+    const payload = await readJsonBody(req);
+    const actorId = String(payload.actorId || 'maestro-ui');
+    let result;
+
+    if (commandName === 'maestro.prompt.create') {
+      result = promptLibraryService.createDraft(payload.prompt, actorId);
+    } else if (commandName === 'maestro.prompt.update') {
+      result = promptLibraryService.updateDraft(payload.prompt, actorId);
+    } else if (commandName === 'maestro.prompt.list') {
+      result = promptLibraryService.list(payload.filter || {});
+    } else if (commandName === 'maestro.prompt.get') {
+      result = promptLibraryService.get(payload.promptId, payload.version);
+    } else if (commandName === 'maestro.prompt.render') {
+      result = {
+        prompt: promptLibraryService.render(payload.promptId, payload.version, payload.values || {})
+      };
+    } else if (commandName === 'maestro.prompt.share') {
+      result = promptLibraryService.share(
+        payload.promptId,
+        actorId,
+        payload.reason || 'Shared by Maestro'
+      );
+    } else if (commandName === 'maestro.prompt.deprecate') {
+      result = promptLibraryService.deprecate(
+        payload.promptId,
+        actorId,
+        payload.reason || 'Deprecated by Maestro'
+      );
+    } else if (commandName === 'maestro.prompt.archive') {
+      result = promptLibraryService.archive(
+        payload.promptId,
+        actorId,
+        payload.reason || 'Archived by Maestro'
+      );
+    } else {
+      res.writeHead(404, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ ok: false, error: `Unknown prompt command: ${commandName}` }));
+      return;
+    }
+
+    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+    res.end(JSON.stringify({ ok: true, result }));
+  } catch (error) {
+    res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
+    res.end(JSON.stringify({
+      ok: false,
+      error: error instanceof Error ? error.message : 'Prompt command failed'
+    }));
+  }
+}
+
 async function handleCanonicalRegistryCommand(req, res, commandName) {
   try {
     const payload = await readJsonBody(req);
@@ -252,7 +388,13 @@ const server = http.createServer(async (req, res) => {
   const pathname = requestUrl.pathname === '/' ? '/index.html' : requestUrl.pathname;
   if (req.method === 'POST' && pathname.startsWith('/v1/commands/')) {
     const commandName = pathname.slice('/v1/commands/'.length);
-    await handleCanonicalRegistryCommand(req, res, commandName);
+    if (commandName.startsWith('maestro.context.')) {
+      await handleContextLibraryCommand(req, res, commandName);
+    } else if (commandName.startsWith('maestro.prompt.')) {
+      await handlePromptLibraryCommand(req, res, commandName);
+    } else {
+      await handleCanonicalRegistryCommand(req, res, commandName);
+    }
     return;
   }
   const normalized = pathname.replace(/^\/+/, '');

@@ -3,9 +3,23 @@ import { InstructionSetBuilder } from './services/instruction-set/index.js';
 import { TemplateManager } from './services/template-manager/index.js';
 import { PromptVersioning } from './services/prompt-versioning/index.js';
 import type { PromptRenderResult, PromptTemplate } from './models/types.js';
+import { PromptLibraryService } from './services/prompt-library-service/index.js';
+import { PromptLibraryStore } from './services/prompt-library-store/index.js';
+import { PromptLibraryValidator } from './services/prompt-library-validator/index.js';
 
 export type { PromptRenderResult, PromptTemplate, PromptVersion } from './models/types.js';
+export type {
+  CreatePromptInput,
+  PromptLifecycle,
+  PromptLibraryEvent,
+  PromptLibraryEventType,
+  StoredPrompt,
+  UpdatePromptInput
+} from './models/types.js';
 export type { InstructionSet } from './services/instruction-set/index.js';
+export { PromptLibraryService } from './services/prompt-library-service/index.js';
+export { PromptLibraryStore } from './services/prompt-library-store/index.js';
+export { PromptLibraryValidator, PromptLibraryValidationError } from './services/prompt-library-validator/index.js';
 
 /** Prompt-engine facade for template management and deterministic prompt rendering. */
 export class PromptEngine {

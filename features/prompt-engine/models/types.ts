@@ -21,3 +21,71 @@ export interface PromptVersion {
   components: Array<{ artifactId: string; artifactVersion: string; artifactType: string }>;
   createdAt: Date;
 }
+
+export type PromptLifecycle =
+  | 'Draft'
+  | 'Shared'
+  | 'Evaluated'
+  | 'Approved'
+  | 'Deprecated'
+  | 'Archived';
+
+export interface StoredPrompt {
+  promptId: string;
+  promptName: string;
+  ownerId: string;
+  title: string;
+  template: string;
+  variables: string[];
+  intendedUse: string;
+  prohibitedUse: string;
+  knownLimitations: string[];
+  lifecycle: PromptLifecycle;
+  promptVersion: string;
+  contentHash: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreatePromptInput {
+  promptName: string;
+  ownerId: string;
+  title: string;
+  template: string;
+  variables?: string[];
+  intendedUse: string;
+  prohibitedUse?: string;
+  knownLimitations?: string[];
+}
+
+export interface UpdatePromptInput {
+  promptId: string;
+  promptName?: string;
+  ownerId?: string;
+  title?: string;
+  template?: string;
+  variables?: string[];
+  intendedUse?: string;
+  prohibitedUse?: string;
+  knownLimitations?: string[];
+}
+
+export type PromptEventType =
+  | 'prompt.created'
+  | 'prompt.updated'
+  | 'prompt.shared'
+  | 'prompt.deprecated'
+  | 'prompt.archived';
+
+export type PromptLibraryEventType = PromptEventType;
+
+export interface PromptLibraryEvent {
+  eventId: string;
+  eventType: PromptEventType;
+  promptId: string;
+  promptVersion: string;
+  actorId: string;
+  timestamp: string;
+  payloadHash: string;
+  reason: string;
+}
