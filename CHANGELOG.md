@@ -25,6 +25,10 @@
   - trust-state metadata projection (`Unverified`, `Evidence Attached`, `Ready for Review`, `Needs Re-evaluation`);
   - evidence-drift invalidation with persisted invalidation reasons;
   - Agent Profiles UI trust-state and invalidation visibility.
+- Added user-value workflow expansion:
+  - Workbench can now create Agent Profile drafts directly from saved sessions;
+  - prompt/context references are transferred from Workbench session to profile payload;
+  - Workbench workflow now routes directly into Agent Profiles after creation.
 - Updated architecture governance workflow and documentation hygiene:
   - fixed YAML syntax compatibility in `.github/workflows/architecture-governance.yml`;
   - resolved markdownlint issues in `DOMAIN-IMPLEMENTATION-ANALYSIS.md`.

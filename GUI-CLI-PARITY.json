@@ -6,8 +6,8 @@
     "warning": 0.95,
     "failure": 0.9
   },
-  "guiActionCount": 53,
-  "commandBackedGuiActions": 53,
+  "guiActionCount": 54,
+  "commandBackedGuiActions": 54,
   "rawParity": 1,
   "rawParityPercent": 100,
   "effectiveParity": 1,

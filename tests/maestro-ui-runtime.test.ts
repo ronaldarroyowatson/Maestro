@@ -343,6 +343,7 @@ describe('Maestro UI runtime shell', () => {
     expect(app).toContain('workbench-preview-output');
     expect(app).toContain('maestro.workbench.create');
     expect(app).toContain('maestro.workbench.compose');
+    expect(app).toContain('workbench-create-profile-button');
     expect(app).toContain('No provider or agent execution occurs');
     expect(css).toContain('.workbench-grid');
     expect(nav).toContain('Workbench');
@@ -355,9 +356,11 @@ describe('Maestro UI runtime shell', () => {
     const server = readFileSync(path.join(repoRoot, 'ui', 'maestro-shell', 'server.mjs'), 'utf8');
     const manifest = readFileSync(path.join(repoRoot, 'otto', 'maestro-commands.json'), 'utf8');
     expect(app).toContain("postWorkbenchCommand('maestro.workbench.compose'");
+    expect(app).toContain("postProfileCommand('maestro.profile.create'");
     expect(server).not.toContain('WorkbenchService');
     expect(manifest).toContain('maestro.workbench.create');
     expect(manifest).toContain('maestro.workbench.archive');
+    expect(manifest).toContain('maestro.profile.create');
   });
 
   it('Agent Profiles exposes draft profile creation and lifecycle controls', () => {

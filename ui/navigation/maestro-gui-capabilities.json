@@ -50,6 +50,7 @@
     { "feature": "Workbench", "action": "create session", "command": "maestro.workbench.create", "uiSignal": "maestro.workbench.create" },
     { "feature": "Workbench", "action": "update session", "command": "maestro.workbench.update", "uiSignal": "maestro.workbench.update" },
     { "feature": "Workbench", "action": "compose session", "command": "maestro.workbench.compose", "uiSignal": "maestro.workbench.compose" },
+    { "feature": "Workbench", "action": "create profile draft from session", "command": "maestro.profile.create", "uiSignal": "data-workbench-action=\"create-profile\"" },
     { "feature": "Workbench", "action": "archive session", "command": "maestro.workbench.archive", "uiSignal": "maestro.workbench.archive" },
     { "feature": "Agent Profiles", "action": "list profiles", "command": "maestro.profile.list", "uiSignal": "maestro.profile.list" },
     { "feature": "Agent Profiles", "action": "open profile", "command": "maestro.profile.get", "uiSignal": "maestro.profile.get" },

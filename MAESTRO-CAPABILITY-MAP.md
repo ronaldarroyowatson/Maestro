@@ -17,6 +17,7 @@
 | Context Library | context entity, repository, lifecycle, serialization | Context | reusable governed context assets | create, preview, share, and retire contexts |
 | Prompt + Context Composition | exact prompt/context versions and local preview | Workbench/Foundation | reproducible composition | inspect exact Prompt/Context inputs |
 | Workbench Composition Sessions | prompt/context versions, session persistence, preview validation | Workbench | reusable builder workspace foundation | save, resume, validate, and archive compositions |
+| Workbench-to-Profile Draft Handoff | workbench sessions, profile create command, context metadata lookup | Workbench/Agent Configuration | converts composition work into reusable profile assets | create profile drafts directly from a saved workbench session |
 | Agent Profile Draft Management | registry, prompt/context references, model binding, profile persistence | Agent Configuration | canonical draft profile baseline for future governance and execution | create, update, inspect, and sandbox profile drafts |
 | Agent Profile Version Lineage, Trust State, and Promotion Readiness | profile versions, lifecycle metadata, governance artifacts, trust-state projection, immutable non-draft history | Agent Configuration/Governance | reduces promotion ambiguity and prevents stale evidence reuse | branch drafts from non-draft versions, inspect promotion readiness, and detect evidence invalidation |
 | Security Sandbox | Otto sandbox, policy, history | Security/Execution | bounded execution | safe experimentation |

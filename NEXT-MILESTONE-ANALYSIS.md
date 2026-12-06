@@ -25,19 +25,18 @@
 
 ## Selected milestone
 
-**Agent Profile Trust-State Hardening and Evidence Drift Invalidation** (Phase 2 governance deepening).
+**Workbench-to-Agent Profile Draft Workflow Completion** (value expansion milestone).
 
 ## Selection rationale
 
-1. **Dependency reduction:** directly reduces blockers for Evaluation, Trust, and Workflow phases by preventing stale evidence reuse.
-2. **Business value:** strengthens the primary governed product object (Agent Profile).
-3. **User value:** gives builders/reviewers deterministic lifecycle metadata and promotion-readiness visibility.
-4. **Architectural leverage:** extends existing command-service-backed profile flow without adding private execution paths.
-5. **Reuse potential:** reuses profile repository, service, UI panel, and governance validation infrastructure.
-6. **Readiness:** implementable now using existing profile commands without violating command-service constraints.
+1. **Roadmap impact:** advances practical Phase 2 builder outcomes, not only governance metadata.
+2. **Dependency leverage:** connects Workbench and Agent Profile domains into a single user path.
+3. **Architectural leverage:** reuses existing command contracts (`maestro.workbench.*`, `maestro.profile.create`) with no private routing.
+4. **User value:** removes manual re-entry friction and creates an immediate “compose → profile draft” outcome.
+5. **Implementation readiness:** can be implemented immediately using existing tested services and commands.
 
 ## Explicit non-selection rationale
 
-- Workflow Composition remains constrained until trust/evidence transition quality is strengthened.
-- Governed Execution remains intentionally blocked by agent architecture and approval prerequisites.
-- Knowledge Source Library is valuable but unlocks fewer immediate downstream governance milestones than profile lifecycle depth.
+- Workflow Composition remains constrained by missing promoted-profile transitions and therefore does not maximize immediate user-visible value.
+- Governed Execution remains intentionally blocked by architecture prerequisites.
+- Further governance-readiness metadata yields less immediate end-user capability increase than workflow completion between existing domains.

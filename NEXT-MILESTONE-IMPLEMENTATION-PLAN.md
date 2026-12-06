@@ -2,70 +2,61 @@
 
 # Next Milestone Implementation Plan
 
-**Milestone:** Agent Profile Trust-State Hardening and Evidence Drift Invalidation  
-**Authority:** [AGENT-PROFILE-CAPABILITY-AUDIT.md](AGENT-PROFILE-CAPABILITY-AUDIT.md), [CAPABILITY-COMPLETENESS-MATRIX.md](CAPABILITY-COMPLETENESS-MATRIX.md), [PHASE_2_BACKLOG.md](PHASE_2_BACKLOG.md), [ARCHITECTURE-LAWS.md](ARCHITECTURE-LAWS.md)
+**Milestone:** Workbench-to-Agent Profile Draft Workflow Completion  
+**Authority:** [USER-VALUE-GAP-ANALYSIS.md](USER-VALUE-GAP-ANALYSIS.md), [NEXT-MILESTONE-ANALYSIS.md](NEXT-MILESTONE-ANALYSIS.md), [ARCHITECTURE-LAWS.md](ARCHITECTURE-LAWS.md)
 
 ## Objectives
 
-1. add explicit trust-state metadata to profile versions;
-2. invalidate attached evidence metadata when governed profile inputs drift;
-3. expose trust state and invalidation results in Agent Profiles UI;
-4. preserve command-service-first architecture and 100% parity enforcement.
+1. enable builders to create Agent Profile drafts directly from Workbench sessions;
+2. remove manual re-entry of prompt/context references between Workbench and Agent Profiles;
+3. keep the workflow fully command-service-backed and parity-compliant.
 
 ## Scope
 
-- extend profile model for trust-state and invalidation reasons;
-- extend profile service to compute trust state and drift invalidation;
-- extend validator coverage for trust-state metadata rules;
-- extend profile tests for drift invalidation behavior;
-- update Agent Profiles metadata panel to display trust state and invalidation reasons.
+- extend Workbench UI with “Create profile draft” workflow controls;
+- map selected Workbench session prompt/context references into profile-create payloads;
+- require model-binding inputs needed for profile creation;
+- navigate directly to created Agent Profile for immediate continuation.
 
 ## Dependencies
 
-- existing profile commands (`maestro.profile.create|update|list|get|sandbox`);
-- existing profile repository/version history semantics;
-- architecture and governance validation checks.
+- existing command contracts:
+  - `maestro.workbench.get`
+  - `maestro.profile.create`
+  - `maestro.context.get`
+- existing Workbench and Agent Profile domain services.
 
 ## Screens
 
 - [ui/maestro-shell/app.js](ui/maestro-shell/app.js)
-  - show trust-state output;
-  - show evidence invalidation reasons;
-  - keep form and status interactions keyboard-accessible and command-backed.
-
-## Services
-
-- [features/agent-profile/services/profile-service/index.ts](features/agent-profile/services/profile-service/index.ts)
-  - trust-state projection;
-  - drift invalidation when model/prompt/context/tool/permission contracts change.
-- [features/agent-profile/services/profile-validator/index.ts](features/agent-profile/services/profile-validator/index.ts)
-  - trust-state/invalidation metadata validation.
-
-## Data models
-
-- [features/agent-profile/models/types.ts](features/agent-profile/models/types.ts)
-  - `trustState`;
-  - `evidenceInvalidationReasons`.
+  - add profile-creation inputs to the Workbench session form;
+  - add `Create profile draft` action (`data-workbench-action=\"create-profile\"`);
+  - execute command-backed creation and route to Agent Profiles detail.
 
 ## Command contracts
 
-No new command IDs. Existing profile commands remain authoritative.
+No new command IDs required. Workflow composes existing commands:
+
+1. read session via `maestro.workbench.get`;
+2. read context classification/freshness via `maestro.context.get`;
+3. create profile via `maestro.profile.create`.
 
 ## Accessibility requirements
 
-- new trust/invalidation metadata is text-rendered, not color-only;
-- all updates remain available via live status messaging and keyboard flow.
+- all new controls are labeled form fields and keyboard operable;
+- status/error output remains in existing live status regions;
+- no state is conveyed by color alone.
 
 ## Acceptance criteria
 
-1. profile versions include trust-state metadata;
-2. evidence metadata is invalidated on governed drift inputs;
-3. invalidation reasons are persisted and surfaced in UI;
-4. parity and governance checks remain passing.
+1. user can create an Agent Profile draft from a saved Workbench session;
+2. prompt/context references are transferred from session to profile payload;
+3. created profile opens immediately in Agent Profiles view;
+4. parity/governance validation remains passing.
 
 ## Test strategy
 
 - `npm run typecheck`
-- `npm test -- features/agent-profile/tests/agent-profile.test.ts tests/command-architecture-parity.test.ts tests/maestro-ui-runtime.test.ts`
+- `npm test -- tests/maestro-ui-runtime.test.ts tests/command-architecture-parity.test.ts features/agent-profile/tests/agent-profile.test.ts`
 - `npm run generate:parity`
 - `npm run validate:governance`

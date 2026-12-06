@@ -1916,9 +1916,33 @@ async function renderWorkbench(selectedSessionId = null) {
             Preview values
             <textarea name="previewValues" rows="5" placeholder='{"document":"Example text"}'>${selected ? escapeHtml(JSON.stringify(selected.previewValues, null, 2)) : '{}'}</textarea>
           </label>
+          <fieldset>
+            <legend>Create Agent Profile draft</legend>
+            <label>
+              Profile name
+              <input name="profileName" maxlength="80" value="${selected ? escapeHtml(`${selected.sessionName} Profile`) : ''}" />
+            </label>
+            <label>
+              Intended use
+              <textarea name="profileIntendedUse" rows="2" maxlength="500">${selected ? escapeHtml(`Workbench composition session ${selected.sessionName}`) : ''}</textarea>
+            </label>
+            <label>
+              Provider ID
+              <input name="profileProviderId" maxlength="120" placeholder="provider-openai" />
+            </label>
+            <label>
+              Model ID
+              <input name="profileModelId" maxlength="120" placeholder="gpt-4.1" />
+            </label>
+            <label>
+              Model version
+              <input name="profileModelVersion" maxlength="120" placeholder="2026-01-01" />
+            </label>
+          </fieldset>
           <div class="button-row">
             <button class="otto-button otto-button-primary" type="submit">${selected ? 'Save session update' : 'Save session'}</button>
             <button class="otto-button otto-button-secondary" type="button" id="workbench-preview-button" ${prompts.length > 0 && contexts.length > 0 ? '' : 'disabled'}>Preview</button>
+            <button class="otto-button otto-button-secondary" type="button" id="workbench-create-profile-button" data-workbench-action="create-profile" ${selected ? '' : 'disabled'}>Create profile draft</button>
           </div>
         </form>
         <section class="workbench-preview-panel" aria-labelledby="workbench-preview-heading">
@@ -2039,6 +2063,63 @@ async function renderWorkbench(selectedSessionId = null) {
         }
       } catch (error) {
         showStatus(error instanceof Error ? error.message : 'Workbench preview failed.', 'danger');
+      }
+    });
+
+    document.getElementById('workbench-create-profile-button')?.addEventListener('click', async () => {
+      const sessionId = String(form?.querySelector('[name="sessionId"]')?.value || '');
+      if (!sessionId) {
+        showStatus('Save the session before creating an Agent Profile draft.', 'danger');
+        return;
+      }
+      const profileName = String(form?.querySelector('[name="profileName"]')?.value || '').trim();
+      const intendedUse = String(form?.querySelector('[name="profileIntendedUse"]')?.value || '').trim();
+      const providerId = String(form?.querySelector('[name="profileProviderId"]')?.value || '').trim();
+      const modelId = String(form?.querySelector('[name="profileModelId"]')?.value || '').trim();
+      const modelVersion = String(form?.querySelector('[name="profileModelVersion"]')?.value || '').trim();
+      const ownerId = String(form?.querySelector('[name="ownerId"]')?.value || '').trim() || 'maestro-platform';
+      if (!profileName || !intendedUse || !providerId || !modelId || !modelVersion) {
+        showStatus('Profile name, intended use, provider ID, model ID, and model version are required.', 'danger');
+        return;
+      }
+
+      try {
+        const session = await postWorkbenchCommand('maestro.workbench.get', { sessionId });
+        const context = await postContextCommand('maestro.context.get', {
+          contextId: session.contextId,
+          version: session.contextVersion
+        });
+        const profile = await postProfileCommand('maestro.profile.create', {
+          profile: {
+            profileName,
+            ownerId,
+            description: `Created from Workbench session ${session.sessionName}`,
+            intendedUse,
+            prohibitedUse: 'None stated',
+            modelBinding: {
+              providerId,
+              modelId,
+              modelVersion,
+              fallbackPolicy: 'none',
+              parametersHash: `workbench:${session.sessionId}`
+            },
+            promptReferences: [{
+              promptId: session.promptId,
+              promptVersion: session.promptVersion
+            }],
+            contextReferences: [{
+              contextId: session.contextId,
+              contextVersion: session.contextVersion,
+              classification: context.classification,
+              freshnessTimestamp: context.freshnessTimestamp
+            }],
+            changeSummary: `Created from Workbench session ${session.sessionName}`
+          }
+        });
+        showStatus('Agent Profile draft created from Workbench session.', 'success');
+        await renderAgentProfiles(profile.profileId);
+      } catch (error) {
+        showStatus(error instanceof Error ? error.message : 'Agent Profile draft creation failed.', 'danger');
       }
     });
 
