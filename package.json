@@ -1,6 +1,6 @@
 {
     "name": "maestro",
-    "version": "0.7.8",
+    "version": "0.7.9",
     "private": true,
     "type": "module",
     "scripts": {
@@ -24,6 +24,11 @@
         "verify:product-features": "node --import tsx ./scripts/verify-maestro-product-features.ts",
         "capture:observability-evidence": "node ./scripts/capture-observability-ui.mjs",
         "ui:serve": "node --import tsx ./ui/maestro-shell/server.mjs",
+        "tauri:desktop:stage": "node ./scripts/build-tauri-full-shell.mjs",
+        "tauri:frontend:dev": "vite --config ui/tauri-prototype/vite.config.ts",
+        "tauri:frontend:build": "vite build --config ui/tauri-prototype/vite.config.ts",
+        "tauri:dev": "tauri dev --config src-tauri/tauri.conf.json",
+        "tauri:build": "tauri build --config src-tauri/tauri.conf.json",
         "generate:parity": "node --import tsx ./scripts/validate-architecture-governance.ts",
         "validate:architecture": "node --import tsx ./scripts/validate-architecture-governance.ts --check && vitest run tests/command-architecture-parity.test.ts",
         "validate:governance": "npm run validate:architecture && npm run validate:command-service"
@@ -35,9 +40,12 @@
         "tsx": "^4.19.2"
     },
     "devDependencies": {
+        "@tauri-apps/cli": "^2.1.0",
+        "@tauri-apps/api": "^2.1.0",
         "@types/better-sqlite3": "^7.6.12",
         "@types/node": "^22.16.5",
         "typescript": "^5.8.3",
+        "vite": "^6.0.0",
         "vitest": "^2.1.8"
     },
     "allowScripts": {}

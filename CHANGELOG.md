@@ -6,6 +6,51 @@
 
 ### Added
 
+- Added Maestro `0.7.9` bugfix release metadata:
+  - Bumped package, package lock, Otto module manifest, Otto module index, Maestro payload metadata, and Tauri host version metadata to `0.7.9`.
+- Added multi-platform development governance policy and reconciliation artifacts:
+  - `MULTI-PLATFORM-DEVELOPMENT-POLICY.md`
+  - `RECONCILIATION-REPORT.md`
+  - `docs/platform-notes/WINDOWS-NOTES.md`
+  - `docs/platform-notes/MACOS-NOTES.md`
+  - `docs/platform-notes/LINUX-NOTES.md`
+- Added Internal RC1 validation package:
+  - `RC1-INTERNAL-VALIDATION-PLAN.md`
+  - `RC1-TEST-SCENARIOS.md`
+  - `RC1-EXECUTION-CHECKLIST.md`
+  - `RC1-FEEDBACK-TEMPLATE.md`
+- Updated release-readiness projection for post-RC1 internal validation in `RELEASE-CANDIDATE-READINESS.md`.
+- Added release-candidate readiness artifacts:
+  - `RELEASE-CANDIDATE-READINESS.md`
+  - `RELEASE-PIPELINE.md`
+  - `MAESTRO-DESKTOP-RC1-ASSESSMENT.md`
+- Added desktop release hardening in Tauri host:
+  - distribution trust-gate decision command wiring (`runtime_distribution_gate_decide`)
+  - transactional updater orchestration with abort/rollback triggers
+  - least-privilege shell command and URL policy enforcement
+  - Rust policy tests for channel and shell policy baselines
+- Added Tauri Full Desktop Parity artifacts and packaging handoff:
+  - `DESKTOP-PARITY-INVENTORY.md`
+  - `DESKTOP-PARITY-GAP-ANALYSIS.md`
+  - `TAURI-DESKTOP-PARITY-HANDOFF.md`
+- Added full-shell desktop staging pipeline and bridge wiring:
+  - `scripts/build-tauri-full-shell.mjs`
+  - `src/runtime/adapters/tauri-web-global.js`
+  - `src-tauri/tauri.conf.json` now stages/loads full Maestro shell assets
+- Added Tauri Integration Sprint 2 execution artifacts:
+  - `TAURI-INTEGRATION-SPRINT-2-HANDOFF.md`
+  - `src-tauri/` prototype host project and NSIS package build path
+  - `ui/tauri-prototype/` desktop runtime tracer-bullet frontend
+  - `src/runtime/adapters/tauri-bridge-web.ts` real Tauri invoke bridge wiring
+  - runtime parity test coverage in `tests/runtime/runtime-parity.test.ts`
+- Added Tauri Integration Sprint 1 runtime-layer migration artifacts:
+  - `TAURI-MIGRATION-AUDIT.md`
+  - `TAURI-INTEGRATION-SPRINT-1-HANDOFF.md`
+- Added runtime bootstrap and runtime abstraction routing in Maestro UI shell:
+  - runtime adapter bootstrap and runtime endpoints in `ui/maestro-shell/server.mjs`
+  - runtime notification/diagnostics/file export routing in `ui/maestro-shell/app.js`
+  - architecture fitness checks for runtime-vendor coupling in `scripts/validate-architecture-governance.ts`
+  - runtime and governance tests updated in `tests/maestro-ui-runtime.test.ts` and `tests/command-architecture-parity.test.ts`
 - Added Maestro `0.7.8` bugfix release metadata:
   - Bumped package, package lock, Otto module manifest, Otto module index, and Maestro payload metadata to `0.7.8`.
 - Added runtime-independence architecture package:

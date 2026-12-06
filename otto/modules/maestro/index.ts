@@ -1,7 +1,7 @@
 export const MAESTRO_OTTO_MODULE = {
   moduleId: 'maestro',
   displayName: 'Maestro',
-  version: '0.7.8',
+  version: '0.7.9',
   runtime: 'maestro',
   entryRoute: '/maestro/runtime-status',
   commandServiceLayer: 'otto-command-service',
