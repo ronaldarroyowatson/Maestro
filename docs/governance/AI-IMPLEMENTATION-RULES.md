@@ -168,6 +168,22 @@ For example:
 - A new workflow may not replace an established pattern without evidence.
 - A visual choice may not hide a required status or approval state.
 
+## Runtime Replaceability Requirement
+
+Runtime technology is replaceable by rule.
+
+AI agents must:
+
+1. depend on runtime abstraction contracts rather than vendor APIs;
+2. isolate Tauri/Electron/Browser/Native implementation details in adapters;
+3. keep adapters free of business logic, domain logic, and Otto lifecycle
+   logic;
+4. reject implementations that introduce direct runtime-vendor imports in
+   feature or domain modules.
+
+Direct runtime-vendor coupling outside adapter boundaries is a governance
+violation.
+
 ## Component Reuse Policy
 
 Reuse before creation.

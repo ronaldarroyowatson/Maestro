@@ -6,6 +6,21 @@
 
 ### Added
 
+- Added runtime-independence architecture package:
+  - `RUNTIME-INDEPENDENCE-REVIEW.md`
+  - `RUNTIME-ABSTRACTION-ARCHITECTURE.md`
+  - `TAURI-MIGRATION-READINESS.md`
+  - `TAURI-INTEGRATION-IMPLEMENTATION-PLAN.md`
+  - `PLATFORM-RUNTIME-DECISION.md` runtime replaceability follow-up governance and adapter guidance
+- Added runtime abstraction contracts and adapters:
+  - `src/runtime/contracts.ts`
+  - `src/runtime/index.ts`
+  - `src/runtime/adapters/browser.ts`
+  - `src/runtime/adapters/tauri.ts`
+  - `tests/runtime/runtime-adapters.test.ts`
+- Updated governance rules for runtime replaceability:
+  - `ARCHITECTURE-LAWS.md`
+  - `docs/governance/AI-IMPLEMENTATION-RULES.md`
 - Added authoritative platform runtime architecture decision:
   - `PLATFORM-RUNTIME-DECISION.md`
 - Added Production Installer and Packaging Program V1 artifacts:
