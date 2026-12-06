@@ -58,6 +58,12 @@ export type PromotionReadiness = {
   hasApproval: boolean;
 };
 
+export type ProfileTrustState =
+  | 'Unverified'
+  | 'Evidence Attached'
+  | 'Ready for Review'
+  | 'Needs Re-evaluation';
+
 export type AgentProfile = {
   profileId: string;
   profileName: string;
@@ -73,6 +79,8 @@ export type AgentProfile = {
   toolGrants: ToolGrant[];
   permissionProfile: PermissionProfile;
   governanceArtifacts: GovernanceArtifacts;
+  trustState: ProfileTrustState;
+  evidenceInvalidationReasons: string[];
   parentProfileVersion?: string | null;
   changeSummary: string;
   lifecycleState: AgentProfileLifecycle;

@@ -2,94 +2,70 @@
 
 # Next Milestone Implementation Plan
 
-**Milestone:** Agent Profile Promotion and Trust-Readiness Foundations  
-**Authority:** [NEXT-MILESTONE-ANALYSIS.md](NEXT-MILESTONE-ANALYSIS.md), [PHASE_2_BACKLOG.md](PHASE_2_BACKLOG.md), [ARCHITECTURE-LAWS.md](ARCHITECTURE-LAWS.md), [AI_AGENT.md](AI_AGENT.md)
+**Milestone:** Agent Profile Trust-State Hardening and Evidence Drift Invalidation  
+**Authority:** [AGENT-PROFILE-CAPABILITY-AUDIT.md](AGENT-PROFILE-CAPABILITY-AUDIT.md), [CAPABILITY-COMPLETENESS-MATRIX.md](CAPABILITY-COMPLETENESS-MATRIX.md), [PHASE_2_BACKLOG.md](PHASE_2_BACKLOG.md), [ARCHITECTURE-LAWS.md](ARCHITECTURE-LAWS.md)
 
 ## Objectives
 
-1. strengthen profile version lineage and immutable non-draft behavior;
-2. support draft branching from non-draft profile versions;
-3. add promotion-readiness metadata driven by governance artifacts;
-4. preserve command-service-first architecture and 100% GUI/CLI parity.
+1. add explicit trust-state metadata to profile versions;
+2. invalidate attached evidence metadata when governed profile inputs drift;
+3. expose trust state and invalidation results in Agent Profiles UI;
+4. preserve command-service-first architecture and 100% parity enforcement.
 
 ## Scope
 
-- Agent Profile domain model and service enhancements for lineage/readiness.
-- Agent Profile UI metadata and authoring flow enhancements.
-- Domain and UI tests for branching/readiness behavior.
-- Documentation updates (capability map, roadmap, milestone reports, handoff).
+- extend profile model for trust-state and invalidation reasons;
+- extend profile service to compute trust state and drift invalidation;
+- extend validator coverage for trust-state metadata rules;
+- extend profile tests for drift invalidation behavior;
+- update Agent Profiles metadata panel to display trust state and invalidation reasons.
 
 ## Dependencies
 
-- existing profile domain contracts (`maestro.profile.create|update|list|get|sandbox`);
-- Prompt/Context repositories for reference validation reuse;
-- architecture/parity governance tooling.
+- existing profile commands (`maestro.profile.create|update|list|get|sandbox`);
+- existing profile repository/version history semantics;
+- architecture and governance validation checks.
 
 ## Screens
 
-- [ui/maestro-shell/app.js](ui/maestro-shell/app.js): Agent Profiles panel
-  - add change summary input;
-  - add governance artifact fields (evidence references, approval reference);
-  - surface parent-version lineage and promotion-readiness state.
+- [ui/maestro-shell/app.js](ui/maestro-shell/app.js)
+  - show trust-state output;
+  - show evidence invalidation reasons;
+  - keep form and status interactions keyboard-accessible and command-backed.
 
 ## Services
 
 - [features/agent-profile/services/profile-service/index.ts](features/agent-profile/services/profile-service/index.ts)
-  - branch non-draft updates into new draft versions;
-  - compute promotion-readiness projection from lifecycle + artifacts.
+  - trust-state projection;
+  - drift invalidation when model/prompt/context/tool/permission contracts change.
 - [features/agent-profile/services/profile-validator/index.ts](features/agent-profile/services/profile-validator/index.ts)
-  - validate governance artifact structures and change summary constraints.
-- [features/agent-profile/services/profile-repository/index.ts](features/agent-profile/services/profile-repository/index.ts)
-  - deterministic latest-version retrieval order.
+  - trust-state/invalidation metadata validation.
 
 ## Data models
 
 - [features/agent-profile/models/types.ts](features/agent-profile/models/types.ts)
-  - `governanceArtifacts` metadata;
-  - `parentProfileVersion` lineage pointer;
-  - `changeSummary`;
-  - `promotionReadiness` projection.
+  - `trustState`;
+  - `evidenceInvalidationReasons`.
 
 ## Command contracts
 
-No new command IDs in this milestone. Existing contracts remain authoritative:
-
-- `maestro.profile.create`
-- `maestro.profile.update`
-- `maestro.profile.list`
-- `maestro.profile.get`
-- `maestro.profile.sandbox`
-
-Payload usage is extended through existing `profile` object fields.
+No new command IDs. Existing profile commands remain authoritative.
 
 ## Accessibility requirements
 
-- new form fields retain visible labels and keyboard operation;
-- status and validation feedback remains in live regions;
-- new readiness metadata is text-visible (not color-only).
+- new trust/invalidation metadata is text-rendered, not color-only;
+- all updates remain available via live status messaging and keyboard flow.
 
 ## Acceptance criteria
 
-1. updating a non-draft profile creates a new draft branch with lineage metadata;
-2. non-draft versions remain immutable;
-3. promotion-readiness metadata is returned via profile reads;
-4. UI surfaces lineage/readiness/governance metadata;
-5. command parity and governance validation remain at 100%;
-6. targeted tests cover new branching and readiness behavior.
+1. profile versions include trust-state metadata;
+2. evidence metadata is invalidated on governed drift inputs;
+3. invalidation reasons are persisted and surfaced in UI;
+4. parity and governance checks remain passing.
 
 ## Test strategy
 
-- unit/domain tests in [features/agent-profile/tests/agent-profile.test.ts](features/agent-profile/tests/agent-profile.test.ts);
-- architecture and parity validation:
-  - `npm run generate:parity`
-  - `npm run validate:architecture`
-  - `npm run validate:governance`
-- type checks and focused UI/runtime tests as needed.
-
-## Governance requirements
-
-- no UI-owned business logic;
-- no repository imports in UI;
-- all GUI behavior through command contracts;
-- no new private command gateways;
-- unchanged parity thresholds (warning <95%, failure <90%).
+- `npm run typecheck`
+- `npm test -- features/agent-profile/tests/agent-profile.test.ts tests/command-architecture-parity.test.ts tests/maestro-ui-runtime.test.ts`
+- `npm run generate:parity`
+- `npm run validate:governance`

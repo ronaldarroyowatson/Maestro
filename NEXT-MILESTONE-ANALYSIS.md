@@ -25,19 +25,19 @@
 
 ## Selected milestone
 
-**Agent Profile Promotion and Trust-Readiness Foundations** (Phase 2 deepening).
+**Agent Profile Trust-State Hardening and Evidence Drift Invalidation** (Phase 2 governance deepening).
 
 ## Selection rationale
 
-1. **Dependency reduction:** directly reduces blockers for Evaluation, Trust, and Workflow phases.
+1. **Dependency reduction:** directly reduces blockers for Evaluation, Trust, and Workflow phases by preventing stale evidence reuse.
 2. **Business value:** strengthens the primary governed product object (Agent Profile).
 3. **User value:** gives builders/reviewers deterministic lifecycle metadata and promotion-readiness visibility.
 4. **Architectural leverage:** extends existing command-service-backed profile flow without adding private execution paths.
 5. **Reuse potential:** reuses profile repository, service, UI panel, and governance validation infrastructure.
-6. **Readiness:** implementable now as non-executing lifecycle and metadata hardening.
+6. **Readiness:** implementable now using existing profile commands without violating command-service constraints.
 
 ## Explicit non-selection rationale
 
-- Workflow Composition remains constrained by incomplete trust/evidence transitions.
+- Workflow Composition remains constrained until trust/evidence transition quality is strengthened.
 - Governed Execution remains intentionally blocked by agent architecture and approval prerequisites.
 - Knowledge Source Library is valuable but unlocks fewer immediate downstream governance milestones than profile lifecycle depth.

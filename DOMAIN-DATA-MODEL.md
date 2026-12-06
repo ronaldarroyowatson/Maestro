@@ -205,6 +205,8 @@ The UI does not permit promotion, approval, or production transitions.
 - updating a non-draft profile creates a new `Draft` branch version;
 - promoted and production versions remain unchanged;
 - branch versions retain `parentProfileVersion` lineage metadata;
+- changes to model, prompt, context, tool, or permission contracts invalidate attached evidence metadata;
+- invalidated profiles are marked `Needs Re-evaluation` with explicit invalidation reasons;
 - content hash changes;
 - audit event `profile.updated` is emitted.
 

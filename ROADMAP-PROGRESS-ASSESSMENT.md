@@ -14,7 +14,7 @@
 - Workbench composition session domain is implemented and command-service backed.
 - Command-service remediation and architecture compliance automation are implemented with 100% measured parity.
 - Agent Profile Draft Management domain is now implemented (draft create/update/list/get/sandbox lifecycle).
-- Agent Profile version lineage metadata and promotion-readiness inspection are implemented.
+- Agent Profile version lineage metadata, trust-state projection, promotion-readiness inspection, and evidence drift invalidation are implemented.
 
 ## Partially completed items
 

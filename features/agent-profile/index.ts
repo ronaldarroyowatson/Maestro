@@ -15,6 +15,7 @@ export type {
   CreateAgentProfileInput,
   ModelBinding,
   PermissionProfile,
+  ProfileTrustState,
   PromptReference,
   ToolGrant,
   UpdateAgentProfileDraftInput

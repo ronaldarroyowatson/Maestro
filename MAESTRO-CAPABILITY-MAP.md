@@ -18,7 +18,7 @@
 | Prompt + Context Composition | exact prompt/context versions and local preview | Workbench/Foundation | reproducible composition | inspect exact Prompt/Context inputs |
 | Workbench Composition Sessions | prompt/context versions, session persistence, preview validation | Workbench | reusable builder workspace foundation | save, resume, validate, and archive compositions |
 | Agent Profile Draft Management | registry, prompt/context references, model binding, profile persistence | Agent Configuration | canonical draft profile baseline for future governance and execution | create, update, inspect, and sandbox profile drafts |
-| Agent Profile Version Lineage and Promotion Readiness | profile versions, lifecycle metadata, governance artifacts, immutable non-draft history | Agent Configuration/Governance | reduces promotion ambiguity and enables deterministic readiness checks | branch drafts from non-draft versions and inspect promotion readiness |
+| Agent Profile Version Lineage, Trust State, and Promotion Readiness | profile versions, lifecycle metadata, governance artifacts, trust-state projection, immutable non-draft history | Agent Configuration/Governance | reduces promotion ambiguity and prevents stale evidence reuse | branch drafts from non-draft versions, inspect promotion readiness, and detect evidence invalidation |
 | Security Sandbox | Otto sandbox, policy, history | Security/Execution | bounded execution | safe experimentation |
 | Approval and Audit Primitives | policy, approval, history | Governance | trace and containment | reconstruct decisions |
 | Node Graph Foundation | graph validation and persistence | Workflow | reusable workflow structure | author and inspect graphs |

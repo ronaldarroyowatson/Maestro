@@ -65,6 +65,7 @@ describe('Agent Profile draft domain', () => {
     expect(profile.profileVersion).toBe('1.0.0');
     expect(profile.lifecycleState).toBe('Draft');
     expect(profile.availableLifecycleActions).toContain('sandbox');
+    expect(profile.trustState).toBe('Unverified');
   });
 
   it('updates a draft profile as a new profile version', () => {
@@ -219,10 +220,63 @@ describe('Agent Profile draft domain', () => {
 
     expect(sandboxed.promotionReadiness?.ready).toBe(false);
     expect(withArtifacts.promotionReadiness?.ready).toBe(false);
+    expect(withArtifacts.trustState).toBe('Ready for Review');
 
     const reSandboxed = service.sandbox(withArtifacts.profileId, 'builder-a', 'Re-sandbox branch with governance metadata');
     expect(reSandboxed.promotionReadiness?.ready).toBe(true);
     expect(reSandboxed.promotionReadiness?.missingRequirements).toHaveLength(0);
+    expect(reSandboxed.trustState).toBe('Ready for Review');
+  });
+
+  it('invalidates evidence metadata when governed profile references drift', () => {
+    const promptStore = new PromptLibraryStore();
+    const contextStore = new ContextLibraryStore();
+    const repository = new AgentProfileRepository();
+    const service = new AgentProfileService(repository, promptStore, contextStore);
+    const { prompt, context } = createPromptAndContext(promptStore, contextStore);
+    const profile = service.createDraft({
+      profileName: 'Drift Target',
+      ownerId: 'builder-a',
+      intendedUse: 'Drift invalidation',
+      modelBinding: {
+        providerId: 'provider-openai',
+        modelId: 'gpt-4.1',
+        modelVersion: '2026-01-01',
+        fallbackPolicy: 'none',
+        parametersHash: 'abc123'
+      },
+      promptReferences: [{ promptId: prompt.promptId, promptVersion: prompt.promptVersion }],
+      contextReferences: [{
+        contextId: context.contextId,
+        contextVersion: context.contextVersion,
+        classification: 'internal',
+        freshnessTimestamp: context.freshnessTimestamp
+      }],
+      governanceArtifacts: {
+        evidenceRefIds: ['evidence-100'],
+        approvalReference: 'approval-100'
+      }
+    }, 'builder-a');
+
+    const sandboxed = service.sandbox(profile.profileId, 'builder-a', 'Initial governance metadata attached');
+    expect(sandboxed.trustState).toBe('Ready for Review');
+
+    const drifted = service.updateDraft({
+      profileId: profile.profileId,
+      modelBinding: {
+        providerId: 'provider-openai',
+        modelId: 'gpt-4.1-mini',
+        modelVersion: '2026-01-02',
+        fallbackPolicy: 'none',
+        parametersHash: 'xyz999'
+      },
+      changeSummary: 'Change model binding'
+    }, 'builder-a');
+
+    expect(drifted.trustState).toBe('Needs Re-evaluation');
+    expect(drifted.governanceArtifacts.evidenceRefIds).toHaveLength(0);
+    expect(drifted.governanceArtifacts.approvalReference).toBeUndefined();
+    expect(drifted.evidenceInvalidationReasons).toContain('Model binding changed');
   });
 
   it('rejects prompt or context references that do not exist', () => {

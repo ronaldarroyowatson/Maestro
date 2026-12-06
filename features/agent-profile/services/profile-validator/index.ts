@@ -118,6 +118,15 @@ export class AgentProfileValidator {
     }
     this.requireText(profile.changeSummary, 'changeSummary', 3, 240);
     this.validateGovernanceArtifacts(profile.governanceArtifacts);
+    if (!['Unverified', 'Evidence Attached', 'Ready for Review', 'Needs Re-evaluation'].includes(profile.trustState)) {
+      throw new AgentProfileValidationError('trustState is invalid.');
+    }
+    if (!Array.isArray(profile.evidenceInvalidationReasons)) {
+      throw new AgentProfileValidationError('evidenceInvalidationReasons must be an array.');
+    }
+    for (const reason of profile.evidenceInvalidationReasons) {
+      this.requireText(reason, 'evidenceInvalidationReason', 3, 240);
+    }
   }
 
   private requireText(value: string, label: string, minimum: number, maximum: number): void {

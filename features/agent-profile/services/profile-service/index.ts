@@ -6,6 +6,7 @@ import type {
   CreateAgentProfileInput,
   GovernanceArtifacts,
   PermissionProfile,
+  ProfileTrustState,
   PromotionReadiness,
   UpdateAgentProfileDraftInput
 } from '../../models/types.js';
@@ -50,6 +51,7 @@ export class AgentProfileService {
     this.assertContextReferencesExist(input.contextReferences ?? []);
 
     const now = new Date().toISOString();
+    const governanceArtifacts = this.normalizeGovernanceArtifacts(input.governanceArtifacts);
     const profile: AgentProfile = {
       profileId: `profile-${randomUUID()}`,
       profileName: input.profileName.trim(),
@@ -64,7 +66,9 @@ export class AgentProfileService {
       knowledgeSourceIds: [...(input.knowledgeSourceIds ?? [])],
       toolGrants: [...(input.toolGrants ?? [])],
       permissionProfile: input.permissionProfile ?? { ...DEFAULT_PERMISSION_PROFILE },
-      governanceArtifacts: this.normalizeGovernanceArtifacts(input.governanceArtifacts),
+      governanceArtifacts,
+      trustState: this.getTrustState(governanceArtifacts),
+      evidenceInvalidationReasons: [],
       parentProfileVersion: null,
       changeSummary: input.changeSummary?.trim() || 'Initial draft version',
       lifecycleState: 'Draft',
@@ -111,6 +115,8 @@ export class AgentProfileService {
       governanceArtifacts: this.normalizeGovernanceArtifacts(
         input.governanceArtifacts ?? current.governanceArtifacts
       ),
+      trustState: current.trustState,
+      evidenceInvalidationReasons: [],
       parentProfileVersion: current.lifecycleState === 'Draft'
         ? current.parentProfileVersion ?? null
         : current.profileVersion,
@@ -122,6 +128,14 @@ export class AgentProfileService {
       profileVersion: this.nextPatchVersion(current.profileVersion),
       updatedAt: now
     };
+    const invalidationReasons = this.getEvidenceInvalidationReasons(current, next);
+    if (invalidationReasons.length > 0) {
+      next.governanceArtifacts = { ...DEFAULT_GOVERNANCE_ARTIFACTS };
+      next.trustState = 'Needs Re-evaluation';
+      next.evidenceInvalidationReasons = invalidationReasons;
+    } else {
+      next.trustState = this.getTrustState(next.governanceArtifacts);
+    }
     if (current.lifecycleState !== 'Draft') {
       next.createdAt = now;
     }
@@ -174,6 +188,8 @@ export class AgentProfileService {
       profileVersion: this.nextPatchVersion(current.profileVersion),
       updatedAt: new Date().toISOString()
     };
+    next.trustState = this.getTrustState(next.governanceArtifacts);
+    next.evidenceInvalidationReasons = [];
     next.contentHash = this.hash(next);
     this.repository.save(next);
     this.eventBus.publish('profile.sandboxed', next, actorId, reason);
@@ -249,6 +265,8 @@ export class AgentProfileService {
       toolGrants: profile.toolGrants,
       permissionProfile: profile.permissionProfile,
       governanceArtifacts: profile.governanceArtifacts,
+      trustState: profile.trustState,
+      evidenceInvalidationReasons: profile.evidenceInvalidationReasons,
       parentProfileVersion: profile.parentProfileVersion ?? null,
       changeSummary: profile.changeSummary,
       lifecycleState: profile.lifecycleState,
@@ -272,9 +290,46 @@ export class AgentProfileService {
     return {
       ...profile,
       governanceArtifacts: this.normalizeGovernanceArtifacts(profile.governanceArtifacts),
+      trustState: profile.trustState ?? this.getTrustState(this.normalizeGovernanceArtifacts(profile.governanceArtifacts)),
+      evidenceInvalidationReasons: [...(profile.evidenceInvalidationReasons ?? [])],
       parentProfileVersion: profile.parentProfileVersion ?? null,
       changeSummary: profile.changeSummary?.trim() || 'Legacy profile version'
     };
+  }
+
+  private getTrustState(artifacts: GovernanceArtifacts): ProfileTrustState {
+    const hasEvidence = artifacts.evidenceRefIds.length > 0;
+    const hasApproval = Boolean(artifacts.approvalReference);
+    if (hasEvidence && hasApproval) return 'Ready for Review';
+    if (hasEvidence) return 'Evidence Attached';
+    return 'Unverified';
+  }
+
+  private getEvidenceInvalidationReasons(current: AgentProfile, next: AgentProfile): string[] {
+    const currentHasEvidence = current.governanceArtifacts.evidenceRefIds.length > 0
+      || Boolean(current.governanceArtifacts.approvalReference);
+    if (!currentHasEvidence) {
+      return [];
+    }
+    const reasons: string[] = [];
+
+    if (JSON.stringify(current.modelBinding) !== JSON.stringify(next.modelBinding)) {
+      reasons.push('Model binding changed');
+    }
+    if (JSON.stringify(current.promptReferences) !== JSON.stringify(next.promptReferences)) {
+      reasons.push('Prompt references changed');
+    }
+    if (JSON.stringify(current.contextReferences) !== JSON.stringify(next.contextReferences)) {
+      reasons.push('Context references changed');
+    }
+    if (JSON.stringify(current.toolGrants) !== JSON.stringify(next.toolGrants)) {
+      reasons.push('Tool grants changed');
+    }
+    if (JSON.stringify(current.permissionProfile) !== JSON.stringify(next.permissionProfile)) {
+      reasons.push('Permission profile changed');
+    }
+
+    return reasons;
   }
 
   private getPromotionReadiness(profile: AgentProfile): PromotionReadiness {

@@ -18,6 +18,13 @@
   - draft branching from non-draft versions with lineage metadata;
   - governance artifact metadata and promotion-readiness projection;
   - Agent Profiles UI updates for lineage/readiness inspection.
+- Added milestone reality assessment artifacts:
+  - `AGENT-PROFILE-CAPABILITY-AUDIT.md`
+  - `CAPABILITY-COMPLETENESS-MATRIX.md`
+- Added Agent Profile trust-state hardening:
+  - trust-state metadata projection (`Unverified`, `Evidence Attached`, `Ready for Review`, `Needs Re-evaluation`);
+  - evidence-drift invalidation with persisted invalidation reasons;
+  - Agent Profiles UI trust-state and invalidation visibility.
 - Updated architecture governance workflow and documentation hygiene:
   - fixed YAML syntax compatibility in `.github/workflows/architecture-governance.yml`;
   - resolved markdownlint issues in `DOMAIN-IMPLEMENTATION-ANALYSIS.md`.

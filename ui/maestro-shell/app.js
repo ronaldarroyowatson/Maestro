@@ -2204,6 +2204,8 @@ async function renderAgentProfiles(selectedProfileId = null) {
             <div><span>Permission profile</span><strong>${selected ? escapeHtml(selected.permissionProfile.dataClassification) : 'internal (default deny)'}</strong></div>
             <div><span>Promotion readiness</span><strong>${selected?.promotionReadiness?.ready ? 'Ready' : 'Not ready'}</strong></div>
             <div><span>Missing requirements</span><strong>${selected?.promotionReadiness?.missingRequirements?.length ? escapeHtml(selected.promotionReadiness.missingRequirements.join('; ')) : 'None'}</strong></div>
+            <div><span>Trust state</span><strong>${selected ? escapeHtml(selected.trustState) : 'Unverified'}</strong></div>
+            <div><span>Evidence invalidation</span><strong>${selected?.evidenceInvalidationReasons?.length ? escapeHtml(selected.evidenceInvalidationReasons.join('; ')) : 'None'}</strong></div>
           </div>
           <p class="muted">Profile drafts are configuration records only. Runtime, orchestration, delegation, and approvals remain out of scope.</p>
         </section>
