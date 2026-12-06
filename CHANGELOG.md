@@ -6,6 +6,11 @@
 
 ### Added
 
+- Added Maestro `0.7.7` bugfix release metadata:
+  - Bumped package, package lock, Otto module manifest, Otto module index, and Maestro payload metadata to `0.7.7`.
+- Updated architecture governance workflow and documentation hygiene:
+  - fixed YAML syntax compatibility in `.github/workflows/architecture-governance.yml`;
+  - resolved markdownlint issues in `DOMAIN-IMPLEMENTATION-ANALYSIS.md`.
 - Added roadmap-driven next-capability planning and implementation artifacts:
   - `ROADMAP-PROGRESS-ASSESSMENT.md`
   - `NEXT-CAPABILITY-ANALYSIS.md`

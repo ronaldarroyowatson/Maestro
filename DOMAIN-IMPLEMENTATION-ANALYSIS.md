@@ -125,7 +125,7 @@ not Maestro authority. This analysis therefore uses:
 
 The first complete workflow is:
 
-**Create Agent Profile Draft -> Validate -> Save -> List -> Open -> Update Draft**
+Create Agent Profile Draft -> Validate -> Save -> List -> Open -> Update Draft.
 
 This slice demonstrates:
 
@@ -155,4 +155,3 @@ This slice does not implement:
 - legacy organization/location/display/scheduling assumptions;
 - dashboards or analytics;
 - authentication UI.
-

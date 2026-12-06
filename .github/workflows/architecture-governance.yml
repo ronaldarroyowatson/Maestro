@@ -1,0 +1,101 @@
+---
+name: Architecture Governance
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  architecture-governance:
+    name: Architecture, parity, and command contract checks
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Maestro
+        uses: actions/checkout@v4
+        with:
+          path: Maestro
+
+      - name: Checkout Otto command service
+        uses: actions/checkout@v4
+        with:
+          repository: otto-systems/otto-command-service
+          path: otto-command-service
+
+      - name: Checkout Otto Protocol
+        uses: actions/checkout@v4
+        with:
+          repository: otto-systems/otto-protocol
+          path: otto-protocol
+
+      - name: Checkout Otto Update
+        uses: actions/checkout@v4
+        with:
+          repository: otto-systems/otto-update
+          path: otto-update
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            Maestro/package-lock.json
+            otto-command-service/package-lock.json
+            otto-update/package-lock.json
+
+      - name: Install Maestro dependencies
+        working-directory: Maestro
+        run: npm ci
+
+      - name: Install Otto command-service dependencies
+        working-directory: otto-command-service
+        run: npm ci
+
+      - name: Install Otto Update dependencies
+        working-directory: otto-update
+        run: npm ci
+
+      - name: Regenerate command surfaces
+        working-directory: otto-command-service
+        run: npm run generate:surfaces
+
+      - name: Verify generated command surfaces are current
+        working-directory: otto-update
+        run: git diff --exit-code -- src/generated_api/index.ts src/generated_cli/index.ts
+
+      - name: Validate Maestro architecture and governance
+        working-directory: Maestro
+        run: npm run validate:governance
+
+      - name: Validate Maestro types and tests
+        working-directory: Maestro
+        run: |
+          npm run typecheck
+          npm test
+
+      - name: Validate command service
+        working-directory: otto-command-service
+        run: |
+          npm run typecheck
+          npm test
+
+      - name: Validate generated CLI and API
+        working-directory: otto-update
+        run: |
+          npm run typecheck
+          npm test
+
+      - name: Upload parity evidence
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gui-cli-parity
+          path: Maestro/GUI-CLI-PARITY.json
+          if-no-files-found: error
