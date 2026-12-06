@@ -6,6 +6,15 @@
 
 ### Added
 
+- Added Otto Trust and Transaction Hardening V1 architecture, threat model, and handoff artifacts:
+  - `OTTO-TRUST-CHAIN-ARCHITECTURE.md`
+  - `OTTO-TRANSACTIONAL-SAFETY-DESIGN.md`
+  - `OTTO-DEPLOYMENT-THREAT-MODEL.md`
+  - `OTTO-TRUST-AND-TRANSACTION-HARDENING-HANDOFF.md`
+- Updated deployment gap and readiness artifacts after Trust and Transaction Hardening V1:
+  - `OTTO-CAPABILITY-GAP-ANALYSIS.md`
+  - `PRODUCTION-READINESS-SCORECARD.md`
+  - `DEPLOYMENT-PROGRAM-STATUS.md`
 - Added deployment program status and next-milestone planning artifacts:
   - `DEPLOYMENT-PROGRAM-STATUS.md`
   - `DEPLOYMENT-BLOCKER-ANALYSIS.md`

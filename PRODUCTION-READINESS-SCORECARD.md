@@ -15,25 +15,25 @@ Scoring scale:
 
 | Area | Score (0-5) | Status summary |
 | --- | ---: | --- |
-| Windows | 3.5 | Strong baseline flows exist; trust/signing and transactional hardening remain |
-| macOS | 3.0 | Service parity and lifecycle baseline exist; notarization/trust gates still pending |
-| Linux | 3.0 | Baseline lifecycle and remediation exist; distribution trust policy depth still pending |
-| Developer Installation | 4.0 | Command-first install/recovery workflows are functional for technical users |
-| Zero-Touch Installation | 2.5 | Orchestration primitives exist; trust + transaction hardening needed before production claim |
-| Repair | 3.5 | Autonomous remediation baseline implemented with policy decisions |
-| Recovery | 3.5 | Backup/restore/rollback and integration flows are implemented |
-| Updates | 2.5 | Update path exists but transactional/channel governance is incomplete |
-| Rollback | 3.5 | Rollback contracts implemented; broader trigger/channel integration still pending |
-| Distribution | 2.0 | Cross-platform packaging path exists but trust/signing release gates are incomplete |
+| Windows | 4.0 | Trust + transaction baseline now implemented; release-gate depth remains |
+| macOS | 3.5 | Trust decision baseline exists; notarization enforcement depth remains |
+| Linux | 3.5 | Trust decision baseline exists; repository attestation depth remains |
+| Developer Installation | 4.3 | Command-first install/recovery/transaction workflows are operational |
+| Zero-Touch Installation | 3.4 | Baseline orchestration + trust + transaction controls now available |
+| Repair | 4.0 | Autonomous remediation with policy and transaction-aware rollback behavior |
+| Recovery | 4.0 | Backup/restore/rollback and transaction abort rollback integrations in place |
+| Updates | 3.4 | Transactional update apply + compatibility/channel policy baseline implemented |
+| Rollback | 4.0 | Rollback contracts integrated with transaction abort path |
+| Distribution | 2.7 | Distribution trust decisioning implemented; CI/release enforcement still pending |
 
 ## Aggregate Readiness
 
-- **Average score:** 3.1 / 5.0
-- **Normalized readiness:** 62%
-- **Readiness decision:** Not production-ready yet; requires trust + transaction milestone completion first.
+- **Average score:** 3.68 / 5.0
+- **Normalized readiness:** 74%
+- **Readiness decision:** Not production-ready yet; requires distribution trust-gate enforcement depth before rollout approval.
 
 ## Top Readiness Constraints
 
-1. signature/provenance enforcement depth
-2. transactional install/update safety
-3. compatibility/channel governance enforcement
+1. release-pipeline trust gate enforcement depth
+2. certificate-chain and notarization attestation depth
+3. offline signed-bundle and enterprise policy-pack completion
