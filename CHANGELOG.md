@@ -6,6 +6,11 @@
 
 ### Added
 
+- Added Otto Deployment Core V1 planning and handoff artifacts:
+  - `OTTO-DEPLOYMENT-CORE-DESIGN.md`
+  - `OTTO-DEPLOYMENT-CORE-HANDOFF.md`
+- Updated deployment gap classification for Otto Deployment Core V1 completion:
+  - `OTTO-CAPABILITY-GAP-ANALYSIS.md`
 - Added Otto-first deployment strategy and readiness artifacts:
   - `DEPLOYMENT-READINESS-ASSESSMENT.md`
   - `OTTO-CAPABILITY-GAP-ANALYSIS.md`

@@ -13,13 +13,14 @@ Authority principle: Otto owns platform-management capabilities; Maestro consume
 
 | Capability | Status | Evidence | Gap |
 | --- | --- | --- | --- |
-| Installation | Partially Implemented | `maestro.install`, platform bootstrap scripts, payload manifests | Needs unified zero-touch install orchestrator and stronger prerequisite validation contracts |
+| Installation | Partially Implemented | `maestro.install`, platform bootstrap scripts, payload manifests, `otto.install.orchestrate` | Needs full transactional install execution and OS service lifecycle parity |
 | Dependency management | Partially Implemented | `otto/maestro-payload.json` packages + artifact declarations | Needs runtime dependency validation and reconciliation contracts across OSes |
 | Package acquisition | Partially Implemented | Installer workflows clone/build Otto modules and publish artifacts | Needs artifact provenance policy and signed package verification flow |
-| Package validation | Partially Implemented | Minimal installer required-file checks; payload schema-driven structure | Needs cryptographic verification enforcement and failure policy |
+| Package validation | Partially Implemented | Minimal installer required-file checks, payload schema-driven structure, `otto.package.verify.manifest` | Needs cryptographic signature/provenance enforcement and policy gates |
+| Artifact verification | Partially Implemented | `otto.artifact.verify.checksum` | Needs signature-chain and provenance verification beyond checksum matching |
 | Manifest processing | Implemented | `otto/payload.json`, `otto/maestro-payload.json`, command manifests | Needs compatibility/version policy enforcement between Otto core and payloads |
 | Configuration initialization | Partially Implemented | Payload defaults copy config assets into Otto config path | Needs idempotent migration/versioned config upgrade contracts |
-| Environment validation | Partially Implemented | Runtime requirements declared in payload; minimal installer checks | Needs dedicated Otto `env.validate` command family with OS/runtime checks |
+| Environment validation | Implemented | `otto.env.validate.host`, `otto.env.validate.runtime`, `otto.env.validate.paths` | Needs broader enterprise policy profiles but baseline command family exists |
 | Health checks | Partially Implemented | `otto.diagnostics.*`, install-status diagnostics package | Needs comprehensive post-install health gate and SLO/error budget contracts |
 | Diagnostics | Implemented | diagnostics command schemas + handlers + package execution | Needs centralized incident bundle/export standards for support |
 | Repair operations | Partially Implemented | `maestro.repair`, diagnostics install-status repair trigger | Needs multi-step autonomous remediation workflows and rollback integration |
@@ -37,7 +38,7 @@ Authority principle: Otto owns platform-management capabilities; Maestro consume
 
 ### Cluster 1: Release trust and package integrity
 
-- Signed artifact verification contract
+- Signature/provenance verification contract
 - Mandatory signing/notarization gate policy
 - Provenance + checksum enforcement
 
@@ -60,10 +61,10 @@ Authority principle: Otto owns platform-management capabilities; Maestro consume
 
 ## Recommended Otto Roadmap Inserts
 
-1. **Otto Deployment Core v1**: env validation, signed artifact validation, install orchestration contracts.
-2. **Otto Recovery Core v1**: backup, restore, rollback command family.
-3. **Otto Service Parity v1**: service lifecycle handlers for Linux/macOS/Windows parity.
-4. **Otto Autonomous Remediation v1**: policy-driven repair and escalation workflows.
+1. **Otto Deployment Core v1**: env validation, checksum/artifact validation baseline, install orchestration contracts. **Status: Completed**
+2. **Otto Recovery Core v1**: backup, restore, rollback command family. **Status: Pending**
+3. **Otto Service Parity v1**: service lifecycle handlers for Linux/macOS/Windows parity. **Status: Pending**
+4. **Otto Autonomous Remediation v1**: policy-driven repair and escalation workflows. **Status: Pending**
 
 ## Integration Rule for Maestro
 
