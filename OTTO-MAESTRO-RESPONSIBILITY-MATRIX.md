@@ -46,3 +46,4 @@ Shared Infrastructure indicates coordinated ownership:
 - Deployment Core V1: completed
 - Recovery Core V1: completed
 - Service Parity V1: completed (cross-platform `service.*` command routing in Otto command-service)
+- Autonomous Remediation V1: completed (`otto.install.verify.*`, `otto.package.acquire.*`, `otto.contract.validate.*`, `otto.recovery.repair.*`, `otto.recovery.policy.*`)

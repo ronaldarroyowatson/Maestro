@@ -6,6 +6,17 @@
 
 ### Added
 
+- Added Otto Autonomous Remediation V1 analysis, design, and handoff artifacts:
+  - `AUTONOMOUS-REMEDIATION-ANALYSIS.md`
+  - `OTTO-AUTONOMOUS-REMEDIATION-DESIGN.md`
+  - `OTTO-AUTONOMOUS-REMEDIATION-HANDOFF.md`
+- Updated Otto ownership, boundary, capability-gap, and readiness classifications after Autonomous Remediation V1:
+  - `OTTO-OWNERSHIP-AUDIT.md`
+  - `REPOSITORY-BOUNDARY-AUDIT.md`
+  - `OTTO-CAPABILITY-GAP-ANALYSIS.md`
+  - `DEPLOYMENT-IMPLEMENTATION-READINESS.md`
+  - `OTTO-MAESTRO-RESPONSIBILITY-MATRIX.md`
+- Updated Windows minimal installer to delegate install verification/acquisition/contract-validation/repair policy to Otto autonomous remediation when available, with bounded local fallback.
 - Added Otto ecosystem ownership and boundary audit artifacts:
   - `OTTO-OWNERSHIP-AUDIT.md`
   - `REPOSITORY-BOUNDARY-AUDIT.md`

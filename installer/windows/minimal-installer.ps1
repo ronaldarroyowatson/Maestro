@@ -7,7 +7,8 @@ param(
   [switch]$PrintManifest,
   [switch]$DryRun,
   [string]$TracePath = "",
-  [switch]$VerifySignatures
+  [switch]$VerifySignatures,
+  [switch]$DisableOttoAutonomousRemediation
 )
 
 $ErrorActionPreference = "Stop"
@@ -284,6 +285,67 @@ function Validate-Contracts {
   }
 }
 
+function Convert-ToOttoMode {
+  param(
+    [Parameter(Mandatory = $true)]
+    [string]$ModeValue
+  )
+
+  switch ($ModeValue) {
+    "Install" { return "install" }
+    "Repair" { return "repair" }
+    default { return "validate" }
+  }
+}
+
+function Invoke-OttoAutonomousRepair {
+  param(
+    [Parameter(Mandatory = $true)]
+    [string]$CommandServiceRepoPath,
+    [Parameter(Mandatory = $true)]
+    [string]$ManifestFile,
+    [Parameter(Mandatory = $true)]
+    [string]$RootPath,
+    [Parameter(Mandatory = $true)]
+    [string]$ModeUsed
+  )
+
+  $handlerPath = Join-Path $CommandServiceRepoPath "src/handlers/ottoAutonomousRemediation.mjs"
+  if (-not (Test-Path -LiteralPath $handlerPath)) {
+    throw "Otto autonomous remediation handler missing: $handlerPath"
+  }
+
+  $resolvedHandlerPath = (Resolve-Path $handlerPath).Path.Replace("\", "/")
+  $ottoMode = Convert-ToOttoMode -ModeValue $ModeUsed
+  $payload = @{
+    manifestPath = $ManifestFile
+    installRoot = $RootPath
+    mode = $ottoMode
+    dryRun = [bool]$DryRun
+    maxAttempts = 3
+    autoRollback = ($ModeUsed -ne "Validate")
+  } | ConvertTo-Json -Compress -Depth 10
+
+  $script = @"
+import { recoveryRepairExecute } from '$resolvedHandlerPath';
+const payload = JSON.parse(process.argv[1]);
+const result = await recoveryRepairExecute(payload);
+console.log(JSON.stringify(result));
+if (!result.ok) process.exit(2);
+"@
+
+  $output = & node --input-type=module -e $script $payload
+  if ($LASTEXITCODE -ne 0) {
+    throw "Otto autonomous remediation flow failed."
+  }
+
+  if ([string]::IsNullOrWhiteSpace($output)) {
+    return $null
+  }
+
+  return ($output | ConvertFrom-Json)
+}
+
 function Write-InstallState {
   param(
     [Parameter(Mandatory = $true)]
@@ -379,14 +441,38 @@ try {
     Ensure-InstallRootWritable -RootPath $InstallRoot
   }
 
-  foreach ($repo in $manifest.repositories) {
-    $repoPath = [string](Ensure-Repository -Repo $repo -RootPath $InstallRoot)
-    Write-Log "Resolved repository path for '$($repo.id)': [$repoPath]"
-    Write-Log "Repository path exists for '$($repo.id)': $(Test-Path -LiteralPath $repoPath)"
-    Assert-RequiredFiles -Repo $repo -RepoPath $repoPath -AllowRepair:($Mode -ne "Validate")
+  $usedOttoAutonomousRemediation = $false
+  if (-not $DisableOttoAutonomousRemediation) {
+    $bootstrapRepo = $manifest.repositories | Where-Object { [string]$_.id -eq "otto-command-service" } | Select-Object -First 1
+    if ($bootstrapRepo) {
+      try {
+        $commandServicePath = [string](Ensure-Repository -Repo $bootstrapRepo -RootPath $InstallRoot)
+        Assert-RequiredFiles -Repo $bootstrapRepo -RepoPath $commandServicePath -AllowRepair:($Mode -ne "Validate")
+        $autoResult = Invoke-OttoAutonomousRepair `
+          -CommandServiceRepoPath $commandServicePath `
+          -ManifestFile $resolvedManifest `
+          -RootPath $InstallRoot `
+          -ModeUsed $Mode
+        if ($autoResult -and $autoResult.ok) {
+          Write-Log "Otto autonomous remediation completed install verification/acquisition/contracts." "OK"
+          $usedOttoAutonomousRemediation = $true
+        }
+      } catch {
+        Write-Log "Otto autonomous remediation unavailable, falling back to legacy local flow. Reason: $($_.Exception.Message)" "WARN"
+      }
+    }
   }
 
-  Validate-Contracts -Manifest $manifest -RootPath $InstallRoot
+  if (-not $usedOttoAutonomousRemediation) {
+    foreach ($repo in $manifest.repositories) {
+      $repoPath = [string](Ensure-Repository -Repo $repo -RootPath $InstallRoot)
+      Write-Log "Resolved repository path for '$($repo.id)': [$repoPath]"
+      Write-Log "Repository path exists for '$($repo.id)': $(Test-Path -LiteralPath $repoPath)"
+      Assert-RequiredFiles -Repo $repo -RepoPath $repoPath -AllowRepair:($Mode -ne "Validate")
+    }
+
+    Validate-Contracts -Manifest $manifest -RootPath $InstallRoot
+  }
 
   if ($VerifySignatures) {
     $signingTargets = @(

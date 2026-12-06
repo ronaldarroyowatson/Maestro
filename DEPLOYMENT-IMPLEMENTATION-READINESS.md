@@ -11,8 +11,8 @@ Production rollout readiness is **blocked** until Otto closes critical platform 
 ## Otto Improvements Required First (Blocking)
 
 1. Artifact trust enforcement contracts (signature/provenance verification).
-2. Transactional update/channel governance hardening with rollback policy integration.
-3. Autonomous remediation policy layer (retry thresholds, escalation policies, failure taxonomy).
+2. Transactional install/update governance hardening with rollback policy integration.
+3. Compatibility/version handshake and channel policy enforcement.
 
 ## Maestro Changes Dependent on Otto Improvements
 
@@ -26,12 +26,12 @@ Production rollout readiness is **blocked** until Otto closes critical platform 
 ## Priority 0 (Start now)
 
 - Finalize signature/provenance enforcement contract scope and release gates.
-- Define remediation policy primitives consumed by recovery workflows.
+- Define transactional install/update policy boundaries and compensation behavior.
 
 ## Priority 1 (Otto implementation sprint)
 
 - Integrate trust policy enforcement with package/artifact verification.
-- Add policy-driven recovery retry/escalation controls.
+- Add compatibility/version handshake validation contracts.
 - Add integration tests for install/update/repair/recovery transactions across supported OS targets.
 
 ## Priority 2 (Maestro integration sprint)
@@ -49,4 +49,9 @@ Production rollout readiness is **blocked** until Otto closes critical platform 
 ## Readiness Decision
 
 - **Implementation readiness:** Approved (phased execution).
-- **Production release readiness:** Not approved yet (pending trust enforcement, update governance hardening, and autonomous remediation policy completion).
+- **Production release readiness:** Not approved yet (pending trust enforcement, transactional governance hardening, and compatibility/channel policy completion).
+
+## Status Update Since Prior Review
+
+- **Completed in Otto:** Autonomous remediation baseline (`otto.install.verify.manifest`, `otto.package.acquire.repository`, `otto.contract.validate.manifest`, `otto.recovery.policy.evaluate`, `otto.recovery.repair.execute`)
+- **Net effect:** deployment blockers moved from remediation design/ownership to trust/transaction hardening.
