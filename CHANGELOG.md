@@ -6,6 +6,11 @@
 
 ### Added
 
+- Added real deployment demonstration review artifacts:
+  - `REAL-DEPLOYMENT-DEMONSTRATION.md`
+  - `ZERO-TOUCH-GAP-ANALYSIS.md`
+  - `INSTALLER-READINESS-SCORECARD.md`
+  - `DEPLOYMENT-DEMONSTRATION-HANDOFF.md`
 - Added Otto Trust and Transaction Hardening V1 architecture, threat model, and handoff artifacts:
   - `OTTO-TRUST-CHAIN-ARCHITECTURE.md`
   - `OTTO-TRANSACTIONAL-SAFETY-DESIGN.md`
