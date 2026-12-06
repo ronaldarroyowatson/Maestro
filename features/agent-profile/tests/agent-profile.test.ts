@@ -136,6 +136,93 @@ describe('Agent Profile draft domain', () => {
 
     expect(sandboxed.lifecycleState).toBe('Sandboxed Testing');
     expect(sandboxed.availableLifecycleActions).toHaveLength(0);
+    expect(sandboxed.promotionReadiness?.ready).toBe(false);
+    expect(sandboxed.promotionReadiness?.missingRequirements).toContain('At least one evidence reference is required');
+  });
+
+  it('creates a new draft branch when updating a non-draft profile version', () => {
+    const promptStore = new PromptLibraryStore();
+    const contextStore = new ContextLibraryStore();
+    const repository = new AgentProfileRepository();
+    const service = new AgentProfileService(repository, promptStore, contextStore);
+    const { prompt, context } = createPromptAndContext(promptStore, contextStore);
+    const profile = service.createDraft({
+      profileName: 'Branch Source',
+      ownerId: 'builder-a',
+      intendedUse: 'Branching test',
+      modelBinding: {
+        providerId: 'provider-openai',
+        modelId: 'gpt-4.1',
+        modelVersion: '2026-01-01',
+        fallbackPolicy: 'none',
+        parametersHash: 'abc123'
+      },
+      promptReferences: [{ promptId: prompt.promptId, promptVersion: prompt.promptVersion }],
+      contextReferences: [{
+        contextId: context.contextId,
+        contextVersion: context.contextVersion,
+        classification: 'internal',
+        freshnessTimestamp: context.freshnessTimestamp
+      }]
+    }, 'builder-a');
+
+    const sandboxed = service.sandbox(profile.profileId, 'builder-a', 'Ready');
+    const branched = service.updateDraft({
+      profileId: profile.profileId,
+      profileName: 'Branch Derived Draft',
+      changeSummary: 'Branching from sandboxed profile'
+    }, 'builder-a');
+
+    expect(sandboxed.lifecycleState).toBe('Sandboxed Testing');
+    expect(branched.lifecycleState).toBe('Draft');
+    expect(branched.parentProfileVersion).toBe(sandboxed.profileVersion);
+    expect(branched.profileName).toBe('Branch Derived Draft');
+    expect(branched.changeSummary).toBe('Branching from sandboxed profile');
+  });
+
+  it('reports profile promotion readiness when governance artifacts are present', () => {
+    const promptStore = new PromptLibraryStore();
+    const contextStore = new ContextLibraryStore();
+    const repository = new AgentProfileRepository();
+    const service = new AgentProfileService(repository, promptStore, contextStore);
+    const { prompt, context } = createPromptAndContext(promptStore, contextStore);
+    const profile = service.createDraft({
+      profileName: 'Promotion Readiness',
+      ownerId: 'builder-a',
+      intendedUse: 'Readiness inspection',
+      modelBinding: {
+        providerId: 'provider-openai',
+        modelId: 'gpt-4.1',
+        modelVersion: '2026-01-01',
+        fallbackPolicy: 'none',
+        parametersHash: 'abc123'
+      },
+      promptReferences: [{ promptId: prompt.promptId, promptVersion: prompt.promptVersion }],
+      contextReferences: [{
+        contextId: context.contextId,
+        contextVersion: context.contextVersion,
+        classification: 'internal',
+        freshnessTimestamp: context.freshnessTimestamp
+      }]
+    }, 'builder-a');
+
+    const sandboxed = service.sandbox(profile.profileId, 'builder-a', 'Ready for governance checks');
+    const withArtifacts = service.updateDraft({
+      profileId: profile.profileId,
+      changeSummary: 'Attach governance artifacts',
+      governanceArtifacts: {
+        evidenceRefIds: ['evidence-001'],
+        approvalReference: 'approval-123',
+        lastEvaluatedAt: '2026-12-05T00:00:00.000Z'
+      }
+    }, 'builder-a');
+
+    expect(sandboxed.promotionReadiness?.ready).toBe(false);
+    expect(withArtifacts.promotionReadiness?.ready).toBe(false);
+
+    const reSandboxed = service.sandbox(withArtifacts.profileId, 'builder-a', 'Re-sandbox branch with governance metadata');
+    expect(reSandboxed.promotionReadiness?.ready).toBe(true);
+    expect(reSandboxed.promotionReadiness?.missingRequirements).toHaveLength(0);
   });
 
   it('rejects prompt or context references that do not exist', () => {

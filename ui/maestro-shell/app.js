@@ -2112,7 +2112,7 @@ async function renderAgentProfiles(selectedProfileId = null) {
       </div>
       <div class="agent-profile-grid">
         <form id="agent-profile-form" class="otto-form agent-profile-form">
-          <h3>${selected ? 'Edit Agent Profile draft' : 'Create Agent Profile draft'}</h3>
+          <h3>${selected ? (selected.lifecycleState === 'Draft' ? 'Edit Agent Profile draft' : `Create draft revision from ${escapeHtml(selected.lifecycleState)}`) : 'Create Agent Profile draft'}</h3>
           <input type="hidden" name="profileId" value="${selected ? escapeHtml(selected.profileId) : ''}" />
           <label>
             Profile name
@@ -2133,6 +2133,10 @@ async function renderAgentProfiles(selectedProfileId = null) {
           <label>
             Prohibited use
             <textarea name="prohibitedUse" rows="2" maxlength="500">${selected ? escapeHtml(selected.prohibitedUse) : 'None stated'}</textarea>
+          </label>
+          <label>
+            Change summary
+            <input name="changeSummary" required minlength="3" maxlength="240" value="${selected ? escapeHtml(selected.changeSummary || '') : 'Initial draft version'}" />
           </label>
           <label>
             Provider ID
@@ -2174,8 +2178,16 @@ async function renderAgentProfiles(selectedProfileId = null) {
                   }).join('')}
             </select>
           </label>
+          <label>
+            Evidence references (comma separated)
+            <input name="evidenceRefs" maxlength="400" value="${selected ? escapeHtml((selected.governanceArtifacts?.evidenceRefIds || []).join(', ')) : ''}" />
+          </label>
+          <label>
+            Approval reference
+            <input name="approvalReference" maxlength="120" value="${selected ? escapeHtml(selected.governanceArtifacts?.approvalReference || '') : ''}" />
+          </label>
           <div class="button-row">
-            <button class="otto-button otto-button-primary" type="submit">${selected ? 'Save profile update' : 'Create profile draft'}</button>
+            <button class="otto-button otto-button-primary" type="submit">${selected ? (selected.lifecycleState === 'Draft' ? 'Save profile update' : 'Create draft revision') : 'Create profile draft'}</button>
             ${selected?.availableLifecycleActions?.includes('sandbox')
               ? '<button class="otto-button otto-button-secondary" type="button" id="profile-sandbox-button">Move to Sandboxed Testing</button>'
               : ''}
@@ -2185,10 +2197,13 @@ async function renderAgentProfiles(selectedProfileId = null) {
           <h3 id="agent-profile-preview-heading">Profile Metadata</h3>
           <div class="summary-list">
             <div><span>Profile version</span><strong>${selected ? escapeHtml(selected.profileVersion) : 'N/A'}</strong></div>
+            <div><span>Parent version</span><strong>${selected?.parentProfileVersion ? escapeHtml(selected.parentProfileVersion) : 'N/A'}</strong></div>
             <div><span>Lifecycle</span><strong>${selected ? escapeHtml(selected.lifecycleState) : 'N/A'}</strong></div>
             <div><span>Prompt reference</span><strong>${selected?.promptReferences?.[0] ? escapeHtml(`${selected.promptReferences[0].promptId}@${selected.promptReferences[0].promptVersion}`) : 'N/A'}</strong></div>
             <div><span>Context reference</span><strong>${selected?.contextReferences?.[0] ? escapeHtml(`${selected.contextReferences[0].contextId}@${selected.contextReferences[0].contextVersion}`) : 'N/A'}</strong></div>
             <div><span>Permission profile</span><strong>${selected ? escapeHtml(selected.permissionProfile.dataClassification) : 'internal (default deny)'}</strong></div>
+            <div><span>Promotion readiness</span><strong>${selected?.promotionReadiness?.ready ? 'Ready' : 'Not ready'}</strong></div>
+            <div><span>Missing requirements</span><strong>${selected?.promotionReadiness?.missingRequirements?.length ? escapeHtml(selected.promotionReadiness.missingRequirements.join('; ')) : 'None'}</strong></div>
           </div>
           <p class="muted">Profile drafts are configuration records only. Runtime, orchestration, delegation, and approvals remain out of scope.</p>
         </section>
@@ -2266,7 +2281,15 @@ async function renderAgentProfiles(selectedProfileId = null) {
           contextVersion: contextReference[1],
           classification: contextReference[2],
           freshnessTimestamp: contextReference[3]
-        }]
+        }],
+        governanceArtifacts: {
+          evidenceRefIds: String(data.get('evidenceRefs') || '')
+            .split(',')
+            .map((item) => item.trim())
+            .filter(Boolean),
+          approvalReference: String(data.get('approvalReference') || '').trim() || undefined
+        },
+        changeSummary: String(data.get('changeSummary'))
       };
 
       try {

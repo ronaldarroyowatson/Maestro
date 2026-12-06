@@ -19,7 +19,9 @@ lifecycle, repository, event, validation, preview, and application-shell
 foundations without managed-agent execution.
 Workbench composition sessions and Agent Profile draft management are complete
 as non-executing domains, including exact Prompt/Context references and
-command-service-backed profile draft lifecycle.
+command-service-backed profile draft lifecycle. Agent Profile draft branching,
+version lineage metadata, and promotion-readiness inspection are also
+implemented in the non-executing profile domain.
 The canonical [MAESTRO-DOMAIN-MODEL.md](MAESTRO-DOMAIN-MODEL.md) also
 separates Maestro's Agent Profile and registry architecture from historical
 Otto-era content and display-management assumptions.

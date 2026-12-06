@@ -4,7 +4,9 @@ import type {
   AgentProfileEvent,
   AgentProfileLifecycleAction,
   CreateAgentProfileInput,
+  GovernanceArtifacts,
   PermissionProfile,
+  PromotionReadiness,
   UpdateAgentProfileDraftInput
 } from '../../models/types.js';
 import { AgentProfileEventBus } from '../profile-event-bus/index.js';
@@ -23,6 +25,10 @@ const DEFAULT_PERMISSION_PROFILE: PermissionProfile = {
   secretAccess: false,
   externalEffect: false,
   dataClassification: 'internal'
+};
+
+const DEFAULT_GOVERNANCE_ARTIFACTS: GovernanceArtifacts = {
+  evidenceRefIds: []
 };
 
 export class AgentProfileService {
@@ -58,6 +64,9 @@ export class AgentProfileService {
       knowledgeSourceIds: [...(input.knowledgeSourceIds ?? [])],
       toolGrants: [...(input.toolGrants ?? [])],
       permissionProfile: input.permissionProfile ?? { ...DEFAULT_PERMISSION_PROFILE },
+      governanceArtifacts: this.normalizeGovernanceArtifacts(input.governanceArtifacts),
+      parentProfileVersion: null,
+      changeSummary: input.changeSummary?.trim() || 'Initial draft version',
       lifecycleState: 'Draft',
       profileVersion: '1.0.0',
       contentHash: '',
@@ -75,10 +84,7 @@ export class AgentProfileService {
     this.requireActor(actorId);
     this.validator.validateUpdate(input);
 
-    const current = this.repository.get(input.profileId);
-    if (current.lifecycleState !== 'Draft') {
-      throw new AgentProfileValidationError('Only a Draft Agent Profile can be updated.');
-    }
+    const current = this.normalizeProfile(this.repository.get(input.profileId));
 
     if (input.promptReferences !== undefined) {
       this.assertPromptReferencesExist(input.promptReferences);
@@ -87,6 +93,7 @@ export class AgentProfileService {
       this.assertContextReferencesExist(input.contextReferences);
     }
 
+    const now = new Date().toISOString();
     const next: AgentProfile = {
       ...current,
       profileName: input.profileName?.trim() ?? current.profileName,
@@ -101,13 +108,34 @@ export class AgentProfileService {
       knowledgeSourceIds: input.knowledgeSourceIds ? [...input.knowledgeSourceIds] : current.knowledgeSourceIds,
       toolGrants: input.toolGrants ? [...input.toolGrants] : current.toolGrants,
       permissionProfile: input.permissionProfile ? { ...input.permissionProfile } : current.permissionProfile,
+      governanceArtifacts: this.normalizeGovernanceArtifacts(
+        input.governanceArtifacts ?? current.governanceArtifacts
+      ),
+      parentProfileVersion: current.lifecycleState === 'Draft'
+        ? current.parentProfileVersion ?? null
+        : current.profileVersion,
+      changeSummary: input.changeSummary?.trim() ||
+        (current.lifecycleState === 'Draft'
+          ? 'Draft metadata updated'
+          : `Draft branch created from ${current.lifecycleState}`),
+      lifecycleState: 'Draft',
       profileVersion: this.nextPatchVersion(current.profileVersion),
-      updatedAt: new Date().toISOString()
+      updatedAt: now
     };
+    if (current.lifecycleState !== 'Draft') {
+      next.createdAt = now;
+    }
     next.contentHash = this.hash(next);
     this.validator.validateProfile(next);
     this.repository.save(next);
-    this.eventBus.publish('profile.updated', next, actorId, 'Agent Profile draft updated');
+    this.eventBus.publish(
+      'profile.updated',
+      next,
+      actorId,
+      current.lifecycleState === 'Draft'
+        ? 'Agent Profile draft updated'
+        : `Draft branch created from ${current.lifecycleState} profile`
+    );
     return this.withAvailableActions(next);
   }
 
@@ -136,7 +164,7 @@ export class AgentProfileService {
     if (!reason.trim()) {
       throw new AgentProfileValidationError('Lifecycle transition reason is required.');
     }
-    const current = this.repository.get(profileId);
+    const current = this.normalizeProfile(this.repository.get(profileId));
     if (current.lifecycleState !== 'Draft') {
       throw new AgentProfileValidationError('Only Draft profiles can enter Sandboxed Testing.');
     }
@@ -157,9 +185,14 @@ export class AgentProfileService {
   }
 
   private withAvailableActions(profile: AgentProfile): AgentProfile {
+    const normalized = this.normalizeProfile(profile);
     const availableLifecycleActions: AgentProfileLifecycleAction[] =
-      profile.lifecycleState === 'Draft' ? ['sandbox'] : [];
-    return { ...profile, availableLifecycleActions };
+      normalized.lifecycleState === 'Draft' ? ['sandbox'] : [];
+    return {
+      ...normalized,
+      availableLifecycleActions,
+      promotionReadiness: this.getPromotionReadiness(normalized)
+    };
   }
 
   private assertPromptReferencesExist(promptReferences: AgentProfile['promptReferences']): void {
@@ -215,9 +248,57 @@ export class AgentProfileService {
       knowledgeSourceIds: profile.knowledgeSourceIds,
       toolGrants: profile.toolGrants,
       permissionProfile: profile.permissionProfile,
+      governanceArtifacts: profile.governanceArtifacts,
+      parentProfileVersion: profile.parentProfileVersion ?? null,
+      changeSummary: profile.changeSummary,
       lifecycleState: profile.lifecycleState,
       profileVersion: profile.profileVersion
     };
     return createHash('sha256').update(JSON.stringify(payload)).digest('hex');
+  }
+
+  private normalizeGovernanceArtifacts(artifacts?: GovernanceArtifacts): GovernanceArtifacts {
+    if (!artifacts) {
+      return { ...DEFAULT_GOVERNANCE_ARTIFACTS };
+    }
+    return {
+      evidenceRefIds: [...(artifacts.evidenceRefIds ?? [])],
+      approvalReference: artifacts.approvalReference?.trim() || undefined,
+      lastEvaluatedAt: artifacts.lastEvaluatedAt?.trim() || undefined
+    };
+  }
+
+  private normalizeProfile(profile: AgentProfile): AgentProfile {
+    return {
+      ...profile,
+      governanceArtifacts: this.normalizeGovernanceArtifacts(profile.governanceArtifacts),
+      parentProfileVersion: profile.parentProfileVersion ?? null,
+      changeSummary: profile.changeSummary?.trim() || 'Legacy profile version'
+    };
+  }
+
+  private getPromotionReadiness(profile: AgentProfile): PromotionReadiness {
+    const sandboxed = profile.lifecycleState !== 'Draft';
+    const hasEvidence = profile.governanceArtifacts.evidenceRefIds.length > 0;
+    const hasApproval = Boolean(profile.governanceArtifacts.approvalReference);
+    const missingRequirements: string[] = [];
+
+    if (!sandboxed) {
+      missingRequirements.push('Profile must be in at least Sandboxed Testing lifecycle state');
+    }
+    if (!hasEvidence) {
+      missingRequirements.push('At least one evidence reference is required');
+    }
+    if (!hasApproval) {
+      missingRequirements.push('Approval reference is required');
+    }
+
+    return {
+      ready: missingRequirements.length === 0,
+      missingRequirements,
+      sandboxed,
+      hasEvidence,
+      hasApproval
+    };
   }
 }

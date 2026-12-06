@@ -49,6 +49,12 @@ export class AgentProfileValidator {
     if (input.permissionProfile) {
       this.validatePermissionProfile(input.permissionProfile);
     }
+    if (input.governanceArtifacts !== undefined) {
+      this.validateGovernanceArtifacts(input.governanceArtifacts);
+    }
+    if (input.changeSummary !== undefined) {
+      this.requireText(input.changeSummary, 'changeSummary', 3, 240);
+    }
   }
 
   validateUpdate(input: UpdateAgentProfileDraftInput): void {
@@ -94,6 +100,12 @@ export class AgentProfileValidator {
     if (input.permissionProfile !== undefined) {
       this.validatePermissionProfile(input.permissionProfile);
     }
+    if (input.governanceArtifacts !== undefined) {
+      this.validateGovernanceArtifacts(input.governanceArtifacts);
+    }
+    if (input.changeSummary !== undefined) {
+      this.requireText(input.changeSummary, 'changeSummary', 3, 240);
+    }
   }
 
   validateProfile(profile: AgentProfile): void {
@@ -104,6 +116,8 @@ export class AgentProfileValidator {
     if (!/^\d+\.\d+\.\d+$/.test(profile.profileVersion)) {
       throw new AgentProfileValidationError('profileVersion must use semantic version format x.y.z.');
     }
+    this.requireText(profile.changeSummary, 'changeSummary', 3, 240);
+    this.validateGovernanceArtifacts(profile.governanceArtifacts);
   }
 
   private requireText(value: string, label: string, minimum: number, maximum: number): void {
@@ -147,6 +161,31 @@ export class AgentProfileValidator {
     }
     if (!['public', 'internal', 'confidential', 'restricted'].includes(permissionProfile.dataClassification)) {
       throw new AgentProfileValidationError('permissionProfile.dataClassification is invalid.');
+    }
+  }
+
+  private validateGovernanceArtifacts(governanceArtifacts: AgentProfile['governanceArtifacts']): void {
+    if (!governanceArtifacts || typeof governanceArtifacts !== 'object') {
+      throw new AgentProfileValidationError('governanceArtifacts is invalid.');
+    }
+    if (!Array.isArray(governanceArtifacts.evidenceRefIds)) {
+      throw new AgentProfileValidationError('governanceArtifacts.evidenceRefIds must be an array.');
+    }
+    for (const evidenceRefId of governanceArtifacts.evidenceRefIds) {
+      if (typeof evidenceRefId !== 'string' || !evidenceRefId.trim()) {
+        throw new AgentProfileValidationError('governanceArtifacts.evidenceRefIds contains an invalid entry.');
+      }
+    }
+    if (governanceArtifacts.approvalReference !== undefined &&
+      (typeof governanceArtifacts.approvalReference !== 'string' ||
+      !governanceArtifacts.approvalReference.trim())) {
+      throw new AgentProfileValidationError('governanceArtifacts.approvalReference is invalid.');
+    }
+    if (governanceArtifacts.lastEvaluatedAt !== undefined &&
+      (typeof governanceArtifacts.lastEvaluatedAt !== 'string' ||
+      !governanceArtifacts.lastEvaluatedAt.trim() ||
+      Number.isNaN(Date.parse(governanceArtifacts.lastEvaluatedAt)))) {
+      throw new AgentProfileValidationError('governanceArtifacts.lastEvaluatedAt must be an ISO timestamp.');
     }
   }
 }

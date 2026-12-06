@@ -8,6 +8,16 @@
 
 - Added Maestro `0.7.7` bugfix release metadata:
   - Bumped package, package lock, Otto module manifest, Otto module index, and Maestro payload metadata to `0.7.7`.
+- Added milestone governance and planning package:
+  - `PROGRAM-STATUS-REVIEW.md`
+  - `ROADMAP-RECONCILIATION.md`
+  - `NEXT-MILESTONE-ANALYSIS.md`
+  - `NEXT-MILESTONE-IMPLEMENTATION-PLAN.md`
+  - `MILESTONE-HANDOFF.md`
+- Added Agent Profile lifecycle depth improvements:
+  - draft branching from non-draft versions with lineage metadata;
+  - governance artifact metadata and promotion-readiness projection;
+  - Agent Profiles UI updates for lineage/readiness inspection.
 - Updated architecture governance workflow and documentation hygiene:
   - fixed YAML syntax compatibility in `.github/workflows/architecture-governance.yml`;
   - resolved markdownlint issues in `DOMAIN-IMPLEMENTATION-ANALYSIS.md`.

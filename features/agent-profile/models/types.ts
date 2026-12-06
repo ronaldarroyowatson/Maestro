@@ -44,6 +44,20 @@ export type PermissionProfile = {
   dataClassification: 'public' | 'internal' | 'confidential' | 'restricted';
 };
 
+export type GovernanceArtifacts = {
+  evidenceRefIds: string[];
+  approvalReference?: string;
+  lastEvaluatedAt?: string;
+};
+
+export type PromotionReadiness = {
+  ready: boolean;
+  missingRequirements: string[];
+  sandboxed: boolean;
+  hasEvidence: boolean;
+  hasApproval: boolean;
+};
+
 export type AgentProfile = {
   profileId: string;
   profileName: string;
@@ -58,12 +72,16 @@ export type AgentProfile = {
   knowledgeSourceIds: string[];
   toolGrants: ToolGrant[];
   permissionProfile: PermissionProfile;
+  governanceArtifacts: GovernanceArtifacts;
+  parentProfileVersion?: string | null;
+  changeSummary: string;
   lifecycleState: AgentProfileLifecycle;
   profileVersion: string;
   contentHash: string;
   createdAt: string;
   updatedAt: string;
   availableLifecycleActions?: AgentProfileLifecycleAction[];
+  promotionReadiness?: PromotionReadiness;
 };
 
 export type CreateAgentProfileInput = {
@@ -79,6 +97,8 @@ export type CreateAgentProfileInput = {
   knowledgeSourceIds?: string[];
   toolGrants?: ToolGrant[];
   permissionProfile?: PermissionProfile;
+  governanceArtifacts?: GovernanceArtifacts;
+  changeSummary?: string;
 };
 
 export type UpdateAgentProfileDraftInput = {
@@ -95,6 +115,8 @@ export type UpdateAgentProfileDraftInput = {
   knowledgeSourceIds?: string[];
   toolGrants?: ToolGrant[];
   permissionProfile?: PermissionProfile;
+  governanceArtifacts?: GovernanceArtifacts;
+  changeSummary?: string;
 };
 
 export type AgentProfileEventType =

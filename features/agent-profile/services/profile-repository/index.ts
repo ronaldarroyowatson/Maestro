@@ -86,7 +86,7 @@ export class AgentProfileRepository {
       : this.database.prepare(`
           SELECT serializedProfile FROM agent_profile_versions
           WHERE profileId = ?
-          ORDER BY createdAt DESC, profileVersion DESC
+          ORDER BY rowid DESC
           LIMIT 1
         `).get(profileId) as { serializedProfile: string } | undefined;
 
@@ -100,7 +100,7 @@ export class AgentProfileRepository {
     const latestByProfile = new Map<string, AgentProfile>();
     const rows = this.database.prepare(`
       SELECT serializedProfile FROM agent_profile_versions
-      ORDER BY createdAt ASC
+      ORDER BY rowid ASC
     `).all() as Array<{ serializedProfile: string }>;
 
     for (const row of rows) {
@@ -116,7 +116,7 @@ export class AgentProfileRepository {
     const rows = this.database.prepare(`
       SELECT serializedProfile FROM agent_profile_versions
       WHERE profileId = ?
-      ORDER BY createdAt ASC
+      ORDER BY rowid ASC
     `).all(profileId) as Array<{ serializedProfile: string }>;
     return rows.map((row) => JSON.parse(row.serializedProfile) as AgentProfile);
   }

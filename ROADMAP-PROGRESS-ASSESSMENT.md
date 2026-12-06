@@ -14,12 +14,14 @@
 - Workbench composition session domain is implemented and command-service backed.
 - Command-service remediation and architecture compliance automation are implemented with 100% measured parity.
 - Agent Profile Draft Management domain is now implemented (draft create/update/list/get/sandbox lifecycle).
+- Agent Profile version lineage metadata and promotion-readiness inspection are implemented.
 
 ## Partially completed items
 
 - Phase 2 Agent Profile backlog is partially complete:
   - complete: draft model, persistence, versioned updates, command contracts, UI draft management;
-  - pending: trust records, evidence links, approval hooks, drift invalidation, immutable promoted versions.
+  - complete: draft-branch lineage and governance-artifact readiness metadata;
+  - pending: trust records, evidence links, approval hooks, drift invalidation, explicit promotion transitions.
 - Roadmap Phase 2 (Configuration) is partially complete.
 - Roadmap Phase 3+ (Experimentation through Operations) remain mostly planned.
 
@@ -40,10 +42,10 @@
 
 ## Quantitative assessment
 
-- **Roadmap completion (phase-weighted):** ~31%  
+- **Roadmap completion (phase-weighted):** ~38%  
   (Phase 1 complete; Phase 2 substantial partial; Phases 3-8 planned)
-- **Capability completion (current vs current+planned+blocked):** ~52%  
-  (13 current / 25 current+planned+blocked)
+- **Capability completion (current vs current+planned+blocked):** ~56%  
+  (14 current / 25 current+planned+blocked)
 - **Architecture maturity:** High for command/governance parity; Medium for end-to-end product lifecycle maturity.
 
 ## Architecture maturity assessment

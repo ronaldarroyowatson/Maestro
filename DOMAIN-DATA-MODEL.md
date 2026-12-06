@@ -201,9 +201,10 @@ The UI does not permit promotion, approval, or production transitions.
 
 ### Update Draft
 
-- only a `Draft` profile may be updated;
-- a new semantic patch version is created;
+- updating a `Draft` profile creates a new semantic patch version;
+- updating a non-draft profile creates a new `Draft` branch version;
 - promoted and production versions remain unchanged;
+- branch versions retain `parentProfileVersion` lineage metadata;
 - content hash changes;
 - audit event `profile.updated` is emitted.
 
@@ -212,6 +213,7 @@ The UI does not permit promotion, approval, or production transitions.
 - lifecycle must be `Draft`;
 - model binding must be complete;
 - default-deny permissions remain bounded;
+- promotion readiness metadata is recalculated from lifecycle and governance artifacts;
 - no evidence is implied;
 - audit event `profile.sandboxed` is emitted.
 
@@ -367,11 +369,11 @@ agent_profile_events(
 
 The vertical slice uses:
 
-- `maestro.agent-profile.create`;
-- `maestro.agent-profile.update-draft`;
-- `maestro.agent-profile.get`;
-- `maestro.agent-profile.list`;
-- `maestro.agent-profile.begin-sandbox-testing`.
+- `maestro.profile.create`;
+- `maestro.profile.update`;
+- `maestro.profile.get`;
+- `maestro.profile.list`;
+- `maestro.profile.sandbox`.
 
 The UI dispatches these commands through the local registered command gateway.
 It does not call repository or service code directly.

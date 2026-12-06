@@ -18,6 +18,7 @@
 | Prompt + Context Composition | exact prompt/context versions and local preview | Workbench/Foundation | reproducible composition | inspect exact Prompt/Context inputs |
 | Workbench Composition Sessions | prompt/context versions, session persistence, preview validation | Workbench | reusable builder workspace foundation | save, resume, validate, and archive compositions |
 | Agent Profile Draft Management | registry, prompt/context references, model binding, profile persistence | Agent Configuration | canonical draft profile baseline for future governance and execution | create, update, inspect, and sandbox profile drafts |
+| Agent Profile Version Lineage and Promotion Readiness | profile versions, lifecycle metadata, governance artifacts, immutable non-draft history | Agent Configuration/Governance | reduces promotion ambiguity and enables deterministic readiness checks | branch drafts from non-draft versions and inspect promotion readiness |
 | Security Sandbox | Otto sandbox, policy, history | Security/Execution | bounded execution | safe experimentation |
 | Approval and Audit Primitives | policy, approval, history | Governance | trace and containment | reconstruct decisions |
 | Node Graph Foundation | graph validation and persistence | Workflow | reusable workflow structure | author and inspect graphs |
@@ -29,7 +30,7 @@
 | Capability | Required dependencies | Supporting domains | Business value | User value |
 | --- | --- | --- | --- | --- |
 | Knowledge Source Library | context library, sources, provenance | Context/Knowledge | managed grounding data | reuse verified sources |
-| Profile Versioning | Agent Profile, repository, immutable artifacts | Agent Configuration/Registry | safe reuse and rollback | compare versions |
+| Profile Promotion and Trust Transitions | Agent Profile, repository, immutable artifacts, evidence and approvals | Agent Configuration/Registry | safe reuse and rollback with governance gates | promote and compare trusted versions |
 | Evaluation Suite | profile/binding/context/prompt versions | Evidence | objective quality and drift evidence | compare configurations |
 | Trust Lifecycle | evidence, approval, policy | Trust/Governance | controlled promotion | understand and approve trust |
 | Workflow Composition | trusted profiles, typed contracts | Workflow | governed multi-agent systems | compose tested assets |
