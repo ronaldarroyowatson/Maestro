@@ -52,7 +52,7 @@ export class ContextLibraryService {
     this.validator.validateStored(context);
     this.store.save(context);
     this.eventBus.publish('context.created', context, actorId, 'Context draft created');
-    return context;
+    return this.withAvailableActions(context);
   }
 
   updateDraft(input: UpdateContextInput, actorId: string): StoredContextAsset {
@@ -84,14 +84,14 @@ export class ContextLibraryService {
     this.validator.validateStored(next);
     this.store.save(next);
     this.eventBus.publish('context.updated', next, actorId, 'Context draft updated');
-    return next;
+    return this.withAvailableActions(next);
   }
 
   get(contextId: string, contextVersion?: string): StoredContextAsset {
     if (!contextId.trim()) {
       throw new ContextLibraryValidationError('contextId is required.');
     }
-    return this.store.get(contextId, contextVersion);
+    return this.withAvailableActions(this.store.get(contextId, contextVersion));
   }
 
   getVersions(contextId: string): StoredContextAsset[] {
@@ -99,7 +99,7 @@ export class ContextLibraryService {
   }
 
   list(options: { nameContains?: string; lifecycle?: StoredContextAsset['lifecycle']; ownerId?: string } = {}): StoredContextAsset[] {
-    return this.store.list(options);
+    return this.store.list(options).map((context) => this.withAvailableActions(context));
   }
 
   serialize(contextId: string, contextVersion: string) {
@@ -114,6 +114,26 @@ export class ContextLibraryService {
         timestamp: new Date(entry.timestamp)
       }))
     });
+  }
+
+  previewWithPrompt(
+    contextId: string,
+    contextVersion: string,
+    promptLibrary: { render(promptId: string, promptVersion: string, values: Record<string, string>): string },
+    promptId: string,
+    promptVersion: string,
+    values: Record<string, string>
+  ) {
+    const serialized = this.serialize(contextId, contextVersion);
+    return {
+      prompt: promptLibrary.render(promptId, promptVersion, values),
+      context: serialized.context,
+      metadata: serialized.metadata,
+      promptId,
+      promptVersion,
+      contextId,
+      contextVersion
+    };
   }
 
   share(contextId: string, actorId: string, reason: string): StoredContextAsset {
@@ -160,7 +180,7 @@ export class ContextLibraryService {
             ? 'context.archived'
             : 'context.updated';
     this.eventBus.publish(eventType, transitioned, actorId, reason);
-    return transitioned;
+    return this.withAvailableActions(transitioned);
   }
 
   private nextPatchVersion(version: string): string {
@@ -193,5 +213,17 @@ export class ContextLibraryService {
       contextVersion: context.contextVersion
     };
     return createHash('sha256').update(JSON.stringify(payload)).digest('hex');
+  }
+
+  private withAvailableActions(context: StoredContextAsset): StoredContextAsset {
+    const availableLifecycleActions: NonNullable<StoredContextAsset['availableLifecycleActions']> =
+      context.lifecycle === 'Draft'
+        ? ['share', 'deprecate', 'archive']
+        : context.lifecycle === 'Shared'
+          ? ['deprecate']
+          : context.lifecycle === 'Deprecated'
+            ? ['archive']
+            : [];
+    return { ...context, availableLifecycleActions };
   }
 }

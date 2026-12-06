@@ -1,4 +1,3 @@
-import os from "node:os";
 import {
   RuntimeCommandResult,
   RuntimeInterface,
@@ -8,7 +7,17 @@ import {
   RuntimeWindowBounds
 } from "../contracts.js";
 
-type TauriBridge = {
+function fallbackPlatform(): string {
+  const platform = (globalThis as { process?: { platform?: string } }).process?.platform;
+  return platform ?? "unknown";
+}
+
+function fallbackArchitecture(): string {
+  const arch = (globalThis as { process?: { arch?: string } }).process?.arch;
+  return arch ?? "unknown";
+}
+
+export type TauriBridge = {
   window?: {
     setTitle?: (title: string) => Promise<void>;
     show?: () => Promise<void>;
@@ -120,10 +129,10 @@ export function createTauriRuntimeAdapter(bridge: TauriBridge): RuntimeInterface
         return "tauri";
       },
       async getPlatform(): Promise<string> {
-        return bridge.platform?.platform ? bridge.platform.platform() : os.platform();
+        return bridge.platform?.platform ? bridge.platform.platform() : fallbackPlatform();
       },
       async getArchitecture(): Promise<string> {
-        return bridge.platform?.arch ? bridge.platform.arch() : os.arch();
+        return bridge.platform?.arch ? bridge.platform.arch() : fallbackArchitecture();
       },
       async getVersion(): Promise<string> {
         return bridge.platform?.version ? bridge.platform.version() : "tauri";

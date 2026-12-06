@@ -76,6 +76,78 @@ describe('command architecture parity and compliance', () => {
     expect(app).toContain("postPromptCommand('maestro.prompt.render'");
   });
 
+  it('routes runtime shell operations through runtime abstraction endpoints', () => {
+    const app = readFileSync(
+      path.join(repoRoot, 'ui', 'maestro-shell', 'app.js'),
+      'utf8'
+    );
+    expect(app).toContain("runtimeRequest('/platform-info')");
+    expect(app).toContain("runtimeRequest('/notify'");
+    expect(app).toContain("runtimeRequest('/diagnostics/snapshot')");
+    expect(app).toContain("runtimeRequest('/file/write'");
+  });
+
+  it('keeps direct Tauri vendor imports inside runtime adapters only', () => {
+    const roots = [
+      path.join(repoRoot, 'src'),
+      path.join(repoRoot, 'ui'),
+      path.join(repoRoot, 'scripts')
+    ];
+    const tauriImportPattern = /from\s+['"]@tauri-apps\/|require\(['"]@tauri-apps\//;
+    const adapterRoot = path.join(repoRoot, 'src', 'runtime', 'adapters');
+
+    const walk = (directory: string): string[] => {
+      return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
+        const fullPath = path.join(directory, entry.name);
+        if (entry.isDirectory()) return walk(fullPath);
+        return /\.(ts|tsx|js|mjs)$/.test(entry.name) ? [fullPath] : [];
+      });
+
+      it('routes Tauri prototype Otto workflows through runtime bridge resolution', () => {
+        const source = readFileSync(
+          path.join(repoRoot, 'ui', 'tauri-prototype', 'src', 'main.ts'),
+          'utf8'
+        );
+        expect(source).toContain('resolveTauriOttoCommandBase()');
+        expect(source).toContain('fetch(`${base}/otto/layout/get`)');
+        expect(source).not.toContain('/v1/commands/');
+      });
+
+      it('uses full-shell desktop staging for Tauri packaging', () => {
+        const config = readFileSync(
+          path.join(repoRoot, 'src-tauri', 'tauri.conf.json'),
+          'utf8'
+        );
+        expect(config).toContain('npm run tauri:desktop:stage');
+        expect(config).toContain('../.tauri-desktop-dist');
+      });
+
+      it('hardens Tauri host with distribution gate, transactional updater, and shell policy controls', () => {
+        const source = readFileSync(
+          path.join(repoRoot, 'src-tauri', 'src', 'main.rs'),
+          'utf8'
+        );
+        expect(source).toContain('runtime_distribution_gate_decide');
+        expect(source).toContain('otto/distribution/trust/decide');
+        expect(source).toContain('otto/release/trust/decide');
+        expect(source).toContain('otto/install/transaction/begin');
+        expect(source).toContain('otto/update/transaction/apply');
+        expect(source).toContain('otto/install/transaction/abort');
+        expect(source).toContain('otto/rollback/execute/state');
+        expect(source).toContain('allowed_shell_commands');
+        expect(source).toContain('only https/http/mailto URLs are permitted');
+      });
+    };
+
+    for (const root of roots) {
+      for (const filePath of walk(root)) {
+        if (filePath.startsWith(adapterRoot)) continue;
+        const source = readFileSync(filePath, 'utf8');
+        expect(tauriImportPattern.test(source), path.relative(repoRoot, filePath)).toBe(false);
+      }
+    }
+  });
+
   it('keeps the UI server free of private command gateways and domain stores', () => {
     const server = readFileSync(
       path.join(repoRoot, 'ui', 'maestro-shell', 'server.mjs'),

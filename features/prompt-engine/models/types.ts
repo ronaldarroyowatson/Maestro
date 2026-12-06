@@ -45,6 +45,7 @@ export interface StoredPrompt {
   contentHash: string;
   createdAt: string;
   updatedAt: string;
+  availableLifecycleActions?: Array<'share' | 'deprecate' | 'archive'>;
 }
 
 export interface CreatePromptInput {

@@ -40,6 +40,22 @@ export class CanonicalRegistryService {
         `A registered ${input.kind} named "${input.resourceName}" already exists for owner ${input.ownerId}.`
       );
     }
+    if (input.kind === 'model') {
+      const providerId = input.metadata?.providerId;
+      const providerVersion = input.metadata?.providerVersion;
+      if (typeof providerId !== 'string' || !providerId.trim()) {
+        throw new CanonicalRegistryValidationError('Model registration requires metadata.providerId.');
+      }
+      const provider = this.store.get(
+        providerId,
+        typeof providerVersion === 'string' ? providerVersion : undefined
+      );
+      if (provider.kind !== 'provider') {
+        throw new CanonicalRegistryValidationError(
+          'Model providerId must reference a registered provider.'
+        );
+      }
+    }
 
     const now = new Date().toISOString();
     const resource: CanonicalRegistryResource = {
@@ -60,7 +76,7 @@ export class CanonicalRegistryService {
     resource.contentHash = this.hash(resource);
     this.store.save(resource);
     this.eventBus.publish('registry.resource.registered', resource, actorId, 'Resource registered');
-    return resource;
+    return this.withAvailableActions(resource);
   }
 
   discover(input: RegisterCanonicalResourceInput, actorId: string): CanonicalRegistryResource {
@@ -90,18 +106,18 @@ export class CanonicalRegistryService {
       actorId,
       'Resource discovered'
     );
-    return resource;
+    return this.withAvailableActions(resource);
   }
 
   get(resourceId: string, version?: string): CanonicalRegistryResource {
     if (!resourceId.trim()) {
       throw new CanonicalRegistryValidationError('resourceId is required.');
     }
-    return this.store.get(resourceId, version);
+    return this.withAvailableActions(this.store.get(resourceId, version));
   }
 
   list(filter: CanonicalRegistryFilter = {}): CanonicalRegistryResource[] {
-    return this.store.list(filter);
+    return this.store.list(filter).map((resource) => this.withAvailableActions(resource));
   }
 
   activate(resourceId: string, version: string, actorId: string, reason: string): CanonicalRegistryResource {
@@ -158,7 +174,7 @@ export class CanonicalRegistryService {
             ? 'registry.resource.retired'
             : 'registry.resource.registered';
     this.eventBus.publish(eventType, updated, actorId, reason);
-    return updated;
+    return this.withAvailableActions(updated);
   }
 
   private requireActor(actorId: string): void {
@@ -181,5 +197,19 @@ export class CanonicalRegistryService {
       metadata: resource.metadata
     };
     return createHash('sha256').update(JSON.stringify(payload)).digest('hex');
+  }
+
+  private withAvailableActions(
+    resource: CanonicalRegistryResource
+  ): CanonicalRegistryResource {
+    const availableLifecycleActions: NonNullable<CanonicalRegistryResource['availableLifecycleActions']> =
+      resource.lifecycle === 'registered'
+        ? ['activate', 'retire']
+        : resource.lifecycle === 'active'
+          ? ['deprecate', 'retire']
+          : resource.lifecycle === 'deprecated'
+            ? ['activate', 'retire']
+            : [];
+    return { ...resource, availableLifecycleActions };
   }
 }

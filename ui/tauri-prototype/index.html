@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Maestro Tauri Prototype</title>
+    <style>
+      body { font-family: Segoe UI, sans-serif; margin: 0; background: #0f172a; color: #e2e8f0; }
+      main { max-width: 980px; margin: 0 auto; padding: 2rem; }
+      .card { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 1rem; margin-bottom: 1rem; }
+      .actions { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+      button { background: #2563eb; color: white; border: none; border-radius: 8px; padding: 0.6rem 1rem; cursor: pointer; }
+      pre { background: #020617; border-radius: 8px; padding: 0.75rem; overflow: auto; }
+      .muted { color: #94a3b8; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Maestro Desktop Prototype</h1>
+      <p class="muted">Tauri Runtime + Runtime Layer + Otto command-service integration tracer bullet.</p>
+      <section class="card">
+        <h2>Runtime Info</h2>
+        <pre id="runtime-info">Loading...</pre>
+      </section>
+      <section class="card">
+        <h2>Runtime Actions</h2>
+        <div class="actions">
+          <button id="notify">Emit Runtime Notification</button>
+          <button id="diagnostics">Export Runtime Diagnostics</button>
+          <button id="otto-health">Run Otto Workflow</button>
+        </div>
+      </section>
+      <section class="card">
+        <h2>Command Result</h2>
+        <pre id="result">No operation yet.</pre>
+      </section>
+    </main>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+  </html>
+

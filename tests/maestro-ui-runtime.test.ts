@@ -1,9 +1,20 @@
 import { describe, expect, it } from 'vitest';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { getAiDiscoveryInventory, getHealthStatus, runAiDiscoveryScan, runSandboxBoundaryProbe, runUiValidation, startUiServer } from '../ui/maestro-shell/server.mjs';
+import {
+  captureRuntimeDiagnostics,
+  exportRuntimeDiagnostics,
+  getAiDiscoveryInventory,
+  getHealthStatus,
+  getRuntimePlatformInfo,
+  runAiDiscoveryScan,
+  runSandboxBoundaryProbe,
+  runUiValidation,
+  startUiServer,
+  writeRuntimeFile
+} from '../ui/maestro-shell/server.mjs';
 
 describe('Maestro UI runtime shell', () => {
   it('exposes a health status for the runtime services', () => {
@@ -12,6 +23,29 @@ describe('Maestro UI runtime shell', () => {
     expect(health.product).toBe('Maestro');
     expect(health.services.security).toBe('online');
     expect(health.services.sandbox).toBe('isolated');
+  });
+
+  it('initializes runtime bootstrap metadata through the runtime layer', async () => {
+    const info = await getRuntimePlatformInfo();
+    expect(info.ok).toBe(true);
+    expect(info.runtimeId).toBeTruthy();
+    expect(info.platform).toBeTruthy();
+  });
+
+  it('captures and exports runtime diagnostics via runtime adapter contracts', async () => {
+    const snapshot = await captureRuntimeDiagnostics();
+    expect(snapshot.ok).toBe(true);
+    expect(snapshot.snapshot).toBeTruthy();
+
+    const exported = await exportRuntimeDiagnostics('json');
+    expect(exported.ok).toBe(true);
+    expect(typeof exported.content).toBe('string');
+  });
+
+  it('writes runtime exports under the runtime root only', async () => {
+    const written = await writeRuntimeFile('exports/test-runtime.txt', 'runtime export');
+    expect(written.ok).toBe(true);
+    expect(existsSync(written.path)).toBe(true);
   });
 
   it('executes the validation flow through the security engine', () => {
@@ -78,6 +112,8 @@ describe('Maestro UI runtime shell', () => {
     const app = readFileSync(path.join(repoRoot, 'ui', 'maestro-shell', 'app.js'), 'utf8');
     expect(html).toContain('id="otto-toast-host"');
     expect(app).toContain('${OTTO_COMMAND_BASE}/otto/notification/emit');
+    expect(html).toContain('/src/runtime/adapters/tauri-web-global.js');
+    expect(app).toContain('globalThis.__MAESTRO_TAURI_BRIDGE__');
   });
 
   it('UI exposes collapsible, draggable, resizable, and persistent layout controls', () => {

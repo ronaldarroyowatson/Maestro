@@ -27,15 +27,89 @@ const pageAction = document.getElementById('page-action');
 let activePage = navItems[0];
 let telemetryRefreshTimer = null;
 let logEntries = [];
+const tauriRuntimeBridge = globalThis.__MAESTRO_TAURI_BRIDGE__ || null;
+let runtimeContext = {
+  runtimeId: 'browser',
+  target: 'browser',
+  platform: 'unknown',
+  architecture: 'unknown',
+  runtimeVersion: 'unknown'
+};
 const OTTO_COMMAND_BASE = await resolveOttoCommandBase();
+await bootstrapRuntimeContext();
 
 async function resolveOttoCommandBase() {
+  if (tauriRuntimeBridge?.ottoCommandBase) {
+    try {
+      return await tauriRuntimeBridge.ottoCommandBase();
+    } catch (error) {
+      console.warn('Tauri Otto command-base resolution failed; falling back to HTTP registration.', error);
+    }
+  }
   try {
     const response = await fetch('/runtime/otto-server-port.json', { cache: 'no-store' });
     if (response.ok) {
       const registration = await response.json();
       if (Number.isInteger(registration.port)) {
         return `http://127.0.0.1:${registration.port}/v1/commands`;
+      }
+
+      async function runtimeRequest(path, options = {}) {
+        if (tauriRuntimeBridge) {
+          const body = typeof options.body === 'string'
+            ? (() => {
+              try {
+                return JSON.parse(options.body);
+              } catch {
+                return {};
+              }
+            })()
+            : (options.body || {});
+          if (path === '/platform-info' && tauriRuntimeBridge.platformInfo) {
+            const info = await tauriRuntimeBridge.platformInfo();
+            return {
+              ok: true,
+              runtimeId: info.runtime_id || 'tauri',
+              target: info.target || 'tauri',
+              platform: info.platform || 'unknown',
+              architecture: info.architecture || 'unknown',
+              runtimeVersion: info.runtime_version || 'tauri'
+            };
+          }
+          if (path === '/notify' && tauriRuntimeBridge.notify) {
+            return await tauriRuntimeBridge.notify(body.level || 'info', body.title || 'Maestro', body.message || '');
+          }
+          if (path === '/diagnostics/snapshot' && tauriRuntimeBridge.diagnosticsSnapshot) {
+            return await tauriRuntimeBridge.diagnosticsSnapshot();
+          }
+          if (path === '/diagnostics/export' && tauriRuntimeBridge.diagnosticsExport) {
+            return await tauriRuntimeBridge.diagnosticsExport(body.format || 'json');
+          }
+          if (path === '/file/write' && tauriRuntimeBridge.fileWrite) {
+            return await tauriRuntimeBridge.fileWrite(body.path || '', body.content || '');
+          }
+        }
+        const response = await fetch(`/runtime${path}`, options);
+        const payload = await response.json().catch(() => ({ ok: false, error: 'Invalid runtime response.' }));
+        if (!response.ok || payload.ok === false) {
+          throw new Error(payload.error || `Runtime request failed with HTTP ${response.status}`);
+        }
+        return payload;
+      }
+
+      async function bootstrapRuntimeContext() {
+        try {
+          const info = await runtimeRequest('/platform-info');
+          runtimeContext = {
+            runtimeId: info.runtimeId || 'unknown',
+            target: info.target || 'browser',
+            platform: info.platform || 'unknown',
+            architecture: info.architecture || 'unknown',
+            runtimeVersion: info.runtimeVersion || 'unknown'
+          };
+        } catch (error) {
+          console.warn('Runtime context unavailable; defaulting to browser assumptions.', error);
+        }
       }
     }
   } catch (error) {
@@ -286,6 +360,15 @@ function showToast(level, title, message) {
 async function emitOttoNotification(level, source, title, message) {
   showToast(level, title, message);
   try {
+    await runtimeRequest('/notify', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ level, title, message })
+    });
+  } catch (error) {
+    console.error('Failed to emit runtime notification', error);
+  }
+  try {
     await fetch(`${OTTO_COMMAND_BASE}/otto/notification/emit`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -293,6 +376,23 @@ async function emitOttoNotification(level, source, title, message) {
     });
   } catch (error) {
     console.error('Failed to persist Otto notification', error);
+  }
+}
+
+async function persistRuntimeExport(fileName, content) {
+  try {
+    const extension = fileName.endsWith('.csv') ? 'csv' : fileName.endsWith('.json') ? 'json' : 'txt';
+    const result = await runtimeRequest('/file/write', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        path: `exports/${fileName}`,
+        content
+      })
+    });
+    return { persisted: true, path: result.path, extension };
+  } catch {
+    return { persisted: false, path: null, extension: null };
   }
 }
 
@@ -701,6 +801,11 @@ async function exportLogs(format) {
       search: document.getElementById('log-search').value,
       limit: 500
     }));
+    const persisted = await persistRuntimeExport(result.fileName, result.content);
+    if (persisted.persisted) {
+      await emitOttoNotification('success', 'logs', 'Log export saved', `Saved runtime export to ${persisted.path}.`);
+      return;
+    }
     const blob = new Blob([result.content], { type: result.mimeType });
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement('a');
@@ -731,6 +836,28 @@ async function attemptInstallRepair(packageId) {
     await emitOttoNotification('success', 'diagnostics', 'Repair attempt completed', 'Install Status repair attempt was recorded.');
   } catch (error) {
     await emitOttoNotification('error', 'diagnostics', 'Repair attempt failed', error.message);
+  }
+}
+
+async function exportRuntimeDiagnosticsSnapshot() {
+  try {
+    const snapshot = await runtimeRequest('/diagnostics/snapshot');
+    const fileName = `runtime-diagnostics-${new Date().toISOString().replaceAll(':', '-').replaceAll('.', '-')}.json`;
+    const content = JSON.stringify(snapshot.snapshot, null, 2);
+    const persisted = await persistRuntimeExport(fileName, content);
+    if (persisted.persisted) {
+      await emitOttoNotification('success', 'diagnostics', 'Runtime diagnostics exported', `Saved runtime diagnostics to ${persisted.path}.`);
+      return;
+    }
+    const blob = new Blob([content], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = fileName;
+    anchor.click();
+    URL.revokeObjectURL(url);
+  } catch (error) {
+    await emitOttoNotification('error', 'diagnostics', 'Runtime diagnostics export failed', error.message);
   }
 }
 
@@ -797,6 +924,7 @@ async function renderDiagnostics() {
         <div class="button-row">
           <button id="diagnostics-run-selected" class="primary" type="button">Run Selected</button>
           <button id="diagnostics-run-all" type="button">Run All</button>
+          <button id="diagnostics-export-runtime" type="button">Export Runtime Diagnostics</button>
           <button id="diagnostics-install" type="button">Install Package</button>
           <button id="diagnostics-update" type="button">Update Package</button>
           <button id="diagnostics-remove" type="button">Remove Package</button>
@@ -827,6 +955,7 @@ async function renderDiagnostics() {
       void runDiagnosticPackages(selected);
     });
     document.getElementById('diagnostics-run-all').addEventListener('click', () => runDiagnosticPackages([]));
+    document.getElementById('diagnostics-export-runtime').addEventListener('click', exportRuntimeDiagnosticsSnapshot);
     document.getElementById('diagnostics-install').addEventListener('click', () => installDiagnosticPackage(availablePackages));
     document.getElementById('diagnostics-update').addEventListener('click', () => updateDiagnosticPackage(selectedDiagnosticPackages()));
     document.getElementById('diagnostics-remove').addEventListener('click', removeDiagnosticPackages);
@@ -2497,6 +2626,8 @@ async function loadContract() {
       <div><span>Default view</span><strong>${defaultSettings.startView || 'runtime-monitor'}</strong></div>
       <div><span>Mode</span><strong>${defaultSettings.enableOttoNodeEngine ? 'Otto enabled' : 'Manual'}</strong></div>
       <div><span>Telemetry</span><strong>${defaultSettings.telemetryEnabled ? 'enabled' : 'disabled'}</strong></div>
+      <div><span>Runtime adapter</span><strong>${escapeHtml(runtimeContext.runtimeId)}</strong></div>
+      <div><span>Host platform</span><strong>${escapeHtml(`${runtimeContext.platform} (${runtimeContext.architecture})`)}</strong></div>
     </div>
   `;
 

@@ -38,6 +38,7 @@ export type CanonicalRegistryResource = {
   contentHash: string;
   createdAt: string;
   updatedAt: string;
+  availableLifecycleActions?: Array<'activate' | 'deprecate' | 'retire'>;
 };
 
 export type RegisterCanonicalResourceInput = {

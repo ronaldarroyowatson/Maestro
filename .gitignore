@@ -5,3 +5,5 @@ dist
 *.db-wal
 *.db-shm
 /runtime/
+src-tauri/target/
+src-tauri/gen/

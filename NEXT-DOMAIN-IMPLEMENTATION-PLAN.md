@@ -1,146 +1,184 @@
 <!-- markdownlint-disable MD013 MD024 -->
 
-# Context Library Implementation Plan
+# Workbench Implementation Plan
 
-**Status:** Implementation-ready planning document
+**Status:** Recommendation for implementation planning
 
-**Authority:** [NEXT-DOMAIN-RECOMMENDATION.md](NEXT-DOMAIN-RECOMMENDATION.md)
+**Authority:** [NEXT-DOMAIN-JUSTIFICATION.md](NEXT-DOMAIN-JUSTIFICATION.md)
 
-## 1. Objectives
+## 1. Domain Objective
 
-- create canonical reusable context assets;
-- preserve context provenance, owner, classification, and freshness;
-- provide versioned document, vocabulary, layout, and historical context;
-- integrate context with prompt preview;
-- establish the foundation for Agent Profile context references;
-- reuse existing context-engine primitives;
-- avoid agent runtime and approval behavior.
+Implement a non-agent Prompt and Context Composition Workbench.
+
+The MVP allows users to:
+
+- select a Prompt asset;
+- select a Context asset;
+- provide preview values;
+- preview the exact composed input;
+- inspect Prompt and Context metadata;
+- save a composition session;
+- reopen and modify a session;
+- validate missing variables or stale context.
+
+The Workbench does not execute providers or agents.
 
 ## 2. Scope
 
 ### In Scope
 
-- context library create/list/get/update/archive;
-- document context;
-- vocabulary entries;
-- layout hints;
-- bounded historical context;
-- context serialization;
-- freshness status;
-- prompt/context preview composition;
-- lifecycle events;
-- repository persistence;
-- command-style dispatch;
-- application-shell integration;
-- validation and test coverage.
+- Workbench navigation and layout;
+- Prompt/Context asset selection;
+- exact Prompt/Context version resolution;
+- preview value editing;
+- local Prompt + Context composition;
+- session draft persistence;
+- session metadata;
+- asset validation;
+- stale context and missing variable warnings;
+- session list and reopen;
+- error and retry states;
+- keyboard and screen-reader support.
 
 ### Out of Scope
 
-- managed-agent runtime;
-- Agent Profile activation;
-- evidence and trust promotion;
-- knowledge-source retrieval;
-- external data ingestion;
 - provider inference;
-- agent delegation or orchestration;
-- approval automation.
+- agent runtime;
+- agent profile promotion;
+- agent execution;
+- agent delegation;
+- orchestration;
+- tool execution;
+- workflow composition;
+- approval;
+- evidence and trust promotion;
+- external retrieval;
+- knowledge-source ingestion.
 
 ## 3. Screens
 
-### Context Library
+### Workbench Shell
 
-- purpose: find reusable context assets;
-- primary action: create context;
-- status: Draft, Shared, Deprecated, Archived;
-- fields: name, owner, source, classification, freshness;
-- actions: open, share, deprecate, archive.
+- purpose: compose and inspect local assets;
+- regions:
+  - asset navigator;
+  - Prompt inspector;
+  - Context inspector;
+  - preview;
+  - session metadata;
+- primary action: preview composition;
+- secondary action: save session.
 
-### Context Editor
+### Asset Selector
 
-- purpose: configure one context version;
-- sections:
-  - document context;
-  - vocabulary;
-  - layout hints;
-  - historical context;
-  - classification and provenance.
-- primary action: save new draft version;
-- secondary action: preview.
+- purpose: choose exact Prompt and Context versions;
+- shows lifecycle, owner, version, classification, and freshness;
+- filters by name and lifecycle;
+- excludes deprecated or archived assets from default selection.
 
-### Context Preview
+### Preview
 
-- purpose: show the exact serialized context;
-- inputs: document text or bounded context values;
-- output: serialized context and metadata;
-- status: freshness and missing required fields.
+- purpose: show exact local composition;
+- displays Prompt text;
+- displays serialized Context;
+- identifies Prompt/Context versions;
+- highlights missing variables;
+- identifies stale or missing context;
+- never presents preview as provider output.
 
-### Prompt with Context Preview
+### Session List
 
-- purpose: prove Prompt + Context composition;
-- inputs: prompt ID/version and context ID/version;
-- output: composed preview;
-- no provider execution.
+- purpose: reopen saved compositions;
+- fields: name, owner, prompt version, context version, updated state;
+- actions: open, duplicate, archive.
 
-## 4. Services
+### Session Detail
 
-- Context Library service;
-- Context Library validator;
-- Context repository;
-- Context event bus;
-- Document context builder;
-- Vocabulary store;
-- Layout hint store;
-- Historical context store;
-- Context serializer;
-- Prompt/Context composition preview.
+- purpose: inspect and edit a saved composition;
+- shows exact asset versions;
+- shows preview values and metadata;
+- shows validation state;
+- supports save and reset.
+
+## 4. Domain Services
+
+### Workbench Session Service
+
+- create session;
+- update draft;
+- list sessions;
+- get session;
+- archive session.
+
+### Workbench Resolver
+
+- resolve exact Prompt version;
+- resolve exact Context version;
+- return missing asset and stale-context status.
+
+### Workbench Validator
+
+- validate selected assets;
+- validate preview values;
+- identify missing variables;
+- identify stale context;
+- reject conflicting lifecycle selections.
+
+### Workbench Preview Service
+
+- compose Prompt + Context locally;
+- preserve exact versions;
+- return deterministic preview;
+- never invoke a provider or agent.
+
+### Workbench Event Bus
+
+- session created;
+- session updated;
+- session opened;
+- session archived;
+- preview composed;
+- preview validation failed.
 
 ## 5. Entities
 
-### Context Asset
+### Workbench Session
 
-- `contextId`;
-- `contextName`;
+- `sessionId`;
+- `sessionName`;
 - `ownerId`;
-- `sourceId`;
-- `classification`;
-- `freshnessTimestamp`;
-- `lifecycleState`;
+- `promptId`;
+- `promptVersion`;
+- `contextId`;
 - `contextVersion`;
+- `previewValues`;
+- `validationState`;
+- `lifecycleState`;
 - `contentHash`;
 - timestamps.
 
-### Document Context
+### Workbench Selection
 
-- `documentId`;
-- `text`;
-- `pageNumber`;
-- `sourceVersion`;
+- Prompt identity and version;
+- Context identity and version;
+- selection source;
+- validation status.
 
-### Vocabulary Entry
+### Workbench Preview
 
-- `term`;
-- `definition`;
-- `classification`;
-- `sourceVersion`.
+- composed prompt;
+- serialized context;
+- exact asset versions;
+- missing variables;
+- stale-context status;
+- metadata.
 
-### Layout Hint
-
-- `name`;
-- `value`;
-- `scope`;
-
-### Historical Context
-
-- `runId`;
-- `summary`;
-- `timestamp`;
-- `retentionState`.
-
-### Context Event
+### Workbench Event
 
 - event ID;
 - event type;
-- context ID/version;
+- session identity;
+- Prompt/Context versions;
 - actor;
 - timestamp;
 - payload hash;
@@ -148,77 +186,79 @@
 
 ## 6. Workflows
 
-### Create Context
+### Create Composition
 
-Create -> Configure -> Classify -> Validate -> Preview -> Save Draft
+Open Workbench -> Select Prompt -> Select Context -> Enter Preview Values ->
+Validate -> Preview -> Save Session
 
-### Update Context
+### Reopen Session
 
-Open -> Edit -> Validate -> Save New Version -> Preview
+Open Session -> Resolve Asset Versions -> Restore Values -> Validate -> Preview
 
-### Share Context
+### Missing Variable Recovery
 
-Select -> Verify provenance -> Confirm -> Shared
+Detect Missing Variable -> Highlight Field -> Enter Value -> Revalidate ->
+Preview
 
-### Retire Context
+### Stale Context Recovery
 
-Select -> Deprecate -> Confirm -> Archive
+Detect Stale Context -> Explain Freshness -> Re-select or Explicitly Continue
 
-### Prompt/Context Preview
+### Archive Session
 
-Select Prompt -> Select Context -> Resolve versions -> Preview composition
+Open Session -> Choose Archive -> Confirm -> Archive -> Feedback
 
 ## 7. UX Considerations
 
-- context purpose is visible before editing;
-- classification and freshness are always visible;
-- each context section has one responsibility;
-- long documents remain bounded and scrollable;
-- secret values are rejected or excluded;
-- stale context is visually distinct from missing context;
-- preview identifies exact prompt/context versions;
-- destructive retirement requires confirmation;
-- unsaved edits remain visible.
+- primary action is Preview or Save, depending on work stage;
+- exact Prompt/Context versions remain visible;
+- missing and stale state is specific;
+- preview is visually distinct from provider output;
+- asset names do not hide versions;
+- unsaved session state is visible;
+- reset requires confirmation;
+- no execution or run controls appear;
+- no approval UI is implied.
 
 ## 8. Accessibility Considerations
 
-- labels remain visible;
-- keyboard editing and navigation;
+- complete keyboard navigation;
 - visible focus;
-- screen-reader names for file-like and context inputs;
-- status text alongside badges;
-- table headers and relationships;
-- live preview announcements only when useful;
-- text reflow at 200 percent zoom;
-- reduced motion and forced-colors support.
+- accessible names for asset selectors;
+- live preview validation;
+- status text alongside icons and color;
+- labeled preview values;
+- reflow for narrow layouts;
+- zoom support;
+- reduced-motion support;
+- no focus loss after save or reselect.
 
 ## 9. Test Strategy
 
-Tests must cover:
-
-- create and update context;
-- version increment;
-- document, vocabulary, layout, and historical context;
-- serialization;
-- stale and missing context;
-- secret-like content rejection;
-- lifecycle transitions;
-- repository restart;
-- event history;
-- prompt/context preview composition;
-- duplicate context names;
-- malformed input;
-- UI keyboard and error flows.
+- create and reopen session;
+- exact Prompt/Context version resolution;
+- missing variable detection;
+- stale context detection;
+- prompt/context serialization;
+- session persistence restart;
+- invalid and malformed values;
+- duplicate session names;
+- lifecycle/archive behavior;
+- event audit;
+- UI keyboard flow;
+- responsive layout;
+- no provider or agent dispatch.
 
 ## 10. Acceptance Criteria
 
-- a context asset can be created and persisted;
-- context versions are immutable after sharing;
-- context classification and freshness are explicit;
-- prompt/context preview is reproducible;
-- context lifecycle transitions are validated;
-- stale and missing context are distinguishable;
-- repository and event state survive restart;
-- UI can complete create, preview, share, deprecate, and archive flows;
-- no managed-agent runtime or approval behavior is introduced;
-- full tests and typecheck pass.
+- one Prompt and one Context can be selected;
+- exact versions are visible and persisted;
+- preview is deterministic;
+- missing variables are identified;
+- stale context is identified;
+- sessions can be saved, reopened, duplicated, and archived;
+- no provider, agent, workflow, or approval action is available;
+- UI operations use command-style dispatch;
+- repository state survives restart;
+- events are auditable;
+- full test suite and accessibility baselines pass.

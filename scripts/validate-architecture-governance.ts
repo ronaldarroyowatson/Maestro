@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { pathToFileURL } from 'node:url';
@@ -122,6 +122,44 @@ export function evaluateArchitectureGovernance() {
   if (uiSource.includes("['timestamp,level,source,title,message'")) {
     failures.push('GUI contains local log export business logic.');
     duplicateImplementations.push('GUI log export');
+  }
+
+  const tauriVendorImport = /from\s+['"]@tauri-apps\/|require\(['"]@tauri-apps\//;
+  const sourceRoots = [
+    path.join(repoRoot, 'src'),
+    path.join(repoRoot, 'ui'),
+    path.join(repoRoot, 'scripts'),
+    path.join(repoRoot, 'tests')
+  ];
+  const runtimeAdapterDirectory = path.join(repoRoot, 'src', 'runtime', 'adapters');
+  for (const root of sourceRoots) {
+    for (const filePath of listSourceFiles(root)) {
+      if (filePath.startsWith(runtimeAdapterDirectory)) continue;
+      const source = readFileSync(filePath, 'utf8');
+      if (tauriVendorImport.test(source)) {
+        failures.push(`Direct Tauri vendor import outside runtime adapters: ${path.relative(repoRoot, filePath)}`);
+      }
+    }
+  }
+
+  const featureFiles = listSourceFiles(path.join(repoRoot, 'src', 'features'));
+  for (const filePath of featureFiles) {
+    const source = readFileSync(filePath, 'utf8');
+    if (
+      source.includes('/runtime/adapters/') ||
+      source.includes('createTauriRuntimeAdapter') ||
+      source.includes('createBrowserRuntimeAdapter')
+    ) {
+      failures.push(`Domain module depends on runtime implementation adapter: ${path.relative(repoRoot, filePath)}`);
+    }
+  }
+
+  const runtimeAdapterFiles = listSourceFiles(path.join(repoRoot, 'src', 'runtime', 'adapters'));
+  for (const filePath of runtimeAdapterFiles) {
+    const source = readFileSync(filePath, 'utf8');
+    if (/features\/|executeCommand\(|@otto\/command-service/.test(source)) {
+      failures.push(`Runtime adapter contains domain or Otto business logic indicators: ${path.relative(repoRoot, filePath)}`);
+    }
   }
 
   for (const capability of inventory.guiCapabilities) {
@@ -259,6 +297,24 @@ export function evaluateArchitectureGovernance() {
 
 function readDirectory(directory: string): string[] {
   return existsSync(directory) ? readdirSync(directory) : [];
+}
+
+function listSourceFiles(root: string): string[] {
+  if (!existsSync(root)) return [];
+  const entries = readdirSync(root);
+  const files: string[] = [];
+  for (const entry of entries) {
+    const fullPath = path.join(root, entry);
+    const stat = statSync(fullPath);
+    if (stat.isDirectory()) {
+      files.push(...listSourceFiles(fullPath));
+      continue;
+    }
+    if (/\.(ts|tsx|js|mjs)$/.test(entry)) {
+      files.push(fullPath);
+    }
+  }
+  return files;
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

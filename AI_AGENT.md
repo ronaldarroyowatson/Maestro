@@ -35,8 +35,13 @@ Managed runtime agents are untrusted principals. They may discover and propose; 
 6. Add a failing focused test before implementation when practical.
 7. Implement the smallest coherent change.
 8. Run typecheck and targeted tests.
-9. Update related docs and changelog.
-10. Report PASS/FAIL, failure modes, edge cases, limitations, and improvements.
+9. Run `npm run validate:architecture`.
+10. Run `npm run validate:governance`.
+11. Verify `GUI-CLI-PARITY.json` is current.
+12. Update related docs and changelog.
+13. Refuse completion and report `BLOCKED` if architecture or parity
+    validation fails.
+14. Report PASS/FAIL, failure modes, edge cases, limitations, and improvements.
 
 ## 3. Otto First Decision Process
 

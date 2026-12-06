@@ -48,7 +48,7 @@ export class PromptLibraryService {
     this.validator.validateStored(prompt);
     this.store.save(prompt);
     this.eventBus.publish('prompt.created', prompt, actorId, 'Prompt draft created');
-    return prompt;
+    return this.withAvailableActions(prompt);
   }
 
   updateDraft(input: UpdatePromptInput, actorId: string): StoredPrompt {
@@ -80,14 +80,14 @@ export class PromptLibraryService {
     this.validator.validateStored(next);
     this.store.save(next);
     this.eventBus.publish('prompt.updated', next, actorId, 'Prompt draft updated');
-    return next;
+    return this.withAvailableActions(next);
   }
 
   get(promptId: string, promptVersion?: string): StoredPrompt {
     if (!promptId.trim()) {
       throw new PromptLibraryValidationError('promptId is required.');
     }
-    return this.store.get(promptId, promptVersion);
+    return this.withAvailableActions(this.store.get(promptId, promptVersion));
   }
 
   getVersions(promptId: string): StoredPrompt[] {
@@ -95,7 +95,7 @@ export class PromptLibraryService {
   }
 
   list(options: { nameContains?: string; lifecycle?: StoredPrompt['lifecycle']; ownerId?: string } = {}): StoredPrompt[] {
-    return this.store.list(options);
+    return this.store.list(options).map((prompt) => this.withAvailableActions(prompt));
   }
 
   render(promptId: string, promptVersion: string, values: Record<string, string>): string {
@@ -147,8 +147,8 @@ export class PromptLibraryService {
           : lifecycle === 'Archived'
             ? 'prompt.archived'
             : 'prompt.updated';
-    this.eventBus.publish(eventType, updated, actorId, reason);
-    return updated;
+    this.eventBus.publish(eventType, transitioned, actorId, reason);
+    return this.withAvailableActions(transitioned);
   }
 
   private nextPatchVersion(version: string): string {
@@ -180,5 +180,17 @@ export class PromptLibraryService {
       promptVersion: prompt.promptVersion
     };
     return createHash('sha256').update(JSON.stringify(payload)).digest('hex');
+  }
+
+  private withAvailableActions(prompt: StoredPrompt): StoredPrompt {
+    const availableLifecycleActions: NonNullable<StoredPrompt['availableLifecycleActions']> =
+      prompt.lifecycle === 'Draft'
+        ? ['share', 'deprecate', 'archive']
+        : prompt.lifecycle === 'Shared'
+          ? ['deprecate']
+          : prompt.lifecycle === 'Deprecated'
+            ? ['archive']
+            : [];
+    return { ...prompt, availableLifecycleActions };
   }
 }

@@ -1,4 +1,3 @@
-import os from "node:os";
 import {
   RuntimeCommandResult,
   RuntimeInterface,
@@ -18,6 +17,16 @@ type BrowserGlobals = {
   };
   open?: (url?: string, target?: string, features?: string) => unknown;
 };
+
+function fallbackPlatform(): string {
+  const platform = (globalThis as { process?: { platform?: string } }).process?.platform;
+  return platform ?? "unknown";
+}
+
+function fallbackArchitecture(): string {
+  const arch = (globalThis as { process?: { arch?: string } }).process?.arch;
+  return arch ?? "unknown";
+}
 
 function unsupported(name: string): Error {
   return new Error(`Browser runtime adapter does not support ${name} without host bridge.`);
@@ -134,10 +143,10 @@ export function createBrowserRuntimeAdapter(globals: BrowserGlobals = globalThis
         return "browser";
       },
       async getPlatform(): Promise<string> {
-        return globals.navigator?.platform ?? os.platform();
+        return globals.navigator?.platform ?? fallbackPlatform();
       },
       async getArchitecture(): Promise<string> {
-        return os.arch();
+        return fallbackArchitecture();
       },
       async getVersion(): Promise<string> {
         return globals.navigator?.userAgent ?? "browser";

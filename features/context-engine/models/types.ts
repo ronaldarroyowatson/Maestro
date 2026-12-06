@@ -64,6 +64,7 @@ export interface StoredContextAsset {
   contentHash: string;
   createdAt: string;
   updatedAt: string;
+  availableLifecycleActions?: Array<'share' | 'deprecate' | 'archive'>;
 }
 
 export interface CreateContextInput {
