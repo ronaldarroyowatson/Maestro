@@ -6,6 +6,12 @@
 
 ### Added
 
+- Added deployment program status and next-milestone planning artifacts:
+  - `DEPLOYMENT-PROGRAM-STATUS.md`
+  - `DEPLOYMENT-BLOCKER-ANALYSIS.md`
+  - `PRODUCTION-READINESS-SCORECARD.md`
+  - `NEXT-DEPLOYMENT-MILESTONE-JUSTIFICATION.md`
+  - `NEXT-DEPLOYMENT-MILESTONE-PLAN.md`
 - Added Otto Autonomous Remediation V1 analysis, design, and handoff artifacts:
   - `AUTONOMOUS-REMEDIATION-ANALYSIS.md`
   - `OTTO-AUTONOMOUS-REMEDIATION-DESIGN.md`
