@@ -23,16 +23,16 @@ Authority principle: Otto owns platform-management capabilities; Maestro consume
 | Environment validation | Implemented | `otto.env.validate.host`, `otto.env.validate.runtime`, `otto.env.validate.paths` | Needs broader enterprise policy profiles but baseline command family exists |
 | Health checks | Partially Implemented | `otto.diagnostics.*`, install-status diagnostics package | Needs comprehensive post-install health gate and SLO/error budget contracts |
 | Diagnostics | Implemented | diagnostics command schemas + handlers + package execution | Needs centralized incident bundle/export standards for support |
-| Repair operations | Partially Implemented | `maestro.repair`, diagnostics install-status repair trigger | Needs multi-step autonomous remediation workflows and rollback integration |
-| Rollback operations | Missing | No explicit rollback contract family in reviewed schemas | Needs Otto rollback contracts for install/update failure recovery |
-| Backup and restore | Missing | No explicit backup/restore contract family in reviewed schemas | Needs backup snapshot + restore orchestration contracts |
+| Repair operations | Partially Implemented | `maestro.repair`, diagnostics install-status repair trigger, integrated backup/rollback in diagnostics repair flow | Needs policy-driven remediation thresholds and broader failure playbooks |
+| Rollback operations | Implemented | `otto.rollback.validate.state`, `otto.rollback.execute.state` | Needs update-channel transactional policy integration and broader trigger coverage |
+| Backup and restore | Implemented | `otto.backup.create.snapshot`, `otto.backup.list.snapshots`, `otto.restore.execute.snapshot` | Needs retention policy governance and externalized backup target support |
 | Update management | Partially Implemented | `maestro.update`, OttoUpdate integration and manifests | Needs staged rollout policies, rollback, and channel governance |
 | Version management | Partially Implemented | payload versions + release workflows | Needs compatibility matrix and enforced version handshake contracts |
 | Distribution support | Partially Implemented | Linux/macOS/Windows installer workflows and durable URLs | Needs trust/signing requirements enforced as release gates |
 | Offline installation | Missing/Partial | No validated offline package bundle + verification workflow in reviewed contracts | Needs signed offline bundle format + dependency closure validation |
 | Logging | Implemented | `otto.logs.export`, notification persistence | Needs retention policy governance + immutable incident snapshots |
 | Telemetry | Partially Implemented | payload telemetry events and telemetry snapshot command | Needs deployment lifecycle telemetry standards and alert hooks |
-| Recovery workflows | Missing/Partial | Isolated repair and diagnostics actions exist | Needs end-to-end detect -> remediate -> verify -> escalate workflows |
+| Recovery workflows | Partially Implemented | Recovery Core command family + install/diagnostics integration | Needs full policy engine, escalation automation, and wider lifecycle coverage |
 
 ## Priority Gap Clusters
 
@@ -44,8 +44,6 @@ Authority principle: Otto owns platform-management capabilities; Maestro consume
 
 ### Cluster 2: Transactional lifecycle safety
 
-- Rollback contracts
-- Backup/restore contracts
 - Update/install transactional boundaries
 
 ### Cluster 3: Cross-platform operations parity
@@ -62,7 +60,7 @@ Authority principle: Otto owns platform-management capabilities; Maestro consume
 ## Recommended Otto Roadmap Inserts
 
 1. **Otto Deployment Core v1**: env validation, checksum/artifact validation baseline, install orchestration contracts. **Status: Completed**
-2. **Otto Recovery Core v1**: backup, restore, rollback command family. **Status: Pending**
+2. **Otto Recovery Core v1**: backup, restore, rollback command family. **Status: Completed**
 3. **Otto Service Parity v1**: service lifecycle handlers for Linux/macOS/Windows parity. **Status: Pending**
 4. **Otto Autonomous Remediation v1**: policy-driven repair and escalation workflows. **Status: Pending**
 

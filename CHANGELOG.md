@@ -6,6 +6,13 @@
 
 ### Added
 
+- Added Otto Recovery Core V1 analysis, design, and handoff artifacts:
+  - `OTTO-RECOVERY-CORE-ANALYSIS.md`
+  - `OTTO-RECOVERY-CORE-DESIGN.md`
+  - `OTTO-RECOVERY-CORE-HANDOFF.md`
+- Updated deployment readiness classifications after Recovery Core V1:
+  - `OTTO-CAPABILITY-GAP-ANALYSIS.md`
+  - `DEPLOYMENT-IMPLEMENTATION-READINESS.md`
 - Added Otto Deployment Core V1 planning and handoff artifacts:
   - `OTTO-DEPLOYMENT-CORE-DESIGN.md`
   - `OTTO-DEPLOYMENT-CORE-HANDOFF.md`
