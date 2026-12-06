@@ -6,6 +6,8 @@
 
 ### Added
 
+- Added authoritative platform runtime architecture decision:
+  - `PLATFORM-RUNTIME-DECISION.md`
 - Added Production Installer and Packaging Program V1 artifacts:
   - `PACKAGING-READINESS-REVIEW.md`
   - `INSTALLER-ARCHITECTURE.md`
