@@ -6,6 +6,15 @@
 
 ### Added
 
+- Added Production Installer and Packaging Program V1 artifacts:
+  - `PACKAGING-READINESS-REVIEW.md`
+  - `INSTALLER-ARCHITECTURE.md`
+  - `WINDOWS-INSTALLER-V1.md`
+  - `INSTALLER-PARITY-ANALYSIS.md`
+  - `INSTALLER-PROGRAM-HANDOFF.md`
+- Added Windows production-oriented reference installer path:
+  - `installer/windows/production-installer-v1.ps1`
+  - updated `installer/windows/maestro-install-manifest.json` with provenance baseline and command-service reference branch
 - Added real deployment demonstration review artifacts:
   - `REAL-DEPLOYMENT-DEMONSTRATION.md`
   - `ZERO-TOUCH-GAP-ANALYSIS.md`

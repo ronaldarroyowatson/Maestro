@@ -3,6 +3,11 @@
   "id": "maestro-otto-windows-minimal",
   "channel": "stable",
   "description": "Minimal Windows install plan for Maestro + Otto core repos and contract files.",
+  "provenance": {
+    "signerId": "maestro-release-planning",
+    "manifestDigest": "sha256:planning-baseline-v1",
+    "issuedAt": "2026-12-06T00:00:00.000Z"
+  },
   "repositories": [
     {
       "id": "maestro",
@@ -21,7 +26,7 @@
     {
       "id": "otto-command-service",
       "url": "https://github.com/otto-systems/otto-command-service.git",
-      "ref": "main",
+      "ref": "otto-deployment-core-v1",
       "installSubPath": "repos/otto-command-service",
       "requiredFiles": [
         "package.json"
