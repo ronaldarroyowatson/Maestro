@@ -19,11 +19,15 @@ export class AgentProfileValidator {
 
     if (!input.modelBinding ||
       !input.modelBinding.providerId?.trim() ||
-      !input.modelBinding.modelId?.trim()) {
+      !input.modelBinding.modelId?.trim() ||
+      !input.modelBinding.modelVersion?.trim()) {
       throw new AgentProfileValidationError(
-        'modelBinding.providerId and modelBinding.modelId are required.'
+        'modelBinding.providerId, modelBinding.modelId, and modelBinding.modelVersion are required.'
       );
     }
+
+    this.validateReferences(input.promptReferences ?? [], 'promptReferences', 'promptId', 'promptVersion');
+    this.validateReferences(input.contextReferences ?? [], 'contextReferences', 'contextId', 'contextVersion');
 
     this.validateSecretLikeText(input.profileName, 'profileName');
     this.validateSecretLikeText(input.description ?? '', 'description');
@@ -41,6 +45,10 @@ export class AgentProfileValidator {
         );
       }
     }
+
+    if (input.permissionProfile) {
+      this.validatePermissionProfile(input.permissionProfile);
+    }
   }
 
   validateUpdate(input: UpdateAgentProfileDraftInput): void {
@@ -49,9 +57,11 @@ export class AgentProfileValidator {
     if (input.ownerId !== undefined) this.requireText(input.ownerId, 'ownerId', 1, 120);
     if (input.intendedUse !== undefined) this.requireText(input.intendedUse, 'intendedUse', 3, 500);
     if (input.modelBinding !== undefined &&
-      (!input.modelBinding.providerId?.trim() || !input.modelBinding.modelId?.trim())) {
+      (!input.modelBinding.providerId?.trim() ||
+       !input.modelBinding.modelId?.trim() ||
+       !input.modelBinding.modelVersion?.trim())) {
       throw new AgentProfileValidationError(
-        'modelBinding.providerId and modelBinding.modelId are required.'
+        'modelBinding.providerId, modelBinding.modelId, and modelBinding.modelVersion are required.'
       );
     }
 
@@ -73,6 +83,16 @@ export class AgentProfileValidator {
           'Each tool grant requires toolId, commandId, and commandVersion.'
         );
       }
+    }
+
+    if (input.promptReferences !== undefined) {
+      this.validateReferences(input.promptReferences, 'promptReferences', 'promptId', 'promptVersion');
+    }
+    if (input.contextReferences !== undefined) {
+      this.validateReferences(input.contextReferences, 'contextReferences', 'contextId', 'contextVersion');
+    }
+    if (input.permissionProfile !== undefined) {
+      this.validatePermissionProfile(input.permissionProfile);
     }
   }
 
@@ -103,6 +123,30 @@ export class AgentProfileValidator {
       throw new AgentProfileValidationError(
         `${label} must not contain secrets or credential material.`
       );
+    }
+  }
+
+  private validateReferences(
+    references: Array<Record<string, string>>,
+    label: string,
+    idField: string,
+    versionField: string
+  ): void {
+    for (const reference of references) {
+      if (!reference[idField]?.trim() || !reference[versionField]?.trim()) {
+        throw new AgentProfileValidationError(
+          `Each ${label} entry requires ${idField} and ${versionField}.`
+        );
+      }
+    }
+  }
+
+  private validatePermissionProfile(permissionProfile: AgentProfile['permissionProfile']): void {
+    if (!permissionProfile || typeof permissionProfile !== 'object') {
+      throw new AgentProfileValidationError('permissionProfile is invalid.');
+    }
+    if (!['public', 'internal', 'confidential', 'restricted'].includes(permissionProfile.dataClassification)) {
+      throw new AgentProfileValidationError('permissionProfile.dataClassification is invalid.');
     }
   }
 }

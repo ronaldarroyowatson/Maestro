@@ -86,6 +86,30 @@ Context Library domain:
 
 - [CONTEXT-LIBRARY-HANDOFF.md](CONTEXT-LIBRARY-HANDOFF.md)
 
+Post-Context domain planning:
+
+- [POST-CONTEXT-CAPABILITY-REVIEW.md](POST-CONTEXT-CAPABILITY-REVIEW.md)
+- [NEXT-DOMAIN-JUSTIFICATION.md](NEXT-DOMAIN-JUSTIFICATION.md)
+
+Workbench domain:
+
+- [WORKBENCH-HANDOFF.md](WORKBENCH-HANDOFF.md)
+- [GUI-CLI-PARITY-AUDIT.md](GUI-CLI-PARITY-AUDIT.md)
+- [COMMAND-ARCHITECTURE-REMEDIATION-PLAN.md](COMMAND-ARCHITECTURE-REMEDIATION-PLAN.md)
+- [GUI-CLI-PARITY-AUDIT-V2.md](GUI-CLI-PARITY-AUDIT-V2.md)
+- [ARCHITECTURE-LAWS.md](ARCHITECTURE-LAWS.md)
+- [ARCHITECTURE-COMPLIANCE-BASELINE.md](ARCHITECTURE-COMPLIANCE-BASELINE.md)
+- [APPROVED-ARCHITECTURE-EXEMPTIONS.md](APPROVED-ARCHITECTURE-EXEMPTIONS.md)
+- [GUI-CLI-PARITY.json](GUI-CLI-PARITY.json)
+
+Post-compliance planning and execution package:
+
+- [ROADMAP-PROGRESS-ASSESSMENT.md](ROADMAP-PROGRESS-ASSESSMENT.md)
+- [NEXT-CAPABILITY-ANALYSIS.md](NEXT-CAPABILITY-ANALYSIS.md)
+- [NEXT-SPRINT-RECOMMENDATION.md](NEXT-SPRINT-RECOMMENDATION.md)
+- [NEXT-SPRINT-IMPLEMENTATION-PLAN.md](NEXT-SPRINT-IMPLEMENTATION-PLAN.md)
+- [NEXT-SPRINT-HANDOFF.md](NEXT-SPRINT-HANDOFF.md)
+
 Maestro agent governance is maintained in:
 
 - [AGENT-ARCHITECTURE.md](docs/governance/AGENT-ARCHITECTURE.md)
@@ -106,7 +130,7 @@ Implementation evidence and integration history live under [docs/](docs/). Super
 
 ## Current maturity
 
-Maestro has a feature-first runtime, discovery and registry foundations, graph/workflow primitives, security modules, Otto integration contracts, packaging, and validation evidence. The primary current product target is the Agent Development Workbench.
+Maestro has a feature-first runtime, discovery and registry foundations, graph/workflow primitives, security modules, Otto integration contracts, packaging, and validation evidence. Prompt Library, Context Library, Workbench composition sessions, and Agent Profile draft management are implemented with command-service-first parity enforcement.
 
 The repository is not yet at full governed workflow or operations maturity. See [ROADMAP.md](ROADMAP.md) for L0-L6 progression.
 

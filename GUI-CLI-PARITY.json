@@ -1,0 +1,22 @@
+{
+  "version": "1.0.0",
+  "status": "pass",
+  "inventoryVersion": "1.0.0",
+  "thresholds": {
+    "warning": 0.95,
+    "failure": 0.9
+  },
+  "guiActionCount": 53,
+  "commandBackedGuiActions": 53,
+  "rawParity": 1,
+  "rawParityPercent": 100,
+  "effectiveParity": 1,
+  "effectiveParityPercent": 100,
+  "orphanCommands": [],
+  "orphanGuiFeatures": [],
+  "deadSchemas": [],
+  "deadHandlers": [],
+  "duplicateImplementations": [],
+  "warnings": [],
+  "failures": []
+}

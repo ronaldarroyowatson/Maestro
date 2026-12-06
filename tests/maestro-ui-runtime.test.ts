@@ -171,6 +171,8 @@ describe('Maestro UI runtime shell', () => {
     ]) {
       expect(source).toContain(control);
     }
+    expect(source).toContain("ottoRequest('/otto/logs/export'");
+    expect(source).not.toContain("['timestamp,level,source,title,message'");
   });
 
   it('Foundation shell exposes accessible landmarks and navigation controls', () => {
@@ -249,16 +251,17 @@ describe('Maestro UI runtime shell', () => {
     expect(html).toContain('id="main-content"');
   });
 
-  it('Registry vertical slice is routed through a command gateway', () => {
+  it('Registry commands route through Otto command service, not the UI server', () => {
     const testFile = fileURLToPath(import.meta.url);
     const repoRoot = path.resolve(path.dirname(testFile), '..');
+    const app = readFileSync(path.join(repoRoot, 'ui', 'maestro-shell', 'app.js'), 'utf8');
     const server = readFileSync(path.join(repoRoot, 'ui', 'maestro-shell', 'server.mjs'), 'utf8');
     const manifest = readFileSync(path.join(repoRoot, 'otto', 'maestro-commands.json'), 'utf8');
 
-    expect(server).toContain("pathname.startsWith('/v1/commands/')");
-    expect(server).toContain('CanonicalRegistryService');
-    expect(server).toContain('maestro.registry.register');
-    expect(server).toContain('maestro.registry.health');
+    expect(app).toContain('fetch(`${OTTO_COMMAND_BASE}/${commandName}`');
+    expect(server).not.toContain("pathname.startsWith('/v1/commands/')");
+    expect(server).not.toContain('CanonicalRegistryService');
+    expect(app).not.toMatch(/fetch\(`\/v1\/commands\/\$\{commandName\}`/);
     expect(manifest).toContain('maestro.registry.register');
     expect(manifest).toContain('maestro.registry.activate');
   });
@@ -287,14 +290,15 @@ describe('Maestro UI runtime shell', () => {
     expect(nav).toContain('Prompt Library');
   });
 
-  it('Prompt Library vertical slice routes through the command gateway', () => {
+  it('Prompt Library routes through Otto command service and service-owned preview', () => {
     const testFile = fileURLToPath(import.meta.url);
     const repoRoot = path.resolve(path.dirname(testFile), '..');
+    const app = readFileSync(path.join(repoRoot, 'ui', 'maestro-shell', 'app.js'), 'utf8');
     const server = readFileSync(path.join(repoRoot, 'ui', 'maestro-shell', 'server.mjs'), 'utf8');
     const manifest = readFileSync(path.join(repoRoot, 'otto', 'maestro-commands.json'), 'utf8');
-    expect(server).toContain('PromptLibraryService');
-    expect(server).toContain('maestro.prompt.create');
-    expect(server).toContain('maestro.prompt.render');
+    expect(app).toContain("postPromptCommand('maestro.prompt.render'");
+    expect(app).not.toContain('replaceAll(`{{${variableInput.dataset.previewVariable}}}`');
+    expect(server).not.toContain('PromptLibraryService');
     expect(manifest).toContain('maestro.prompt.create');
     expect(manifest).toContain('maestro.prompt.share');
   });
@@ -315,16 +319,71 @@ describe('Maestro UI runtime shell', () => {
     expect(nav).toContain('Context Library');
   });
 
-  it('Context Library routes through command gateway without provider inference', () => {
+  it('Context Library routes through Otto command service without UI composition', () => {
     const testFile = fileURLToPath(import.meta.url);
     const repoRoot = path.resolve(path.dirname(testFile), '..');
+    const app = readFileSync(path.join(repoRoot, 'ui', 'maestro-shell', 'app.js'), 'utf8');
     const server = readFileSync(path.join(repoRoot, 'ui', 'maestro-shell', 'server.mjs'), 'utf8');
     const manifest = readFileSync(path.join(repoRoot, 'otto', 'maestro-commands.json'), 'utf8');
-    expect(server).toContain('ContextLibraryService');
-    expect(server).toContain('maestro.context.preview-with-prompt');
+    expect(app).toContain("postContextCommand('maestro.context.preview-with-prompt'");
+    expect(server).not.toContain('ContextLibraryService');
     expect(server).not.toMatch(/maestro\.context\.[a-z-]+.*fetch\(/);
     expect(manifest).toContain('maestro.context.create');
     expect(manifest).toContain('maestro.context.preview-with-prompt');
+  });
+
+  it('Workbench exposes session, composition, preview, and metadata controls', () => {
+    const testFile = fileURLToPath(import.meta.url);
+    const repoRoot = path.resolve(path.dirname(testFile), '..');
+    const app = readFileSync(path.join(repoRoot, 'ui', 'maestro-shell', 'app.js'), 'utf8');
+    const css = readFileSync(path.join(repoRoot, 'ui', 'maestro-shell', 'styles.css'), 'utf8');
+    const nav = readFileSync(path.join(repoRoot, 'ui', 'navigation', 'maestro-panels.json'), 'utf8');
+    expect(app).toContain("label === 'Workbench'");
+    expect(app).toContain('workbench-session-form');
+    expect(app).toContain('workbench-preview-output');
+    expect(app).toContain('maestro.workbench.create');
+    expect(app).toContain('maestro.workbench.compose');
+    expect(app).toContain('No provider or agent execution occurs');
+    expect(css).toContain('.workbench-grid');
+    expect(nav).toContain('Workbench');
+  });
+
+  it('Workbench routes through Otto command service without agent execution', () => {
+    const testFile = fileURLToPath(import.meta.url);
+    const repoRoot = path.resolve(path.dirname(testFile), '..');
+    const app = readFileSync(path.join(repoRoot, 'ui', 'maestro-shell', 'app.js'), 'utf8');
+    const server = readFileSync(path.join(repoRoot, 'ui', 'maestro-shell', 'server.mjs'), 'utf8');
+    const manifest = readFileSync(path.join(repoRoot, 'otto', 'maestro-commands.json'), 'utf8');
+    expect(app).toContain("postWorkbenchCommand('maestro.workbench.compose'");
+    expect(server).not.toContain('WorkbenchService');
+    expect(manifest).toContain('maestro.workbench.create');
+    expect(manifest).toContain('maestro.workbench.archive');
+  });
+
+  it('Agent Profiles exposes draft profile creation and lifecycle controls', () => {
+    const testFile = fileURLToPath(import.meta.url);
+    const repoRoot = path.resolve(path.dirname(testFile), '..');
+    const app = readFileSync(path.join(repoRoot, 'ui', 'maestro-shell', 'app.js'), 'utf8');
+    const css = readFileSync(path.join(repoRoot, 'ui', 'maestro-shell', 'styles.css'), 'utf8');
+    const nav = readFileSync(path.join(repoRoot, 'ui', 'navigation', 'maestro-panels.json'), 'utf8');
+    expect(app).toContain("label === 'Agent Profiles'");
+    expect(app).toContain('agent-profile-form');
+    expect(app).toContain('maestro.profile.create');
+    expect(app).toContain('maestro.profile.sandbox');
+    expect(css).toContain('.agent-profile-grid');
+    expect(nav).toContain('Agent Profiles');
+  });
+
+  it('Agent Profiles routes through Otto command service without UI runtime execution', () => {
+    const testFile = fileURLToPath(import.meta.url);
+    const repoRoot = path.resolve(path.dirname(testFile), '..');
+    const app = readFileSync(path.join(repoRoot, 'ui', 'maestro-shell', 'app.js'), 'utf8');
+    const server = readFileSync(path.join(repoRoot, 'ui', 'maestro-shell', 'server.mjs'), 'utf8');
+    const manifest = readFileSync(path.join(repoRoot, 'otto', 'maestro-commands.json'), 'utf8');
+    expect(app).toContain("postProfileCommand('maestro.profile.create'");
+    expect(server).not.toContain('AgentProfileService');
+    expect(manifest).toContain('maestro.profile.create');
+    expect(manifest).toContain('maestro.profile.sandbox');
   });
 
   it('Occupied Port Recovery Test', async () => {

@@ -24,7 +24,7 @@ export class AgentProfileRepository {
         serializedProfile TEXT NOT NULL,
         contentHash TEXT NOT NULL,
         createdAt TEXT NOT NULL,
-        updatedAt TEXT NOT NOT NULL,
+        updatedAt TEXT NOT NULL,
         PRIMARY KEY (profileId, profileVersion)
       );
       CREATE INDEX IF NOT EXISTS idx_agent_profile_owner
@@ -110,6 +110,15 @@ export class AgentProfileRepository {
     return [...latestByProfile.values()].sort((left, right) =>
       left.profileName.localeCompare(right.profileName)
     );
+  }
+
+  getVersions(profileId: string): AgentProfile[] {
+    const rows = this.database.prepare(`
+      SELECT serializedProfile FROM agent_profile_versions
+      WHERE profileId = ?
+      ORDER BY createdAt ASC
+    `).all(profileId) as Array<{ serializedProfile: string }>;
+    return rows.map((row) => JSON.parse(row.serializedProfile) as AgentProfile);
   }
 
   appendEvent(event: AgentProfileEvent): void {

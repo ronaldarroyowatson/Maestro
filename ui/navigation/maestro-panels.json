@@ -39,6 +39,16 @@
       "panel": "context-library"
     },
     {
+      "id": "maestro.workbench",
+      "label": "Workbench",
+      "panel": "workbench"
+    },
+    {
+      "id": "maestro.agent-profiles",
+      "label": "Agent Profiles",
+      "panel": "agent-profiles"
+    },
+    {
       "id": "maestro.ai-center",
       "label": "AI Center",
       "panel": "ai-center"

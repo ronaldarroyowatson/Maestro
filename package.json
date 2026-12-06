@@ -1,6 +1,6 @@
 {
     "name": "maestro",
-    "version": "0.7.5",
+    "version": "0.7.6",
     "private": true,
     "type": "module",
     "scripts": {
@@ -23,7 +23,10 @@
         "validate:phase-i-end-to-end": "node --import tsx ./scripts/validate-phase-i-end-to-end.ts",
         "verify:product-features": "node --import tsx ./scripts/verify-maestro-product-features.ts",
         "capture:observability-evidence": "node ./scripts/capture-observability-ui.mjs",
-        "ui:serve": "node --import tsx ./ui/maestro-shell/server.mjs"
+        "ui:serve": "node --import tsx ./ui/maestro-shell/server.mjs",
+        "generate:parity": "node --import tsx ./scripts/validate-architecture-governance.ts",
+        "validate:architecture": "node --import tsx ./scripts/validate-architecture-governance.ts --check && vitest run tests/command-architecture-parity.test.ts",
+        "validate:governance": "npm run validate:architecture && npm run validate:command-service"
     },
     "dependencies": {
         "@otto/command-service": "file:../otto-command-service",

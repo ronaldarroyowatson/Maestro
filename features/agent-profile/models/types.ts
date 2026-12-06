@@ -63,6 +63,7 @@ export type AgentProfile = {
   contentHash: string;
   createdAt: string;
   updatedAt: string;
+  availableLifecycleActions?: AgentProfileLifecycleAction[];
 };
 
 export type CreateAgentProfileInput = {
@@ -77,6 +78,7 @@ export type CreateAgentProfileInput = {
   contextReferences?: ContextReference[];
   knowledgeSourceIds?: string[];
   toolGrants?: ToolGrant[];
+  permissionProfile?: PermissionProfile;
 };
 
 export type UpdateAgentProfileDraftInput = {
@@ -92,6 +94,7 @@ export type UpdateAgentProfileDraftInput = {
   contextReferences?: ContextReference[];
   knowledgeSourceIds?: string[];
   toolGrants?: ToolGrant[];
+  permissionProfile?: PermissionProfile;
 };
 
 export type AgentProfileEventType =
@@ -109,3 +112,5 @@ export type AgentProfileEvent = {
   payloadHash: string;
   reason: string;
 };
+
+export type AgentProfileLifecycleAction = 'sandbox';

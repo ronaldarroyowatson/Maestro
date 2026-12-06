@@ -2,7 +2,7 @@
   "$schema": "./schemas/maestro-payload.schema.json",
   "schemaVersion": "1.0.0",
   "payloadId": "maestro-runtime-stable",
-  "payloadVersion": "0.7.5",
+  "payloadVersion": "0.7.6",
   "product": {
     "id": "maestro",
     "name": "Maestro Runtime",

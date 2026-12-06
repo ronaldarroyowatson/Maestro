@@ -14,7 +14,10 @@
 | Canonical Registry Foundation | identity, lifecycle, SQLite/event infrastructure | Registry | authoritative resource discovery and state | find and govern resources |
 | Provider/Model Registry Browser | canonical registry, provider/model relationship | Registry | provider and model inventory | register and inspect providers/models |
 | Prompt Library | prompt entity, repository, versioning, lifecycle | Prompt | reusable prompt assets | create, preview, share, and retire prompts |
-| Context Engine Primitives | document, vocabulary, layout, historical context | Context | prompt grounding foundations | assemble structured context |
+| Context Library | context entity, repository, lifecycle, serialization | Context | reusable governed context assets | create, preview, share, and retire contexts |
+| Prompt + Context Composition | exact prompt/context versions and local preview | Workbench/Foundation | reproducible composition | inspect exact Prompt/Context inputs |
+| Workbench Composition Sessions | prompt/context versions, session persistence, preview validation | Workbench | reusable builder workspace foundation | save, resume, validate, and archive compositions |
+| Agent Profile Draft Management | registry, prompt/context references, model binding, profile persistence | Agent Configuration | canonical draft profile baseline for future governance and execution | create, update, inspect, and sandbox profile drafts |
 | Security Sandbox | Otto sandbox, policy, history | Security/Execution | bounded execution | safe experimentation |
 | Approval and Audit Primitives | policy, approval, history | Governance | trace and containment | reconstruct decisions |
 | Node Graph Foundation | graph validation and persistence | Workflow | reusable workflow structure | author and inspect graphs |
@@ -25,11 +28,8 @@
 
 | Capability | Required dependencies | Supporting domains | Business value | User value |
 | --- | --- | --- | --- | --- |
-| Context Library | context entity, repository, lifecycle, events | Context/Registry | reusable governed context assets | create and attach context |
 | Knowledge Source Library | context library, sources, provenance | Context/Knowledge | managed grounding data | reuse verified sources |
-| Agent Profile Draft | registry, prompt, context, tool, model binding | Agent Configuration | canonical governed configuration | create and save a profile |
 | Profile Versioning | Agent Profile, repository, immutable artifacts | Agent Configuration/Registry | safe reuse and rollback | compare versions |
-| Workbench | Agent Profile, prompt, context, tools, run trace | Workbench/Evidence | primary builder experience | configure and test agents |
 | Evaluation Suite | profile/binding/context/prompt versions | Evidence | objective quality and drift evidence | compare configurations |
 | Trust Lifecycle | evidence, approval, policy | Trust/Governance | controlled promotion | understand and approve trust |
 | Workflow Composition | trusted profiles, typed contracts | Workflow | governed multi-agent systems | compose tested assets |

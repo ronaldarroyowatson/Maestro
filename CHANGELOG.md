@@ -6,6 +6,44 @@
 
 ### Added
 
+- Added roadmap-driven next-capability planning and implementation artifacts:
+  - `ROADMAP-PROGRESS-ASSESSMENT.md`
+  - `NEXT-CAPABILITY-ANALYSIS.md`
+  - `NEXT-SPRINT-RECOMMENDATION.md`
+  - `NEXT-SPRINT-IMPLEMENTATION-PLAN.md`
+  - `NEXT-SPRINT-HANDOFF.md`
+- Added Agent Profile Draft Management domain:
+  - draft profile create/update/list/get/sandbox lifecycle;
+  - profile prompt/context version reference validation;
+  - command-service contracts and GUI command-backed panel;
+  - cross-repo command schema/handler/generated CLI/API parity updates.
+- Added Maestro `0.7.6` bugfix release metadata:
+  - Bumped package, package lock, Otto module manifest, Otto module index, and Maestro payload metadata to `0.7.6`.
+- Added architecture enforcement and prevention tooling:
+  - `ARCHITECTURE-LAWS.md`
+  - `ARCHITECTURE-COMPLIANCE-BASELINE.md`
+  - `APPROVED-ARCHITECTURE-EXEMPTIONS.md`
+  - `GUI-CLI-PARITY.json`
+  - automated architecture, parity, handler, schema, and UI governance checks;
+  - `architecture-governance.yml` CI workflow.
+- Added command-service-first remediation artifacts:
+  - `COMMAND-ARCHITECTURE-REMEDIATION-PLAN.md`
+  - `GUI-CLI-PARITY-AUDIT-V2.md`
+- Registered all 31 Maestro domain commands in Otto command-service and generated CLI/API surfaces.
+- Removed UI-local domain command routing and domain repository ownership.
+- Added `GUI-CLI-PARITY-AUDIT.md` with end-to-end GUI-to-command trace,
+  capability matrix, missing-command/UI findings, duplicate-logic review,
+  governance violations, and remediation priorities.
+- Added the Prompt/Context Composition Workbench domain:
+  - Workbench sessions and exact prompt/context versions;
+  - local composition preview and validation;
+  - session persistence, lifecycle, and events;
+  - Workbench application-shell integration;
+  - `WORKBENCH-HANDOFF.md`.
+- Added post-Context capability analysis and Workbench next-domain planning:
+  - `POST-CONTEXT-CAPABILITY-REVIEW.md`
+  - `NEXT-DOMAIN-JUSTIFICATION.md`
+  - `NEXT-DOMAIN-IMPLEMENTATION-PLAN.md`
 - Added Maestro `0.7.5` bugfix release metadata:
   - Bumped package, package lock, Otto module manifest, Otto module index, and Maestro payload metadata to `0.7.5`.
   - Synced the completed Context Library primary domain implementation.

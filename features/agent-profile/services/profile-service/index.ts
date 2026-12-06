@@ -1,0 +1,223 @@
+import { createHash, randomUUID } from 'node:crypto';
+import type {
+  AgentProfile,
+  AgentProfileEvent,
+  AgentProfileLifecycleAction,
+  CreateAgentProfileInput,
+  PermissionProfile,
+  UpdateAgentProfileDraftInput
+} from '../../models/types.js';
+import { AgentProfileEventBus } from '../profile-event-bus/index.js';
+import { AgentProfileRepository } from '../profile-repository/index.js';
+import {
+  AgentProfileValidationError,
+  AgentProfileValidator
+} from '../profile-validator/index.js';
+import type { PromptLibraryStore } from '../../../prompt-engine/services/prompt-library-store/index.js';
+import type { ContextLibraryStore } from '../../../context-engine/services/context-library-store/index.js';
+
+const DEFAULT_PERMISSION_PROFILE: PermissionProfile = {
+  filesystemRead: false,
+  filesystemWrite: false,
+  networkAccess: false,
+  secretAccess: false,
+  externalEffect: false,
+  dataClassification: 'internal'
+};
+
+export class AgentProfileService {
+  readonly validator = new AgentProfileValidator();
+  readonly eventBus: AgentProfileEventBus;
+
+  constructor(
+    private readonly repository: AgentProfileRepository,
+    private readonly promptStore: PromptLibraryStore,
+    private readonly contextStore: ContextLibraryStore
+  ) {
+    this.eventBus = new AgentProfileEventBus(repository);
+  }
+
+  createDraft(input: CreateAgentProfileInput, actorId: string): AgentProfile {
+    this.requireActor(actorId);
+    this.validator.validateCreate(input);
+    this.assertPromptReferencesExist(input.promptReferences ?? []);
+    this.assertContextReferencesExist(input.contextReferences ?? []);
+
+    const now = new Date().toISOString();
+    const profile: AgentProfile = {
+      profileId: `profile-${randomUUID()}`,
+      profileName: input.profileName.trim(),
+      ownerId: input.ownerId.trim(),
+      description: input.description?.trim() ?? '',
+      intendedUse: input.intendedUse.trim(),
+      prohibitedUse: input.prohibitedUse?.trim() || 'None stated',
+      knownLimitations: [...(input.knownLimitations ?? [])],
+      modelBinding: { ...input.modelBinding },
+      promptReferences: [...(input.promptReferences ?? [])],
+      contextReferences: [...(input.contextReferences ?? [])],
+      knowledgeSourceIds: [...(input.knowledgeSourceIds ?? [])],
+      toolGrants: [...(input.toolGrants ?? [])],
+      permissionProfile: input.permissionProfile ?? { ...DEFAULT_PERMISSION_PROFILE },
+      lifecycleState: 'Draft',
+      profileVersion: '1.0.0',
+      contentHash: '',
+      createdAt: now,
+      updatedAt: now
+    };
+    profile.contentHash = this.hash(profile);
+    this.validator.validateProfile(profile);
+    this.repository.save(profile);
+    this.eventBus.publish('profile.created', profile, actorId, 'Agent Profile draft created');
+    return this.withAvailableActions(profile);
+  }
+
+  updateDraft(input: UpdateAgentProfileDraftInput, actorId: string): AgentProfile {
+    this.requireActor(actorId);
+    this.validator.validateUpdate(input);
+
+    const current = this.repository.get(input.profileId);
+    if (current.lifecycleState !== 'Draft') {
+      throw new AgentProfileValidationError('Only a Draft Agent Profile can be updated.');
+    }
+
+    if (input.promptReferences !== undefined) {
+      this.assertPromptReferencesExist(input.promptReferences);
+    }
+    if (input.contextReferences !== undefined) {
+      this.assertContextReferencesExist(input.contextReferences);
+    }
+
+    const next: AgentProfile = {
+      ...current,
+      profileName: input.profileName?.trim() ?? current.profileName,
+      ownerId: input.ownerId?.trim() ?? current.ownerId,
+      description: input.description?.trim() ?? current.description,
+      intendedUse: input.intendedUse?.trim() ?? current.intendedUse,
+      prohibitedUse: input.prohibitedUse?.trim() ?? current.prohibitedUse,
+      knownLimitations: input.knownLimitations ? [...input.knownLimitations] : current.knownLimitations,
+      modelBinding: input.modelBinding ? { ...input.modelBinding } : current.modelBinding,
+      promptReferences: input.promptReferences ? [...input.promptReferences] : current.promptReferences,
+      contextReferences: input.contextReferences ? [...input.contextReferences] : current.contextReferences,
+      knowledgeSourceIds: input.knowledgeSourceIds ? [...input.knowledgeSourceIds] : current.knowledgeSourceIds,
+      toolGrants: input.toolGrants ? [...input.toolGrants] : current.toolGrants,
+      permissionProfile: input.permissionProfile ? { ...input.permissionProfile } : current.permissionProfile,
+      profileVersion: this.nextPatchVersion(current.profileVersion),
+      updatedAt: new Date().toISOString()
+    };
+    next.contentHash = this.hash(next);
+    this.validator.validateProfile(next);
+    this.repository.save(next);
+    this.eventBus.publish('profile.updated', next, actorId, 'Agent Profile draft updated');
+    return this.withAvailableActions(next);
+  }
+
+  get(profileId: string, profileVersion?: string): AgentProfile {
+    if (!profileId.trim()) {
+      throw new AgentProfileValidationError('profileId is required.');
+    }
+    return this.withAvailableActions(this.repository.get(profileId, profileVersion));
+  }
+
+  list(options: { nameContains?: string; lifecycleState?: AgentProfile['lifecycleState']; ownerId?: string } = {}): AgentProfile[] {
+    const nameContains = options.nameContains?.toLowerCase().trim();
+    return this.repository
+      .list()
+      .filter((profile) => {
+        if (nameContains && !profile.profileName.toLowerCase().includes(nameContains)) return false;
+        if (options.lifecycleState && profile.lifecycleState !== options.lifecycleState) return false;
+        if (options.ownerId && profile.ownerId !== options.ownerId) return false;
+        return true;
+      })
+      .map((profile) => this.withAvailableActions(profile));
+  }
+
+  sandbox(profileId: string, actorId: string, reason: string): AgentProfile {
+    this.requireActor(actorId);
+    if (!reason.trim()) {
+      throw new AgentProfileValidationError('Lifecycle transition reason is required.');
+    }
+    const current = this.repository.get(profileId);
+    if (current.lifecycleState !== 'Draft') {
+      throw new AgentProfileValidationError('Only Draft profiles can enter Sandboxed Testing.');
+    }
+    const next: AgentProfile = {
+      ...current,
+      lifecycleState: 'Sandboxed Testing',
+      profileVersion: this.nextPatchVersion(current.profileVersion),
+      updatedAt: new Date().toISOString()
+    };
+    next.contentHash = this.hash(next);
+    this.repository.save(next);
+    this.eventBus.publish('profile.sandboxed', next, actorId, reason);
+    return this.withAvailableActions(next);
+  }
+
+  listEvents(profileId?: string): AgentProfileEvent[] {
+    return this.repository.listEvents(profileId);
+  }
+
+  private withAvailableActions(profile: AgentProfile): AgentProfile {
+    const availableLifecycleActions: AgentProfileLifecycleAction[] =
+      profile.lifecycleState === 'Draft' ? ['sandbox'] : [];
+    return { ...profile, availableLifecycleActions };
+  }
+
+  private assertPromptReferencesExist(promptReferences: AgentProfile['promptReferences']): void {
+    for (const reference of promptReferences) {
+      try {
+        this.promptStore.get(reference.promptId, reference.promptVersion);
+      } catch (error) {
+        throw new AgentProfileValidationError(
+          `Prompt reference could not be resolved: ${reference.promptId}@${reference.promptVersion}${error instanceof Error ? ` (${error.message})` : ''}`
+        );
+      }
+    }
+  }
+
+  private assertContextReferencesExist(contextReferences: AgentProfile['contextReferences']): void {
+    for (const reference of contextReferences) {
+      try {
+        this.contextStore.get(reference.contextId, reference.contextVersion);
+      } catch (error) {
+        throw new AgentProfileValidationError(
+          `Context reference could not be resolved: ${reference.contextId}@${reference.contextVersion}${error instanceof Error ? ` (${error.message})` : ''}`
+        );
+      }
+    }
+  }
+
+  private nextPatchVersion(version: string): string {
+    const match = /^(\d+)\.(\d+)\.(\d+)$/.exec(version);
+    if (!match) {
+      throw new AgentProfileValidationError('Current profile version is not semantic.');
+    }
+    return `${match[1]}.${match[2]}.${Number(match[3]) + 1}`;
+  }
+
+  private requireActor(actorId: string): void {
+    if (!actorId.trim()) {
+      throw new AgentProfileValidationError('actorId is required.');
+    }
+  }
+
+  private hash(profile: AgentProfile): string {
+    const payload = {
+      profileId: profile.profileId,
+      profileName: profile.profileName,
+      ownerId: profile.ownerId,
+      description: profile.description,
+      intendedUse: profile.intendedUse,
+      prohibitedUse: profile.prohibitedUse,
+      knownLimitations: profile.knownLimitations,
+      modelBinding: profile.modelBinding,
+      promptReferences: profile.promptReferences,
+      contextReferences: profile.contextReferences,
+      knowledgeSourceIds: profile.knowledgeSourceIds,
+      toolGrants: profile.toolGrants,
+      permissionProfile: profile.permissionProfile,
+      lifecycleState: profile.lifecycleState,
+      profileVersion: profile.profileVersion
+    };
+    return createHash('sha256').update(JSON.stringify(payload)).digest('hex');
+  }
+}

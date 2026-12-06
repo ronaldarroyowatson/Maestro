@@ -24,7 +24,8 @@
             "default": "stable"
           }
         }
-      }
+      },
+      "handler": "maestroInstall.mjs#handle"
     },
     {
       "id": "otto.maestro.update",
@@ -39,7 +40,8 @@
             "default": "stable"
           }
         }
-      }
+      },
+      "handler": "maestroUpdate.mjs#handle"
     },
     {
       "id": "otto.maestro.repair",
@@ -54,7 +56,8 @@
             "default": false
           }
         }
-      }
+      },
+      "handler": "maestroRepair.mjs#handle"
     },
     {
       "id": "otto.maestro.uninstall",
@@ -69,7 +72,8 @@
             "default": false
           }
         }
-      }
+      },
+      "handler": "maestroUninstall.mjs#handle"
     },
     {
       "id": "maestro.registry.register",
@@ -77,7 +81,9 @@
       "description": "Register a canonical Maestro provider, model, tool, or resource.",
       "commandServiceSchema": "maestro.registry.register",
       "payload": {
-        "required": ["resource"],
+        "required": [
+          "resource"
+        ],
         "properties": {
           "resource": {
             "type": "object"
@@ -86,7 +92,8 @@
             "type": "string"
           }
         }
-      }
+      },
+      "handler": "maestroDomains.mjs#registryRegister"
     },
     {
       "id": "maestro.registry.discover",
@@ -94,7 +101,9 @@
       "description": "Record a discovered resource before registration.",
       "commandServiceSchema": "maestro.registry.discover",
       "payload": {
-        "required": ["resource"],
+        "required": [
+          "resource"
+        ],
         "properties": {
           "resource": {
             "type": "object"
@@ -103,7 +112,8 @@
             "type": "string"
           }
         }
-      }
+      },
+      "handler": "maestroDomains.mjs#registryDiscover"
     },
     {
       "id": "maestro.registry.list",
@@ -115,9 +125,13 @@
         "properties": {
           "filter": {
             "type": "object"
+          },
+          "actorId": {
+            "type": "string"
           }
         }
-      }
+      },
+      "handler": "maestroDomains.mjs#registryList"
     },
     {
       "id": "maestro.registry.get",
@@ -125,16 +139,22 @@
       "description": "Get a canonical registry resource by identity and optional version.",
       "commandServiceSchema": "maestro.registry.get",
       "payload": {
-        "required": ["resourceId"],
+        "required": [
+          "resourceId"
+        ],
         "properties": {
           "resourceId": {
             "type": "string"
           },
           "version": {
             "type": "string"
+          },
+          "actorId": {
+            "type": "string"
           }
         }
-      }
+      },
+      "handler": "maestroDomains.mjs#registryGet"
     },
     {
       "id": "maestro.registry.health",
@@ -143,8 +163,13 @@
       "commandServiceSchema": "maestro.registry.health",
       "payload": {
         "required": [],
-        "properties": {}
-      }
+        "properties": {
+          "actorId": {
+            "type": "string"
+          }
+        }
+      },
+      "handler": "maestroDomains.mjs#registryHealth"
     },
     {
       "id": "maestro.registry.activate",
@@ -152,14 +177,26 @@
       "description": "Activate a registered canonical resource.",
       "commandServiceSchema": "maestro.registry.activate",
       "payload": {
-        "required": ["resourceId", "version"],
+        "required": [
+          "resourceId",
+          "version"
+        ],
         "properties": {
-          "resourceId": { "type": "string" },
-          "version": { "type": "string" },
-          "reason": { "type": "string" },
-          "actorId": { "type": "string" }
+          "resourceId": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "actorId": {
+            "type": "string"
+          }
         }
-      }
+      },
+      "handler": "maestroDomains.mjs#registryActivate"
     },
     {
       "id": "maestro.registry.deprecate",
@@ -167,14 +204,26 @@
       "description": "Deprecate an active canonical resource.",
       "commandServiceSchema": "maestro.registry.deprecate",
       "payload": {
-        "required": ["resourceId", "version"],
+        "required": [
+          "resourceId",
+          "version"
+        ],
         "properties": {
-          "resourceId": { "type": "string" },
-          "version": { "type": "string" },
-          "reason": { "type": "string" },
-          "actorId": { "type": "string" }
+          "resourceId": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "actorId": {
+            "type": "string"
+          }
         }
-      }
+      },
+      "handler": "maestroDomains.mjs#registryDeprecate"
     },
     {
       "id": "maestro.registry.retire",
@@ -182,14 +231,26 @@
       "description": "Retire a canonical resource.",
       "commandServiceSchema": "maestro.registry.retire",
       "payload": {
-        "required": ["resourceId", "version"],
+        "required": [
+          "resourceId",
+          "version"
+        ],
         "properties": {
-          "resourceId": { "type": "string" },
-          "version": { "type": "string" },
-          "reason": { "type": "string" },
-          "actorId": { "type": "string" }
+          "resourceId": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "actorId": {
+            "type": "string"
+          }
         }
-      }
+      },
+      "handler": "maestroDomains.mjs#registryRetire"
     },
     {
       "id": "maestro.prompt.create",
@@ -197,12 +258,19 @@
       "description": "Create a versioned prompt draft.",
       "commandServiceSchema": "maestro.prompt.create",
       "payload": {
-        "required": ["prompt"],
+        "required": [
+          "prompt"
+        ],
         "properties": {
-          "prompt": { "type": "object" },
-          "actorId": { "type": "string" }
+          "prompt": {
+            "type": "object"
+          },
+          "actorId": {
+            "type": "string"
+          }
         }
-      }
+      },
+      "handler": "maestroDomains.mjs#promptCreate"
     },
     {
       "id": "maestro.prompt.update",
@@ -210,12 +278,19 @@
       "description": "Create a new version of a prompt draft.",
       "commandServiceSchema": "maestro.prompt.update",
       "payload": {
-        "required": ["prompt"],
+        "required": [
+          "prompt"
+        ],
         "properties": {
-          "prompt": { "type": "object" },
-          "actorId": { "type": "string" }
+          "prompt": {
+            "type": "object"
+          },
+          "actorId": {
+            "type": "string"
+          }
         }
-      }
+      },
+      "handler": "maestroDomains.mjs#promptUpdate"
     },
     {
       "id": "maestro.prompt.list",
@@ -225,9 +300,15 @@
       "payload": {
         "required": [],
         "properties": {
-          "filter": { "type": "object" }
+          "filter": {
+            "type": "object"
+          },
+          "actorId": {
+            "type": "string"
+          }
         }
-      }
+      },
+      "handler": "maestroDomains.mjs#promptList"
     },
     {
       "id": "maestro.prompt.get",
@@ -235,12 +316,22 @@
       "description": "Get a prompt asset and optional version.",
       "commandServiceSchema": "maestro.prompt.get",
       "payload": {
-        "required": ["promptId"],
+        "required": [
+          "promptId"
+        ],
         "properties": {
-          "promptId": { "type": "string" },
-          "version": { "type": "string" }
+          "promptId": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          },
+          "actorId": {
+            "type": "string"
+          }
         }
-      }
+      },
+      "handler": "maestroDomains.mjs#promptGet"
     },
     {
       "id": "maestro.prompt.render",
@@ -248,13 +339,27 @@
       "description": "Render a prompt with explicit preview values.",
       "commandServiceSchema": "maestro.prompt.render",
       "payload": {
-        "required": ["promptId", "version", "values"],
+        "required": [
+          "promptId",
+          "version",
+          "values"
+        ],
         "properties": {
-          "promptId": { "type": "string" },
-          "version": { "type": "string" },
-          "values": { "type": "object" }
+          "promptId": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          },
+          "values": {
+            "type": "object"
+          },
+          "actorId": {
+            "type": "string"
+          }
         }
-      }
+      },
+      "handler": "maestroDomains.mjs#promptRender"
     },
     {
       "id": "maestro.prompt.share",
@@ -262,13 +367,22 @@
       "description": "Share a validated prompt draft.",
       "commandServiceSchema": "maestro.prompt.share",
       "payload": {
-        "required": ["promptId"],
+        "required": [
+          "promptId"
+        ],
         "properties": {
-          "promptId": { "type": "string" },
-          "reason": { "type": "string" },
-          "actorId": { "type": "string" }
+          "promptId": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "actorId": {
+            "type": "string"
+          }
         }
-      }
+      },
+      "handler": "maestroDomains.mjs#promptShare"
     },
     {
       "id": "maestro.prompt.deprecate",
@@ -276,13 +390,22 @@
       "description": "Deprecate a shared prompt.",
       "commandServiceSchema": "maestro.prompt.deprecate",
       "payload": {
-        "required": ["promptId"],
+        "required": [
+          "promptId"
+        ],
         "properties": {
-          "promptId": { "type": "string" },
-          "reason": { "type": "string" },
-          "actorId": { "type": "string" }
+          "promptId": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "actorId": {
+            "type": "string"
+          }
         }
-      }
+      },
+      "handler": "maestroDomains.mjs#promptDeprecate"
     },
     {
       "id": "maestro.prompt.archive",
@@ -290,13 +413,22 @@
       "description": "Archive a deprecated prompt.",
       "commandServiceSchema": "maestro.prompt.archive",
       "payload": {
-        "required": ["promptId"],
+        "required": [
+          "promptId"
+        ],
         "properties": {
-          "promptId": { "type": "string" },
-          "reason": { "type": "string" },
-          "actorId": { "type": "string" }
+          "promptId": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "actorId": {
+            "type": "string"
+          }
         }
-      }
+      },
+      "handler": "maestroDomains.mjs#promptArchive"
     },
     {
       "id": "maestro.context.create",
@@ -304,12 +436,19 @@
       "description": "Create a versioned context draft.",
       "commandServiceSchema": "maestro.context.create",
       "payload": {
-        "required": ["context"],
+        "required": [
+          "context"
+        ],
         "properties": {
-          "context": { "type": "object" },
-          "actorId": { "type": "string" }
+          "context": {
+            "type": "object"
+          },
+          "actorId": {
+            "type": "string"
+          }
         }
-      }
+      },
+      "handler": "maestroDomains.mjs#contextCreate"
     },
     {
       "id": "maestro.context.update",
@@ -317,12 +456,19 @@
       "description": "Create a new context draft version.",
       "commandServiceSchema": "maestro.context.update",
       "payload": {
-        "required": ["context"],
+        "required": [
+          "context"
+        ],
         "properties": {
-          "context": { "type": "object" },
-          "actorId": { "type": "string" }
+          "context": {
+            "type": "object"
+          },
+          "actorId": {
+            "type": "string"
+          }
         }
-      }
+      },
+      "handler": "maestroDomains.mjs#contextUpdate"
     },
     {
       "id": "maestro.context.list",
@@ -332,9 +478,15 @@
       "payload": {
         "required": [],
         "properties": {
-          "filter": { "type": "object" }
+          "filter": {
+            "type": "object"
+          },
+          "actorId": {
+            "type": "string"
+          }
         }
-      }
+      },
+      "handler": "maestroDomains.mjs#contextList"
     },
     {
       "id": "maestro.context.get",
@@ -342,12 +494,22 @@
       "description": "Get a context asset and optional version.",
       "commandServiceSchema": "maestro.context.get",
       "payload": {
-        "required": ["contextId"],
+        "required": [
+          "contextId"
+        ],
         "properties": {
-          "contextId": { "type": "string" },
-          "version": { "type": "string" }
+          "contextId": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          },
+          "actorId": {
+            "type": "string"
+          }
         }
-      }
+      },
+      "handler": "maestroDomains.mjs#contextGet"
     },
     {
       "id": "maestro.context.serialize",
@@ -355,12 +517,23 @@
       "description": "Serialize an exact context version.",
       "commandServiceSchema": "maestro.context.serialize",
       "payload": {
-        "required": ["contextId", "version"],
+        "required": [
+          "contextId",
+          "version"
+        ],
         "properties": {
-          "contextId": { "type": "string" },
-          "version": { "type": "string" }
+          "contextId": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          },
+          "actorId": {
+            "type": "string"
+          }
         }
-      }
+      },
+      "handler": "maestroDomains.mjs#contextSerialize"
     },
     {
       "id": "maestro.context.preview-with-prompt",
@@ -368,15 +541,35 @@
       "description": "Compose a prompt and context preview without provider inference.",
       "commandServiceSchema": "maestro.context.preview-with-prompt",
       "payload": {
-        "required": ["promptId", "promptVersion", "contextId", "version", "values"],
+        "required": [
+          "promptId",
+          "promptVersion",
+          "contextId",
+          "version",
+          "values"
+        ],
         "properties": {
-          "promptId": { "type": "string" },
-          "promptVersion": { "type": "string" },
-          "contextId": { "type": "string" },
-          "version": { "type": "string" },
-          "values": { "type": "object" }
+          "promptId": {
+            "type": "string"
+          },
+          "promptVersion": {
+            "type": "string"
+          },
+          "contextId": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          },
+          "values": {
+            "type": "object"
+          },
+          "actorId": {
+            "type": "string"
+          }
         }
-      }
+      },
+      "handler": "maestroDomains.mjs#contextPreviewWithPrompt"
     },
     {
       "id": "maestro.context.share",
@@ -384,13 +577,22 @@
       "description": "Share a context draft.",
       "commandServiceSchema": "maestro.context.share",
       "payload": {
-        "required": ["contextId"],
+        "required": [
+          "contextId"
+        ],
         "properties": {
-          "contextId": { "type": "string" },
-          "reason": { "type": "string" },
-          "actorId": { "type": "string" }
+          "contextId": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "actorId": {
+            "type": "string"
+          }
         }
-      }
+      },
+      "handler": "maestroDomains.mjs#contextShare"
     },
     {
       "id": "maestro.context.deprecate",
@@ -398,13 +600,22 @@
       "description": "Deprecate a shared context.",
       "commandServiceSchema": "maestro.context.deprecate",
       "payload": {
-        "required": ["contextId"],
+        "required": [
+          "contextId"
+        ],
         "properties": {
-          "contextId": { "type": "string" },
-          "reason": { "type": "string" },
-          "actorId": { "type": "string" }
+          "contextId": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "actorId": {
+            "type": "string"
+          }
         }
-      }
+      },
+      "handler": "maestroDomains.mjs#contextDeprecate"
     },
     {
       "id": "maestro.context.archive",
@@ -412,13 +623,250 @@
       "description": "Archive a deprecated context.",
       "commandServiceSchema": "maestro.context.archive",
       "payload": {
-        "required": ["contextId"],
+        "required": [
+          "contextId"
+        ],
         "properties": {
-          "contextId": { "type": "string" },
-          "reason": { "type": "string" },
-          "actorId": { "type": "string" }
+          "contextId": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "actorId": {
+            "type": "string"
+          }
         }
-      }
+      },
+      "handler": "maestroDomains.mjs#contextArchive"
+    },
+    {
+      "id": "maestro.workbench.create",
+      "command": "maestro workbench create",
+      "description": "Create a Workbench composition session.",
+      "commandServiceSchema": "maestro.workbench.create",
+      "payload": {
+        "required": [
+          "session"
+        ],
+        "properties": {
+          "session": {
+            "type": "object"
+          },
+          "actorId": {
+            "type": "string"
+          }
+        }
+      },
+      "handler": "maestroDomains.mjs#workbenchCreate"
+    },
+    {
+      "id": "maestro.workbench.update",
+      "command": "maestro workbench update",
+      "description": "Update a Draft Workbench composition session.",
+      "commandServiceSchema": "maestro.workbench.update",
+      "payload": {
+        "required": [
+          "session"
+        ],
+        "properties": {
+          "session": {
+            "type": "object"
+          },
+          "actorId": {
+            "type": "string"
+          }
+        }
+      },
+      "handler": "maestroDomains.mjs#workbenchUpdate"
+    },
+    {
+      "id": "maestro.workbench.list",
+      "command": "maestro workbench list",
+      "description": "List saved Workbench sessions.",
+      "commandServiceSchema": "maestro.workbench.list",
+      "payload": {
+        "required": [],
+        "properties": {
+          "actorId": {
+            "type": "string"
+          }
+        }
+      },
+      "handler": "maestroDomains.mjs#workbenchList"
+    },
+    {
+      "id": "maestro.workbench.get",
+      "command": "maestro workbench get",
+      "description": "Get a saved Workbench session.",
+      "commandServiceSchema": "maestro.workbench.get",
+      "payload": {
+        "required": [
+          "sessionId"
+        ],
+        "properties": {
+          "sessionId": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          },
+          "actorId": {
+            "type": "string"
+          }
+        }
+      },
+      "handler": "maestroDomains.mjs#workbenchGet"
+    },
+    {
+      "id": "maestro.workbench.compose",
+      "command": "maestro workbench compose",
+      "description": "Compose a local Workbench preview without provider inference.",
+      "commandServiceSchema": "maestro.workbench.compose",
+      "payload": {
+        "required": [
+          "sessionId"
+        ],
+        "properties": {
+          "sessionId": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          },
+          "actorId": {
+            "type": "string"
+          }
+        }
+      },
+      "handler": "maestroDomains.mjs#workbenchCompose"
+    },
+    {
+      "id": "maestro.workbench.archive",
+      "command": "maestro workbench archive",
+      "description": "Archive a Workbench session.",
+      "commandServiceSchema": "maestro.workbench.archive",
+      "payload": {
+        "required": [
+          "sessionId"
+        ],
+        "properties": {
+          "sessionId": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "actorId": {
+            "type": "string"
+          }
+        }
+      },
+      "handler": "maestroDomains.mjs#workbenchArchive"
+    },
+    {
+      "id": "maestro.profile.create",
+      "command": "maestro profile create",
+      "description": "Create an Agent Profile draft.",
+      "commandServiceSchema": "maestro.profile.create",
+      "payload": {
+        "required": [
+          "profile"
+        ],
+        "properties": {
+          "profile": {
+            "type": "object"
+          },
+          "actorId": {
+            "type": "string"
+          }
+        }
+      },
+      "handler": "maestroDomains.mjs#profileCreate"
+    },
+    {
+      "id": "maestro.profile.update",
+      "command": "maestro profile update",
+      "description": "Update an Agent Profile draft.",
+      "commandServiceSchema": "maestro.profile.update",
+      "payload": {
+        "required": [
+          "profile"
+        ],
+        "properties": {
+          "profile": {
+            "type": "object"
+          },
+          "actorId": {
+            "type": "string"
+          }
+        }
+      },
+      "handler": "maestroDomains.mjs#profileUpdate"
+    },
+    {
+      "id": "maestro.profile.list",
+      "command": "maestro profile list",
+      "description": "List Agent Profiles.",
+      "commandServiceSchema": "maestro.profile.list",
+      "payload": {
+        "required": [],
+        "properties": {
+          "filter": {
+            "type": "object"
+          },
+          "actorId": {
+            "type": "string"
+          }
+        }
+      },
+      "handler": "maestroDomains.mjs#profileList"
+    },
+    {
+      "id": "maestro.profile.get",
+      "command": "maestro profile get",
+      "description": "Get an Agent Profile and optional version.",
+      "commandServiceSchema": "maestro.profile.get",
+      "payload": {
+        "required": [
+          "profileId"
+        ],
+        "properties": {
+          "profileId": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          },
+          "actorId": {
+            "type": "string"
+          }
+        }
+      },
+      "handler": "maestroDomains.mjs#profileGet"
+    },
+    {
+      "id": "maestro.profile.sandbox",
+      "command": "maestro profile sandbox",
+      "description": "Transition a Draft Agent Profile into Sandboxed Testing.",
+      "commandServiceSchema": "maestro.profile.sandbox",
+      "payload": {
+        "required": [
+          "profileId"
+        ],
+        "properties": {
+          "profileId": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "actorId": {
+            "type": "string"
+          }
+        }
+      },
+      "handler": "maestroDomains.mjs#profileSandbox"
     }
   ]
 }

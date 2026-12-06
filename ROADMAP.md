@@ -17,6 +17,9 @@ Canonical provider/model registry, Prompt Library, and Context Library
 vertical slices are complete. They provide reusable identity, version,
 lifecycle, repository, event, validation, preview, and application-shell
 foundations without managed-agent execution.
+Workbench composition sessions and Agent Profile draft management are complete
+as non-executing domains, including exact Prompt/Context references and
+command-service-backed profile draft lifecycle.
 The canonical [MAESTRO-DOMAIN-MODEL.md](MAESTRO-DOMAIN-MODEL.md) also
 separates Maestro's Agent Profile and registry architecture from historical
 Otto/BellForge content and display-management assumptions.
