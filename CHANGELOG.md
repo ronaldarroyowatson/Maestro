@@ -6,6 +6,16 @@
 
 ### Added
 
+- Added Otto ecosystem ownership and boundary audit artifacts:
+  - `OTTO-OWNERSHIP-AUDIT.md`
+  - `REPOSITORY-BOUNDARY-AUDIT.md`
+  - `OTTO-EXTRACTION-CANDIDATES.md`
+  - `NEXT-OTTO-MILESTONE-ANALYSIS.md`
+  - `OTTO-MILESTONE-HANDOFF.md`
+- Updated Otto deployment readiness and ownership matrices after Service Parity V1:
+  - `OTTO-CAPABILITY-GAP-ANALYSIS.md`
+  - `DEPLOYMENT-IMPLEMENTATION-READINESS.md`
+  - `OTTO-MAESTRO-RESPONSIBILITY-MATRIX.md`
 - Added Otto Recovery Core V1 analysis, design, and handoff artifacts:
   - `OTTO-RECOVERY-CORE-ANALYSIS.md`
   - `OTTO-RECOVERY-CORE-DESIGN.md`

@@ -40,3 +40,9 @@ Shared Infrastructure indicates coordinated ownership:
 1. If capability is reusable platform-management logic, it belongs to Otto.
 2. Maestro may not bypass Otto with private lifecycle services.
 3. If missing in Otto, add to Otto roadmap and implement there first.
+
+## Current Milestone Status Notes
+
+- Deployment Core V1: completed
+- Recovery Core V1: completed
+- Service Parity V1: completed (cross-platform `service.*` command routing in Otto command-service)

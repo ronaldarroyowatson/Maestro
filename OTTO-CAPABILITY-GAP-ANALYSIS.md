@@ -13,7 +13,7 @@ Authority principle: Otto owns platform-management capabilities; Maestro consume
 
 | Capability | Status | Evidence | Gap |
 | --- | --- | --- | --- |
-| Installation | Partially Implemented | `maestro.install`, platform bootstrap scripts, payload manifests, `otto.install.orchestrate` | Needs full transactional install execution and OS service lifecycle parity |
+| Installation | Partially Implemented | `maestro.install`, platform bootstrap scripts, payload manifests, `otto.install.orchestrate` | Needs full transactional install execution with policy-driven remediation depth |
 | Dependency management | Partially Implemented | `otto/maestro-payload.json` packages + artifact declarations | Needs runtime dependency validation and reconciliation contracts across OSes |
 | Package acquisition | Partially Implemented | Installer workflows clone/build Otto modules and publish artifacts | Needs artifact provenance policy and signed package verification flow |
 | Package validation | Partially Implemented | Minimal installer required-file checks, payload schema-driven structure, `otto.package.verify.manifest` | Needs cryptographic signature/provenance enforcement and policy gates |
@@ -21,6 +21,7 @@ Authority principle: Otto owns platform-management capabilities; Maestro consume
 | Manifest processing | Implemented | `otto/payload.json`, `otto/maestro-payload.json`, command manifests | Needs compatibility/version policy enforcement between Otto core and payloads |
 | Configuration initialization | Partially Implemented | Payload defaults copy config assets into Otto config path | Needs idempotent migration/versioned config upgrade contracts |
 | Environment validation | Implemented | `otto.env.validate.host`, `otto.env.validate.runtime`, `otto.env.validate.paths` | Needs broader enterprise policy profiles but baseline command family exists |
+| Service lifecycle management | Implemented | `service.install`, `service.start`, `service.stop`, `service.status`, `service.uninstall` with cross-platform routing | Needs enterprise policy constraints and richer status semantics |
 | Health checks | Partially Implemented | `otto.diagnostics.*`, install-status diagnostics package | Needs comprehensive post-install health gate and SLO/error budget contracts |
 | Diagnostics | Implemented | diagnostics command schemas + handlers + package execution | Needs centralized incident bundle/export standards for support |
 | Repair operations | Partially Implemented | `maestro.repair`, diagnostics install-status repair trigger, integrated backup/rollback in diagnostics repair flow | Needs policy-driven remediation thresholds and broader failure playbooks |
@@ -48,7 +49,6 @@ Authority principle: Otto owns platform-management capabilities; Maestro consume
 
 ### Cluster 3: Cross-platform operations parity
 
-- Linux/macOS service lifecycle management parity with Windows
 - OS-specific environment and prerequisite validation
 
 ### Cluster 4: Autonomous remediation and recovery
@@ -61,7 +61,7 @@ Authority principle: Otto owns platform-management capabilities; Maestro consume
 
 1. **Otto Deployment Core v1**: env validation, checksum/artifact validation baseline, install orchestration contracts. **Status: Completed**
 2. **Otto Recovery Core v1**: backup, restore, rollback command family. **Status: Completed**
-3. **Otto Service Parity v1**: service lifecycle handlers for Linux/macOS/Windows parity. **Status: Pending**
+3. **Otto Service Parity v1**: service lifecycle handlers for Linux/macOS/Windows parity. **Status: Completed**
 4. **Otto Autonomous Remediation v1**: policy-driven repair and escalation workflows. **Status: Pending**
 
 ## Integration Rule for Maestro

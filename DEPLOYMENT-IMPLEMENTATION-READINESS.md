@@ -10,10 +10,9 @@ Production rollout readiness is **blocked** until Otto closes critical platform 
 
 ## Otto Improvements Required First (Blocking)
 
-1. Cross-platform service lifecycle capability parity (`service.*` beyond Windows-only behavior).
-2. Artifact trust enforcement contracts (signature/provenance verification).
-3. Transactional update/channel governance hardening with rollback policy integration.
-4. Autonomous remediation policy layer (retry thresholds, escalation policies, failure taxonomy).
+1. Artifact trust enforcement contracts (signature/provenance verification).
+2. Transactional update/channel governance hardening with rollback policy integration.
+3. Autonomous remediation policy layer (retry thresholds, escalation policies, failure taxonomy).
 
 ## Maestro Changes Dependent on Otto Improvements
 
@@ -26,13 +25,11 @@ Production rollout readiness is **blocked** until Otto closes critical platform 
 
 ## Priority 0 (Start now)
 
-- Finalize and ratify Otto Service Parity V1 specification.
 - Finalize signature/provenance enforcement contract scope and release gates.
 - Define remediation policy primitives consumed by recovery workflows.
 
 ## Priority 1 (Otto implementation sprint)
 
-- Implement cross-platform service lifecycle abstractions.
 - Integrate trust policy enforcement with package/artifact verification.
 - Add policy-driven recovery retry/escalation controls.
 - Add integration tests for install/update/repair/recovery transactions across supported OS targets.
@@ -52,4 +49,4 @@ Production rollout readiness is **blocked** until Otto closes critical platform 
 ## Readiness Decision
 
 - **Implementation readiness:** Approved (phased execution).
-- **Production release readiness:** Not approved yet (pending service parity, trust enforcement, and remediation policy completion).
+- **Production release readiness:** Not approved yet (pending trust enforcement, update governance hardening, and autonomous remediation policy completion).
