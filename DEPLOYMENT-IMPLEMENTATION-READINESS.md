@@ -10,48 +10,48 @@ Production rollout readiness is **blocked** until Otto closes critical platform 
 
 ## Otto Improvements Required First (Blocking)
 
-1. Artifact trust enforcement contracts (signature/provenance verification).
-2. Transactional install/update governance hardening with rollback policy integration.
-3. Compatibility/version handshake and channel policy enforcement.
+1. Distribution trust-gate enforcement in release pipelines (mandatory signature/notarization/repository gate execution).
+2. Cross-platform installer parity hardening (macOS/Linux equivalent orchestration depth to Windows reference path).
+3. Signed offline bundle model and dependency-closure validation.
 
 ## Maestro Changes Dependent on Otto Improvements
 
-1. Zero-touch installer orchestration integration against Otto install contracts.
-2. Maestro recovery UX and diagnostics status views for rollback/restore outcomes.
-3. Installer/runtime docs and runbooks aligned to Otto command contracts.
-4. Channel governance behavior for stable/preview/dev deployment semantics.
+1. Tauri runtime packaging integration through runtime abstraction adapters.
+2. macOS/Linux installer adapter integration using Otto command contracts.
+3. Distribution and operator runbooks aligned to enforced trust-gate outcomes.
+4. Offline install UX and recovery guidance documentation.
 
 ## Prioritized Action List
 
 ## Priority 0 (Start now)
 
-- Finalize signature/provenance enforcement contract scope and release gates.
-- Define transactional install/update policy boundaries and compensation behavior.
+- Enforce trust decisions as mandatory release/distribution gates.
+- Define cross-platform installer parity acceptance criteria.
 
 ## Priority 1 (Otto implementation sprint)
 
-- Integrate trust policy enforcement with package/artifact verification.
-- Add compatibility/version handshake validation contracts.
-- Add integration tests for install/update/repair/recovery transactions across supported OS targets.
+- Integrate trust-gate enforcement into packaging/release workflows.
+- Add platform attestation depth (notarization/stapling/repo metadata validation).
+- Add integration tests for clean-machine install parity and distribution-gate failures.
 
 ## Priority 2 (Maestro integration sprint)
 
-- Integrate Maestro installers and lifecycle flows with new Otto contracts.
-- Add zero-touch validation pipeline and cross-platform smoke tests.
+- Integrate Tauri runtime packaging with Otto-driven installer flows.
+- Extend Windows reference installer model to macOS/Linux parity adapters.
 - Update deployment docs and operator runbooks.
 
 ## Priority 3 (Production hardening sprint)
 
-- Enforce signing/notarization/trust gates in release pipelines.
-- Validate rollback/restore in failure-injection scenarios.
+- Complete signed offline bundle strategy and validation.
+- Validate rollback/restore in full distribution-failure injection scenarios.
 - Publish production-readiness checklist and sign-off criteria.
 
 ## Readiness Decision
 
 - **Implementation readiness:** Approved (phased execution).
-- **Production release readiness:** Not approved yet (pending trust enforcement, transactional governance hardening, and compatibility/channel policy completion).
+- **Production release readiness:** Not approved yet (pending distribution trust-gate enforcement depth and cross-platform installer parity completion).
 
 ## Status Update Since Prior Review
 
-- **Completed in Otto:** Autonomous remediation baseline (`otto.install.verify.manifest`, `otto.package.acquire.repository`, `otto.contract.validate.manifest`, `otto.recovery.policy.evaluate`, `otto.recovery.repair.execute`)
-- **Net effect:** deployment blockers moved from remediation design/ownership to trust/transaction hardening.
+- **Completed in Otto:** trust and transaction hardening baseline, plus Windows installer reference orchestration integration.
+- **Net effect:** blockers moved from capability creation to distribution enforcement depth and installer parity hardening.

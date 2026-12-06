@@ -6,6 +6,8 @@
 
 ### Added
 
+- Added Maestro `0.7.8` bugfix release metadata:
+  - Bumped package, package lock, Otto module manifest, Otto module index, and Maestro payload metadata to `0.7.8`.
 - Added runtime-independence architecture package:
   - `RUNTIME-INDEPENDENCE-REVIEW.md`
   - `RUNTIME-ABSTRACTION-ARCHITECTURE.md`
