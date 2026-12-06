@@ -1,6 +1,10 @@
 <!-- markdownlint-disable MD013 MD024 -->
 
-# Otto/BellForge UI Review Checklist
+# Otto UI Review Checklist (Historical Context)
+
+## Historical Context
+
+This checklist is retained as legacy planning history and is not active Maestro scope guidance.
 
 **Authority:** [OTTO-UX-CONSTITUTION.md](OTTO-UX-CONSTITUTION.md)
 

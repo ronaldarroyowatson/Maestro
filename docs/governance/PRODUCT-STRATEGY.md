@@ -1,6 +1,10 @@
 <!-- markdownlint-disable MD013 MD024 -->
 
-# Otto/BellForge Product Strategy
+# Product Strategy (Historical Context)
+
+## Historical Context
+
+This strategy document is retained as legacy planning history and is not active Maestro scope guidance.
 
 **Authority:** [PROJECT-VISION.md](../../PROJECT-VISION.md) is the intended
 product-vision authority. At the time this strategy is written, that file is

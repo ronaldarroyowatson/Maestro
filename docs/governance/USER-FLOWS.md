@@ -1,6 +1,10 @@
 <!-- markdownlint-disable MD013 MD024 -->
 
-# Otto/BellForge User Flows
+# User Flows (Historical Context)
+
+## Historical Context
+
+This user-flow document is retained as legacy planning history and is not active Maestro scope guidance.
 
 **Authority:** [OTTO-WORKFLOW-PATTERNS.md](OTTO-WORKFLOW-PATTERNS.md)
 

@@ -1,6 +1,10 @@
 <!-- markdownlint-disable MD013 MD024 -->
 
-# Otto/BellForge Feature Inventory
+# Feature Inventory (Historical Context)
+
+## Historical Context
+
+This inventory is retained as legacy planning history and is not active Maestro scope guidance.
 
 **Authority:** [PRODUCT-STRATEGY.md](PRODUCT-STRATEGY.md)
 

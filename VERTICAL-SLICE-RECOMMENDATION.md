@@ -83,4 +83,4 @@ It must not include:
 - agent approval;
 - orchestration;
 - workflow nodes;
-- BellForge product features.
+- legacy product feature assumptions.

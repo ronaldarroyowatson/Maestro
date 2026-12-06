@@ -66,7 +66,7 @@ The result provides the platform with:
 - agent approval;
 - agent orchestration;
 - workflow nodes;
-- BellForge screens;
+- legacy display-management screens;
 - analytics or dashboards.
 
 ## Implementation Sequence

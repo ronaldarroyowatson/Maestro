@@ -765,7 +765,7 @@ select {
   .package-actions { grid-column: 2; flex-direction: row; flex-wrap: wrap; }
 }
 
-/* Otto/BellForge foundation component library */
+/* Otto/Maestro foundation component library */
 .otto-button,
 .otto-button-primary,
 .otto-button-secondary,

@@ -20,9 +20,9 @@ Start with:
 6. [AI_AGENT.md](AI_AGENT.md) - authoritative coding and managed-agent guidance.
 7. [ROADMAP.md](ROADMAP.md) - maturity and delivery sequence.
 8. [MAESTRO-DOMAIN-MODEL.md](MAESTRO-DOMAIN-MODEL.md) - canonical Maestro
-   business domains and BellForge assumption audit.
+   business domains and legacy assumption audit.
 
-Otto/BellForge UX governance is maintained in:
+Historical governance context is maintained in:
 
 - [OTTO-UX-CONSTITUTION.md](docs/governance/OTTO-UX-CONSTITUTION.md) - permanent experience
   principles and override rules.

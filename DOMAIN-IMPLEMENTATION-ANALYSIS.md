@@ -109,7 +109,7 @@ The Agent Profile Registry slice is correct because it:
 
 ## Authority and Assumption Resolution
 
-The repository does not contain `PROJECT-VISION.md`. The Otto/BellForge planning
+The repository does not contain `PROJECT-VISION.md`. The legacy planning
 documents use content, display, schedule, and organization assumptions that are
 not Maestro authority. This analysis therefore uses:
 
@@ -152,7 +152,7 @@ This slice does not implement:
 - trust promotion;
 - approval;
 - workflow composition;
-- BellForge organizations, locations, displays, or schedules;
+- legacy organization/location/display/scheduling assumptions;
 - dashboards or analytics;
 - authentication UI.
 

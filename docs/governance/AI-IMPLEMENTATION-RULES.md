@@ -3,7 +3,7 @@
 # AI Implementation Rules
 
 **Authority:** Mandatory operating instructions for AI-assisted implementation
-in the Otto/BellForge ecosystem.
+in the Otto/Maestro ecosystem.
 
 **Applies to:** VS Code agents, GitHub Copilot agents, OpenAI Codex-style
 agents, Cursor agents, Claude Code, future AI contributors, and human
@@ -29,7 +29,7 @@ personal preference, the higher-priority authority wins.
 
 ## Purpose
 
-AI-assisted development must preserve the quality of Otto and BellForge over
+AI-assisted development must preserve the quality of Otto and Maestro over
 time. Immediate implementation speed is not sufficient when it creates
 inconsistent UX, duplicate functionality, architectural drift, or long-lived
 maintenance cost.
@@ -100,7 +100,9 @@ Before changing repository code or documentation, every AI agent must:
 6. Review existing implementation patterns.
 7. Identify reusable components.
 8. Validate UX, architecture, accessibility, and security compliance.
-9. Begin implementation only after the applicable standards and conflicts
+9. Run or inspect architecture-governance requirements and current parity
+   evidence.
+10. Begin implementation only after the applicable standards and conflicts
    are understood.
 
 `PROJECT-VISION.md` is mandatory. If it does not exist yet, the agent must not
@@ -120,6 +122,28 @@ Before proposing code, the agent must explain:
 
 The agent must not phrase this review as a request for permission to ignore
 a governing rule.
+
+## Mandatory Architecture Validation
+
+Before finalizing any change, every AI agent must run:
+
+1. `npm run validate:architecture`
+2. `npm run validate:governance`
+3. the relevant command-service and parity tests
+
+The agent must not report completion while:
+
+- GUI/CLI parity is below the failure threshold;
+- the generated parity JSON is stale;
+- a UI-local command gateway exists;
+- a GUI action lacks a command contract;
+- a command lacks a schema or handler;
+- the UI imports repositories or persistence code;
+- a duplicate business-logic path remains;
+- a new violation lacks an approved exemption.
+
+If validation cannot run, the agent must report the task as `BLOCKED` rather
+than claim completion.
 
 ## Decision Hierarchy
 
@@ -427,6 +451,9 @@ work.
 - [ ] Existing patterns and contracts were reviewed.
 - [ ] Otto/Maestro boundaries are preserved.
 - [ ] The change uses registered command contracts.
+- [ ] `npm run validate:architecture` passed.
+- [ ] `npm run validate:governance` passed.
+- [ ] `GUI-CLI-PARITY.json` is current and above threshold.
 - [ ] State ownership is explicit.
 - [ ] Failure behavior is fail-closed or explicitly recoverable.
 - [ ] No private endpoint or duplicate registry was introduced.

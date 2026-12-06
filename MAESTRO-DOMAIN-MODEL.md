@@ -18,7 +18,7 @@
 ## Purpose
 
 This document defines the canonical Maestro domain model and corrects
-planning assumptions introduced while organizing the Otto/BellForge
+planning assumptions introduced while organizing earlier
 experience.
 
 Maestro is the AI development and governance platform for the Otto ecosystem.
@@ -533,10 +533,12 @@ contexts, prompts, or evidence.
 Without a profile, discovery remains a catalog rather than a governed builder
 and execution model.
 
-## BellForge Assumption Audit
+## Historical Context
+
+### Legacy assumption audit
 
 The following planning artifacts and implementation areas reflect a
-BellForge or display-management priority that is not authoritative for
+legacy display-management priority that is not authoritative for
 Maestro:
 
 | Artifact or assumption | BellForge-specific content | Required Maestro correction |
@@ -554,9 +556,8 @@ Maestro:
 | `CORE-PLATFORM-HANDOFF.md` | recommends Organization/Location next | Replace with a registry or Agent Profile recommendation |
 | Authorization implementation under `features/authorization/` | introduces Organization/Location BellForge scope assumptions | Quarantine for reclassification; do not make it Maestro policy without ADR and owner |
 
-BellForge-specific documents may remain in the repository as historical
-Otto/BellForge planning only if clearly labeled and not linked as Maestro
-authority.
+Legacy documents may remain in the repository as historical planning only if
+clearly labeled and not linked as active Maestro authority.
 
 ## Assumptions to Remove
 

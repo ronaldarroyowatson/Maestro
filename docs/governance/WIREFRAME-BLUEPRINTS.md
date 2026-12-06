@@ -1,6 +1,10 @@
 <!-- markdownlint-disable MD013 MD024 -->
 
-# Otto/BellForge Wireframe Blueprints
+# Wireframe Blueprints (Historical Context)
+
+## Historical Context
+
+This wireframe document is retained as legacy planning history and is not active Maestro scope guidance.
 
 **Authority:** [OTTO-DESIGN-SYSTEM.md](OTTO-DESIGN-SYSTEM.md)
 

@@ -1,6 +1,10 @@
 <!-- markdownlint-disable MD013 MD024 -->
 
-# Otto/BellForge Project Vision Draft
+# Project Vision Draft (Historical Context)
+
+## Historical Context
+
+This draft is retained as legacy planning history and is not active Maestro scope guidance.
 
 **Status:** Draft; not ratified
 

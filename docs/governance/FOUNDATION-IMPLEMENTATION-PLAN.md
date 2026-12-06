@@ -1,6 +1,10 @@
 <!-- markdownlint-disable MD013 MD024 -->
 
-# Otto/BellForge Foundation Implementation Plan
+# Foundation Implementation Plan (Historical Context)
+
+## Historical Context
+
+This plan is retained as legacy planning history and is not active Maestro scope guidance.
 
 **Authority:** [IMPLEMENTATION-ROADMAP.md](IMPLEMENTATION-ROADMAP.md)
 

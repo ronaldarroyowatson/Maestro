@@ -1,6 +1,10 @@
 <!-- markdownlint-disable MD013 MD024 -->
 
-# Otto/BellForge Design System
+# Otto Design System (Historical Context)
+
+## Historical Context
+
+This design-system document is retained as legacy planning history and is not active Maestro scope guidance.
 
 **Authority:** [OTTO-UX-CONSTITUTION.md](OTTO-UX-CONSTITUTION.md)
 

@@ -47,7 +47,7 @@
 - Evaluated or Approved lifecycle transitions;
 - human approval automation;
 - analytics;
-- BellForge features.
+- legacy display-management features.
 
 ## Domain Entities
 

@@ -22,7 +22,7 @@ as non-executing domains, including exact Prompt/Context references and
 command-service-backed profile draft lifecycle.
 The canonical [MAESTRO-DOMAIN-MODEL.md](MAESTRO-DOMAIN-MODEL.md) also
 separates Maestro's Agent Profile and registry architecture from historical
-Otto/BellForge content and display-management assumptions.
+Otto-era content and display-management assumptions.
 
 The roadmap is phased by the Foundation maturity model. A level is complete only after implementation, tests, failure-mode checks, edge-case checks, documentation, and known limitations are recorded.
 

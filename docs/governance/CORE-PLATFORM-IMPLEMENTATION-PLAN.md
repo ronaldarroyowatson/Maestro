@@ -2,7 +2,11 @@
 
 <!-- markdownlint-disable MD013 MD024 -->
 
-# Otto/BellForge Core Platform Implementation Plan
+# Core Platform Implementation Plan (Historical Context)
+
+## Historical Context
+
+This plan is retained as legacy planning history and is not active Maestro scope guidance.
 
 **Authority:** [PROJECT-VISION-DRAFT.md](../../PROJECT-VISION-DRAFT.md)
 

@@ -1,6 +1,10 @@
 <!-- markdownlint-disable MD013 MD024 -->
 
-# Otto/BellForge Core Platform Handoff
+# Core Platform Handoff (Historical Context)
+
+## Historical Context
+
+This handoff is retained as legacy planning history and is not active Maestro scope guidance.
 
 **Status:** Authorization foundation complete
 

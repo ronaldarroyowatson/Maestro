@@ -119,6 +119,6 @@ Do not proceed with:
 
 - an agent registry that activates agents;
 - a profile promotion system;
-- a BellForge Organization/Location implementation;
+- a legacy Organization/Location implementation pattern;
 - agent approval or authorization behavior;
 - managed agent execution.

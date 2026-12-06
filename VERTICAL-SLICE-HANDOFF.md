@@ -145,7 +145,7 @@ Pass:
 - no Agent Profile activation or promotion;
 - no private UI repository call;
 - no direct endpoint pattern in browser code;
-- no BellForge feature scope.
+- no legacy display-management feature scope.
 
 ### Dependency Review
 

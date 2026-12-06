@@ -1,6 +1,11 @@
 <!-- markdownlint-disable MD013 MD024 -->
 
-# Otto/BellForge AI Development Playbook
+# AI Development Playbook (Historical Context)
+
+## Historical Context
+
+This document is retained for repository history from an earlier product framing.
+It is not active Maestro product authority.
 
 **Authority:** [AI-IMPLEMENTATION-RULES.md](AI-IMPLEMENTATION-RULES.md)
 

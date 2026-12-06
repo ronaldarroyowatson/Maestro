@@ -1,6 +1,10 @@
 <!-- markdownlint-disable MD013 MD024 -->
 
-# Otto/BellForge Foundation Compliance Handoff
+# Foundation Compliance Handoff (Historical Context)
+
+## Historical Context
+
+This handoff is retained as legacy planning history and is not active Maestro scope guidance.
 
 **Status:** Foundation sprint complete
 

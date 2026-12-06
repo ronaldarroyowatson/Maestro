@@ -98,20 +98,20 @@
   - Managed-agent runtime implementation is explicitly paused until this governance suite is ratified.
 - Added Maestro `0.7.3` bugfix release metadata:
   - Bumped package, package lock, Otto module manifest, Otto module index, and Maestro payload metadata to `0.7.3`.
-  - Completed the Otto/BellForge platform foundation sprint: design tokens, reusable component foundations, accessible application shell, responsive navigation, and accessibility infrastructure.
+  - Completed the Otto-era platform foundation sprint: design tokens, reusable component foundations, accessible application shell, responsive navigation, and accessibility infrastructure.
   - Added Maestro canonical domain and assumption correction documentation:
     - `MAESTRO-DOMAIN-MODEL.md`
-    - Explicit BellForge/display-management assumption audit
+    - Explicit legacy display-management assumption audit
     - Registry-first and Agent Profile-primary Maestro domain hierarchy
   - Added governance planning and implementation handoff documents for Foundation, Core Platform, and AI development.
-  - Added an authorization/effective-permission foundation feature; documented it as non-authoritative Otto/BellForge planning until reclassified for Maestro.
-- Added the Otto/BellForge UX governance framework:
+  - Added an authorization/effective-permission foundation feature; documented it as non-authoritative legacy planning until reclassified for Maestro.
+- Added the Otto-era UX governance framework:
   - `docs/governance/OTTO-UX-CONSTITUTION.md`
   - `docs/governance/OTTO-DESIGN-SYSTEM.md`
   - `docs/governance/OTTO-WORKFLOW-PATTERNS.md`
   - `docs/governance/OTTO-UI-REVIEW-CHECKLIST.md`
   - `docs/governance/AI-IMPLEMENTATION-RULES.md`
-- Added the Otto/BellForge product strategy and implementation blueprint:
+- Added the Otto-era product strategy and implementation blueprint:
   - `docs/governance/PRODUCT-STRATEGY.md`
   - `docs/governance/INFORMATION-ARCHITECTURE.md`
   - `docs/governance/FEATURE-INVENTORY.md`
@@ -120,11 +120,11 @@
   - `docs/governance/WIREFRAME-BLUEPRINTS.md`
   - `docs/governance/IMPLEMENTATION-ROADMAP.md`
   - `docs/governance/AI-DEVELOPMENT-PLAYBOOK.md`
-- Added [MAESTRO-DOMAIN-MODEL.md](MAESTRO-DOMAIN-MODEL.md) to define the canonical Maestro domain model and audit BellForge/display-management assumptions.
-- Added the Otto/BellForge Foundation implementation and handoff artifacts:
+- Added [MAESTRO-DOMAIN-MODEL.md](MAESTRO-DOMAIN-MODEL.md) to define the canonical Maestro domain model and audit legacy display-management assumptions.
+- Added the Otto-era Foundation implementation and handoff artifacts:
   - `docs/governance/FOUNDATION-IMPLEMENTATION-PLAN.md`
   - `docs/governance/FOUNDATION-COMPLIANCE-HANDOFF.md`
-- Added the Otto/BellForge Core Platform authorization foundation and handoff:
+- Added the Otto-era Core Platform authorization foundation and handoff:
   - `docs/governance/CORE-PLATFORM-IMPLEMENTATION-PLAN.md`
   - `docs/governance/CORE-PLATFORM-HANDOFF.md`
 - Added the authorization feature implementation:

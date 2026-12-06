@@ -1,6 +1,10 @@
 <!-- markdownlint-disable MD013 MD024 -->
 
-# Otto/BellForge UX Constitution
+# Otto UX Constitution (Historical Context)
+
+## Historical Context
+
+This constitution document is retained as legacy planning history and is not active Maestro scope guidance.
 
 **Authority:** This document is the permanent UX/UI constitution for Otto and
 BellForge. Derived product-specific rules may be stricter; they may not

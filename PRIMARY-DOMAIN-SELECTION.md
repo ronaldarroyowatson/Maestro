@@ -17,7 +17,7 @@ Agent Profiles and Maestro workflows.
 
 ## Why This Domain
 
-The Prompt Library is higher value than a dashboard or a BellForge-style
+The Prompt Library is higher value than a dashboard or a legacy display-management
 feature because:
 
 - prompts are first-class Maestro entities;

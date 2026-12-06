@@ -11,7 +11,7 @@ const organizationScope = {
   organizationId: 'org-a'
 };
 
-describe('BellForge authorization engine', () => {
+describe('Maestro authorization engine', () => {
   it('denies unknown principals and unknown permissions by default', () => {
     const authorization = new AuthorizationEngine();
     const decision = authorization.authorize({

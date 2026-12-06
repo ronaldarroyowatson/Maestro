@@ -23,11 +23,11 @@ This directory contains repository-level architecture, design, validation, and o
 - Architecture and governance decisions live in [adr/README.md](adr/README.md).
 - ADRs are subordinate to the Foundation.
 
-## Otto/BellForge product governance
+## Historical Context
 
-These documents are Otto/BellForge planning artifacts. They are not canonical
+These documents are legacy planning artifacts from earlier product framing. They are not canonical
 Maestro product authority. Use [../MAESTRO-DOMAIN-MODEL.md](../MAESTRO-DOMAIN-MODEL.md)
-to distinguish Maestro domains from BellForge-specific assumptions.
+to distinguish active Maestro scope from historical assumptions.
 
 - [governance/PRODUCT-STRATEGY.md](governance/PRODUCT-STRATEGY.md)
 - [governance/INFORMATION-ARCHITECTURE.md](governance/INFORMATION-ARCHITECTURE.md)

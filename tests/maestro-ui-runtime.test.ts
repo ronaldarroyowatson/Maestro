@@ -266,7 +266,7 @@ describe('Maestro UI runtime shell', () => {
     expect(manifest).toContain('maestro.registry.activate');
   });
 
-  it('Registry Browser no longer contains BellForge-specific screen assumptions', () => {
+  it('Registry Browser no longer contains legacy display-management screen assumptions', () => {
     const testFile = fileURLToPath(import.meta.url);
     const repoRoot = path.resolve(path.dirname(testFile), '..');
     const app = readFileSync(path.join(repoRoot, 'ui', 'maestro-shell', 'app.js'), 'utf8');
