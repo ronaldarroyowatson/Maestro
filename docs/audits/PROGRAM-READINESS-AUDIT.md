@@ -28,6 +28,7 @@ Rationale:
 - Windows, macOS, and Linux packaging paths are validated for internal artifact generation;
 - cross-platform CI package automation is operational with Linux evidence run green;
 - release-ring governance and trust-gate enforcement implementation is now in place with fail-closed simulation coverage;
+- release promotion workflow allow-path and deny-path behavior are validated in GitHub Actions;
 - remaining work is concentrated in full external-channel attestation depth and production operations hardening.
 
 ### Public-release readiness estimate: **~86%**

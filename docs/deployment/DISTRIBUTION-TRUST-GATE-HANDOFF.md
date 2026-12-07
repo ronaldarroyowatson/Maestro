@@ -46,6 +46,11 @@ Simulated and verified:
 
 Outcome: fail-closed behavior verified for invalid conditions.
 
+GitHub workflow evidence:
+
+- allow path run (RC ring): <https://github.com/ronaldarroyowatson/Maestro/actions/runs/47746679399> (success)
+- deny path run (STABLE channel violation): <https://github.com/ronaldarroyowatson/Maestro/actions/runs/47746679126> (failure by design, fail-closed)
+
 ## Remaining Release Blockers
 
 1. External-channel attestation depth (full notarization/signing/repository policy checks per public channel).
