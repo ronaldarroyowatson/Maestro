@@ -97,7 +97,7 @@ jobs:
           node-version: "22"
           cache: npm
           cache-dependency-path: |
-            Maestro/package-lock.json
+            package-lock.json
             otto-command-service/package-lock.json
 
       - name: Install Otto command service
@@ -105,11 +105,9 @@ jobs:
         run: npm install
 
       - name: Install Maestro
-        working-directory: Maestro
         run: npm install
 
       - name: Enforce release promotion trust gate
-        working-directory: Maestro
         run: >
           npm run validate:release-governance -- --mode=gate
           --ring=${{ inputs.ring }}
@@ -124,7 +122,6 @@ jobs:
           --distributionTrustAllow=${{ inputs.distributionTrustAllow }}
 
       - name: Validate governance failure-mode simulations
-        working-directory: Maestro
         run: npm run validate:release-governance
 
       - name: Upload release governance evidence
@@ -132,5 +129,5 @@ jobs:
         with:
           name: release-governance-evidence-${{ github.run_id }}
           path: |
-            Maestro/release-promotion-gate-report.json
-            Maestro/release-governance-simulation-report.json
+            release-promotion-gate-report.json
+            release-governance-simulation-report.json
