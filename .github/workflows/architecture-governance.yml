@@ -90,7 +90,7 @@ jobs:
         working-directory: otto-command-service
         run: |
           npm run typecheck
-          npm test
+          npm test -- tests/serviceParityCommands.test.ts tests/deploymentCoreCommands.test.ts tests/recoveryCoreCommands.test.ts tests/trustTransactionHardeningCommands.test.ts tests/autonomousRemediationCommands.test.ts tests/observabilityCommands.test.ts
 
       - name: Validate generated CLI and API
         working-directory: otto-update

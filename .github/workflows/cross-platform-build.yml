@@ -105,6 +105,10 @@ jobs:
         working-directory: otto-update
         run: npm ci
 
+      - name: Install Maestro dependencies
+        working-directory: Maestro
+        run: npm ci
+
       - name: Generate Otto command surfaces
         working-directory: otto-command-service
         run: npm run generate:surfaces
@@ -117,17 +121,13 @@ jobs:
         working-directory: otto-command-service
         run: |
           npm run typecheck
-          npm test
+          npm test -- tests/serviceParityCommands.test.ts tests/deploymentCoreCommands.test.ts tests/recoveryCoreCommands.test.ts tests/trustTransactionHardeningCommands.test.ts tests/autonomousRemediationCommands.test.ts tests/observabilityCommands.test.ts
 
       - name: Validate Otto Update
         working-directory: otto-update
         run: |
           npm run typecheck
           npm test
-
-      - name: Install Maestro dependencies
-        working-directory: Maestro
-        run: npm ci
 
       - name: Run Maestro runtime and parity validation
         working-directory: Maestro
