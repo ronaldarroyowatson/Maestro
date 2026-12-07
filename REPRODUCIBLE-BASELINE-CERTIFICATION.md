@@ -1,3 +1,5 @@
+<!-- markdownlint-disable MD013 -->
+
 # Reproducible Baseline Certification
 
 Date: 2026-12-06
@@ -6,7 +8,7 @@ Date: 2026-12-06
 
 | Repository | Commit | Ref |
 | --- | --- | --- |
-| Maestro | `7776b007a4e5c6ae7c7e0505f6ce3ccfd0d0dc9f` | `main` |
+| Maestro | `7776b00421efbf901a3188a11f76d9b97713ea54` | `main` |
 | otto-command-service | `631e1045197a71115cd8d4b6f71c4258ddf4237f` | `otto-deployment-core-v1` |
 | otto-update | `1fbe46b477b51c8f1b2ccfcd8023c1d472aff4a8` | `otto-deployment-core-v1` |
 
@@ -55,7 +57,7 @@ npm run typecheck
 
 ## Certification Result
 
-**PASS**
+### PASS
 
 The corrected baseline reproduces:
 

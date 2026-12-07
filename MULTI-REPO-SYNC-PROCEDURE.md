@@ -1,3 +1,5 @@
+<!-- markdownlint-disable MD013 -->
+
 # Multi-Repository Sync Procedure
 
 Date: 2026-12-06
@@ -31,7 +33,7 @@ git merge --ff-only 7776b00421efbf901a3188a11f76d9b97713ea54
 git status
 ```
 
-### Otto command-service
+### Command-service outputs
 
 ```powershell
 cd <workspace>\otto-command-service
@@ -40,7 +42,7 @@ git switch --detach 631e1045197a71115cd8d4b6f71c4258ddf4237f
 git status
 ```
 
-### Otto update
+### Update outputs
 
 ```powershell
 cd <workspace>\otto-update
@@ -95,7 +97,7 @@ npm run typecheck
 - no uncommitted generated-surface drift
 - tests: pass
 
-### Maestro
+### Maestro outputs
 
 - `GUI-CLI-PARITY.json` reports:
   - 54 GUI actions
