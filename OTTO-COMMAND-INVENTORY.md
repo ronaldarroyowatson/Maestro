@@ -15,6 +15,8 @@ The generated consumer surfaces are in sibling repository `otto-update`:
 - CLI: `src/generated_cli/index.ts`
 - API: `src/generated_api/index.ts`
 
+The published inventory baseline is Otto command-service commit `631e1045197a71115cd8d4b6f71c4258ddf4237f`.
+
 ## Baseline Counts
 
 | Inventory item | Expected count |

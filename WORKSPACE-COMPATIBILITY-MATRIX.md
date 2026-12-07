@@ -8,11 +8,11 @@ The cross-platform validation baseline is the Otto Deployment Core V1 integratio
 
 | Repository | Required ref | Required commit | Branch |
 | --- | --- | --- | --- |
-| Maestro | `main` | `3205f260d7e06f6f24700fb1e95762a105d60919` | `main` |
-| otto-command-service | `origin/otto-deployment-core-v1` | `00c182ff5660bee7fa5bd91bc70d1c29ac754723` | detached commit or matching local branch |
+| Maestro | `main` | `7776b00421efbf901a3188a11f76d9b97713ea54` | `main` |
+| otto-command-service | `origin/otto-deployment-core-v1` | `631e1045197a71115cd8d4b6f71c4258ddf4237f` | detached commit or matching local branch |
 | otto-update | `origin/otto-deployment-core-v1` | `1fbe46b477b51c8f1b2ccfcd8023c1d472aff4a8` | detached commit or matching local branch |
 
-Note: commit hashes above are the audited Windows authority state. The short identifiers are `3205f26`, `00c182f`, and `1fbe46b`.
+Note: commit `631e104` is the first verified commit containing all 103 tracked Maestro/Otto schemas. It replaces the invalid earlier `00c182f` reference.
 
 ## Compatibility Results
 

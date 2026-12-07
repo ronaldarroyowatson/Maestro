@@ -26,8 +26,8 @@ The Windows authority stream used a complete Otto integration baseline:
 
 | Repository | Commit |
 | --- | --- |
-| Maestro | `3205f26` |
-| otto-command-service | `00c182f` |
+| Maestro | `7776b00` |
+| otto-command-service | `631e104` |
 | otto-update | `1fbe46b` |
 
 This baseline currently contains 103 Otto command-service schema files and regenerated CLI/API surfaces.
@@ -41,7 +41,7 @@ The relevant local evidence in the Windows authority audit:
 - `otto-command-service/main` reported `ahead 7, behind 25`, with local integration work and dirty/uncommitted files.
 - `otto-update/main` reported `ahead 7, behind 6`, with local integration work and dirty/uncommitted files.
 - both sibling repositories expose `origin/otto-deployment-core-v1`.
-- the integration branch commits are `00c182f` and `1fbe46b`.
+- the corrected integration baseline is `631e104` for Otto command-service and `1fbe46b` for Otto Update.
 
 ## Exact Mismatch
 

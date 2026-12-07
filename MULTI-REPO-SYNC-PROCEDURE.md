@@ -27,7 +27,7 @@ Use the compatibility refs in [WORKSPACE-COMPATIBILITY-MATRIX.md](./WORKSPACE-CO
 cd <workspace>\Maestro
 git fetch origin
 git switch main
-git merge --ff-only 3205f260d7e06f6f24700fb1e95762a105d60919
+git merge --ff-only 7776b00421efbf901a3188a11f76d9b97713ea54
 git status
 ```
 
@@ -36,7 +36,7 @@ git status
 ```powershell
 cd <workspace>\otto-command-service
 git fetch origin
-git switch --detach 00c182ff5660bee7fa5bd91bc70d1c29ac754723
+git switch --detach 631e1045197a71115cd8d4b6f71c4258ddf4237f
 git status
 ```
 
