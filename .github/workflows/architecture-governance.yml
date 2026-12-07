@@ -26,6 +26,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: otto-systems/otto-command-service
+          ref: 631e1045197a71115cd8d4b6f71c4258ddf4237f
           path: otto-command-service
 
       - name: Checkout Otto Protocol
@@ -38,6 +39,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: otto-systems/otto-update
+          ref: 1fbe46b477b51c8f1b2ccfcd8023c1d472aff4a8
           path: otto-update
 
       - name: Setup Node
@@ -52,6 +54,10 @@ jobs:
 
       - name: Install Maestro dependencies
         working-directory: Maestro
+        run: npm ci
+
+      - name: Install Otto Protocol dependencies
+        working-directory: otto-protocol
         run: npm ci
 
       - name: Install Otto command-service dependencies

@@ -1,0 +1,188 @@
+name: Cross-Platform Build and Validation
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: Build channel
+        required: true
+        default: internal
+        type: choice
+        options:
+          - dev
+          - internal
+
+permissions:
+  contents: read
+
+jobs:
+  cross-platform-build:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Windows
+            os: windows-latest
+            artifact: maestro-windows
+          - name: macOS
+            os: macos-latest
+            artifact: maestro-macos
+          - name: Linux
+            os: ubuntu-latest
+            artifact: maestro-linux
+
+    steps:
+      - name: Checkout Maestro
+        uses: actions/checkout@v4
+        with:
+          path: Maestro
+
+      - name: Checkout Otto Protocol
+        uses: actions/checkout@v4
+        with:
+          repository: otto-systems/otto-protocol
+          path: otto-protocol
+
+      - name: Checkout Otto command service
+        uses: actions/checkout@v4
+        with:
+          repository: otto-systems/otto-command-service
+          ref: 631e1045197a71115cd8d4b6f71c4258ddf4237f
+          path: otto-command-service
+
+      - name: Checkout Otto Update
+        uses: actions/checkout@v4
+        with:
+          repository: otto-systems/otto-update
+          ref: 1fbe46b477b51c8f1b2ccfcd8023c1d472aff4a8
+          path: otto-update
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            Maestro/package-lock.json
+            otto-command-service/package-lock.json
+            otto-update/package-lock.json
+
+      - name: Install Linux packaging dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libwebkit2gtk-4.1-dev \
+            libayatana-appindicator3-dev \
+            libxdo-dev \
+            libssl-dev \
+            librsvg2-dev \
+            libfuse2 \
+            patchelf \
+            rpm \
+            dpkg-dev \
+            fakeroot
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Install Otto Protocol
+        working-directory: otto-protocol
+        run: npm ci
+
+      - name: Install Otto command service
+        working-directory: otto-command-service
+        run: npm ci
+
+      - name: Install Otto Update
+        working-directory: otto-update
+        run: npm ci
+
+      - name: Generate Otto command surfaces
+        working-directory: otto-command-service
+        run: npm run generate:surfaces
+
+      - name: Verify Otto generated surfaces
+        working-directory: otto-update
+        run: git diff --exit-code -- src/generated_api/index.ts src/generated_cli/index.ts
+
+      - name: Validate Otto command service
+        working-directory: otto-command-service
+        run: |
+          npm run typecheck
+          npm test
+
+      - name: Validate Otto Update
+        working-directory: otto-update
+        run: |
+          npm run typecheck
+          npm test
+
+      - name: Install Maestro dependencies
+        working-directory: Maestro
+        run: npm ci
+
+      - name: Run Maestro runtime and parity validation
+        working-directory: Maestro
+        run: |
+          npm run typecheck
+          npm test -- tests/runtime/runtime-adapters.test.ts tests/runtime/runtime-parity.test.ts tests/command-architecture-parity.test.ts tests/maestro-ui-runtime.test.ts
+          npm run generate:parity
+          npm run validate:architecture
+          npm run validate:governance
+
+      - name: Stage Tauri full shell
+        working-directory: Maestro
+        run: npm run tauri:desktop:stage
+
+      - name: Build Windows NSIS package
+        if: runner.os == 'Windows'
+        working-directory: Maestro
+        run: npm run tauri:build -- --bundles nsis
+
+      - name: Build macOS DMG package
+        if: runner.os == 'macOS'
+        working-directory: Maestro
+        run: npm run tauri:build -- --bundles dmg
+
+      - name: Build Linux AppImage, DEB, and RPM packages
+        if: runner.os == 'Linux'
+        working-directory: Maestro
+        run: npm run tauri:build -- --bundles appimage,deb,rpm
+
+      - name: Upload Windows artifacts
+        if: runner.os == 'Windows'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}-${{ github.sha }}
+          path: Maestro/src-tauri/target/release/bundle/nsis/*
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload macOS artifacts
+        if: runner.os == 'macOS'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}-${{ github.sha }}
+          path: Maestro/src-tauri/target/release/bundle/dmg/*
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload Linux artifacts
+        if: runner.os == 'Linux'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}-${{ github.sha }}
+          path: |
+            Maestro/src-tauri/target/release/bundle/appimage/*
+            Maestro/src-tauri/target/release/bundle/deb/*
+            Maestro/src-tauri/target/release/bundle/rpm/*
+          if-no-files-found: error
+          retention-days: 14

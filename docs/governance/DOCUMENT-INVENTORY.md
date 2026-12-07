@@ -6,13 +6,13 @@ Date: 2026-12-06
 
 ## Summary
 
-- Total Markdown documents: **276**
+- Total Markdown documents: **277**
 
 | Classification | Count |
 | --- | ---: |
-| Active | 81 |
-| Historical | 148 |
-| Permanent | 46 |
+| Active | 82 |
+| Historical | 149 |
+| Permanent | 45 |
 | Superseded | 1 |
 
 ## Catalog
@@ -47,7 +47,6 @@ Date: 2026-12-06
 | [docs/architecture/APPROVED-ARCHITECTURE-EXEMPTIONS.md](docs/architecture/APPROVED-ARCHITECTURE-EXEMPTIONS.md) | Active |
 | [docs/architecture/ARCHITECTURE-COMPLIANCE-BASELINE.md](docs/architecture/ARCHITECTURE-COMPLIANCE-BASELINE.md) | Active |
 | [docs/architecture/ARCHITECTURE-LAWS.md](docs/architecture/ARCHITECTURE-LAWS.md) | Permanent |
-| [docs/architecture/ARCHITECTURE.md](docs/architecture/ARCHITECTURE.md) | Permanent |
 | [docs/architecture/CAPABILITY_CATALOG.md](docs/architecture/CAPABILITY_CATALOG.md) | Active |
 | [docs/architecture/CAPABILITY-COMPLETENESS-MATRIX.md](docs/architecture/CAPABILITY-COMPLETENESS-MATRIX.md) | Active |
 | [docs/architecture/COMMAND-ARCHITECTURE-REMEDIATION-PLAN.md](docs/architecture/COMMAND-ARCHITECTURE-REMEDIATION-PLAN.md) | Historical |
@@ -55,7 +54,6 @@ Date: 2026-12-06
 | [docs/architecture/ENTITY_CATALOG.md](docs/architecture/ENTITY_CATALOG.md) | Active |
 | [docs/architecture/IMPLEMENTATION_BASELINE.md](docs/architecture/IMPLEMENTATION_BASELINE.md) | Active |
 | [docs/architecture/LIFECYCLE_CATALOG.md](docs/architecture/LIFECYCLE_CATALOG.md) | Active |
-| [docs/architecture/maestro-architecture-agent.md](docs/architecture/maestro-architecture-agent.md) | Active |
 | [docs/architecture/MAESTRO-ARCHITECTURE.md](docs/architecture/MAESTRO-ARCHITECTURE.md) | Active |
 | [docs/architecture/MAESTRO-CAPABILITY-MAP.md](docs/architecture/MAESTRO-CAPABILITY-MAP.md) | Active |
 | [docs/architecture/maestro-master-architecture-plan.md](docs/architecture/maestro-master-architecture-plan.md) | Historical |
@@ -117,6 +115,8 @@ Date: 2026-12-06
 | [docs/audits/USER-VALUE-GAP-ANALYSIS.md](docs/audits/USER-VALUE-GAP-ANALYSIS.md) | Historical |
 | [docs/audits/WORKSPACE-COMPATIBILITY-MATRIX.md](docs/audits/WORKSPACE-COMPATIBILITY-MATRIX.md) | Active |
 | [docs/audits/ZERO-TOUCH-GAP-ANALYSIS.md](docs/audits/ZERO-TOUCH-GAP-ANALYSIS.md) | Historical |
+| [docs/deployment/CROSS-PLATFORM-BUILD-ARCHITECTURE.md](docs/deployment/CROSS-PLATFORM-BUILD-ARCHITECTURE.md) | Active |
+| [docs/deployment/CROSS-PLATFORM-PIPELINE-HANDOFF.md](docs/deployment/CROSS-PLATFORM-PIPELINE-HANDOFF.md) | Historical |
 | [docs/deployment/DEPLOYMENT-BLOCKER-ANALYSIS.md](docs/deployment/DEPLOYMENT-BLOCKER-ANALYSIS.md) | Historical |
 | [docs/deployment/DEPLOYMENT-DEMONSTRATION-HANDOFF.md](docs/deployment/DEPLOYMENT-DEMONSTRATION-HANDOFF.md) | Historical |
 | [docs/deployment/DEPLOYMENT-IMPLEMENTATION-READINESS.md](docs/deployment/DEPLOYMENT-IMPLEMENTATION-READINESS.md) | Historical |
@@ -125,17 +125,18 @@ Date: 2026-12-06
 | [docs/deployment/DEPLOYMENT-READINESS-ASSESSMENT.md](docs/deployment/DEPLOYMENT-READINESS-ASSESSMENT.md) | Historical |
 | [docs/deployment/DEPLOYMENT-TARGET-ANALYSIS.md](docs/deployment/DEPLOYMENT-TARGET-ANALYSIS.md) | Historical |
 | [docs/deployment/DISTRIBUTION-AND-SIGNING-PLAN.md](docs/deployment/DISTRIBUTION-AND-SIGNING-PLAN.md) | Historical |
+| [docs/deployment/GITHUB-RELEASE-PIPELINE.md](docs/deployment/GITHUB-RELEASE-PIPELINE.md) | Active |
 | [docs/deployment/INSTALLER-ARCHITECTURE.md](docs/deployment/INSTALLER-ARCHITECTURE.md) | Active |
 | [docs/deployment/INSTALLER-PARITY-ANALYSIS.md](docs/deployment/INSTALLER-PARITY-ANALYSIS.md) | Historical |
 | [docs/deployment/INSTALLER-PROGRAM-HANDOFF.md](docs/deployment/INSTALLER-PROGRAM-HANDOFF.md) | Historical |
 | [docs/deployment/INSTALLER-READINESS-SCORECARD.md](docs/deployment/INSTALLER-READINESS-SCORECARD.md) | Historical |
+| [docs/deployment/LINUX-PACKAGING-STRATEGY.md](docs/deployment/LINUX-PACKAGING-STRATEGY.md) | Active |
 | [docs/deployment/MAESTRO-DEPLOYMENT-ARCHITECTURE.md](docs/deployment/MAESTRO-DEPLOYMENT-ARCHITECTURE.md) | Active |
 | [docs/deployment/MAESTRO-DESKTOP-RC1-ASSESSMENT.md](docs/deployment/MAESTRO-DESKTOP-RC1-ASSESSMENT.md) | Historical |
 | [docs/deployment/maestro-durable-installer-url-verification.md](docs/deployment/maestro-durable-installer-url-verification.md) | Historical |
 | [docs/deployment/maestro-installer-final-validation.md](docs/deployment/maestro-installer-final-validation.md) | Historical |
 | [docs/deployment/maestro-installer-otto-binary-verification.md](docs/deployment/maestro-installer-otto-binary-verification.md) | Historical |
 | [docs/deployment/maestro-installer-workflow-verification.md](docs/deployment/maestro-installer-workflow-verification.md) | Historical |
-| [docs/deployment/maestro-release-agent.md](docs/deployment/maestro-release-agent.md) | Active |
 | [docs/deployment/NEXT-DEPLOYMENT-MILESTONE-JUSTIFICATION.md](docs/deployment/NEXT-DEPLOYMENT-MILESTONE-JUSTIFICATION.md) | Historical |
 | [docs/deployment/NEXT-DEPLOYMENT-MILESTONE-PLAN.md](docs/deployment/NEXT-DEPLOYMENT-MILESTONE-PLAN.md) | Historical |
 | [docs/deployment/OTTO-DEPLOYMENT-CORE-DESIGN.md](docs/deployment/OTTO-DEPLOYMENT-CORE-DESIGN.md) | Active |
