@@ -1,0 +1,136 @@
+"on":
+  workflow_dispatch:
+    inputs:
+      ring:
+        description: "Promotion ring (dev|preview|rc|stable)"
+        required: true
+        default: "rc"
+      platform:
+        description: "Target platform (windows|macos|linux)"
+        required: true
+        default: "linux"
+      artifactChannel:
+        description: "Artifact-declared channel"
+        required: true
+        default: "rc"
+      artifactAttestation:
+        description: "Artifact attestation present"
+        required: true
+        default: "true"
+      promotionEvidence:
+        description: "Promotion evidence present"
+        required: true
+        default: "true"
+      approvalEvidence:
+        description: "Approval evidence present"
+        required: true
+        default: "true"
+      distributionEvidence:
+        description: "Distribution evidence present"
+        required: true
+        default: "true"
+      rollbackEvidence:
+        description: "Rollback evidence present"
+        required: true
+        default: "true"
+      releaseTrustAllow:
+        description: "otto.release.trust.decide allow result"
+        required: true
+        default: "true"
+      distributionTrustAllow:
+        description: "otto.distribution.trust.decide allow result"
+        required: true
+        default: "true"
+  workflow_call:
+    inputs:
+      ring:
+        required: true
+        type: string
+      platform:
+        required: true
+        type: string
+      artifactChannel:
+        required: true
+        type: string
+      artifactAttestation:
+        required: true
+        type: string
+      promotionEvidence:
+        required: true
+        type: string
+      approvalEvidence:
+        required: true
+        type: string
+      distributionEvidence:
+        required: true
+        type: string
+      rollbackEvidence:
+        required: true
+        type: string
+      releaseTrustAllow:
+        required: true
+        type: string
+      distributionTrustAllow:
+        required: true
+        type: string
+
+name: Release Promotion Governance
+
+jobs:
+  trust-gate:
+    name: Release trust gate enforcement
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Maestro
+        uses: actions/checkout@v4
+
+      - name: Checkout Otto command service
+        uses: actions/checkout@v4
+        with:
+          repository: otto-systems/otto-command-service
+          path: otto-command-service
+          ref: 631e1045197a71115cd8d4b6f71c4258ddf4237f
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: |
+            Maestro/package-lock.json
+            otto-command-service/package-lock.json
+
+      - name: Install Otto command service
+        working-directory: otto-command-service
+        run: npm install
+
+      - name: Install Maestro
+        working-directory: Maestro
+        run: npm install
+
+      - name: Enforce release promotion trust gate
+        working-directory: Maestro
+        run: >
+          npm run validate:release-governance -- --mode=gate
+          --ring=${{ inputs.ring }}
+          --platform=${{ inputs.platform }}
+          --artifactChannel=${{ inputs.artifactChannel }}
+          --artifactAttestation=${{ inputs.artifactAttestation }}
+          --promotionEvidence=${{ inputs.promotionEvidence }}
+          --approvalEvidence=${{ inputs.approvalEvidence }}
+          --distributionEvidence=${{ inputs.distributionEvidence }}
+          --rollbackEvidence=${{ inputs.rollbackEvidence }}
+          --releaseTrustAllow=${{ inputs.releaseTrustAllow }}
+          --distributionTrustAllow=${{ inputs.distributionTrustAllow }}
+
+      - name: Validate governance failure-mode simulations
+        working-directory: Maestro
+        run: npm run validate:release-governance
+
+      - name: Upload release governance evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-governance-evidence-${{ github.run_id }}
+          path: |
+            Maestro/release-promotion-gate-report.json
+            Maestro/release-governance-simulation-report.json

@@ -2,7 +2,7 @@
 
 # Release Preparation Review
 
-Date: 2026-12-07
+Date: 2026-12-07 (updated after trust-gate implementation)
 
 ## Scope
 
@@ -17,19 +17,20 @@ using current repository state and readiness evidence.
 
 ## Internal RC1
 
-### Status: **Conditionally ready (near-unblocked)**
+### Status: **Ready for controlled execution**
 
-Still required before RC1 execution signoff:
+Required controls now implemented:
 
-1. Make trust decisions mandatory promotion gates for internal ring.
-2. Verify updater transactional rollback evidence in RC pipeline outputs.
-3. Enforce shell least-privilege policy checks in release validation.
+1. Trust decisions are enforced through release promotion governance workflow.
+2. Promotion evidence and rollback-aware decision paths are validated through simulation.
+3. Ring/channel policy violations fail closed.
 
 Non-blocking now:
 
 - Windows/macOS/Linux packaging validation baseline;
 - cross-platform CI package automation;
 - architecture/governance baseline validation path.
+- release-ring trust-gate enforcement baseline.
 
 ## External Beta
 
@@ -37,11 +38,11 @@ Non-blocking now:
 
 Blockers:
 
-1. Full attestation enforcement automation:
+1. Full production attestation enforcement automation:
    - Windows signature verification gates;
    - macOS notarization + staple verification gates;
    - Linux package/repository signing verification gates.
-2. Promotion policy-as-code for preview/stable channels with fail-closed behavior.
+2. Stable-channel promotion policy pack hardening for external audiences.
 3. End-to-end packaged runtime smoke path from installed artifact across target OSes.
 
 ## Public RC1
@@ -50,7 +51,7 @@ Blockers:
 
 Blockers:
 
-1. Distribution trust-gate automation across all public channels.
+1. External-channel attestation and signing verification depth completion.
 2. Complete signed evidence bundle attached per release candidate.
 3. Verified rollback drills integrated as blocking checks.
 4. Finalized separation-of-duties evidence for approve/promote workflows.

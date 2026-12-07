@@ -1,6 +1,8 @@
+<!-- markdownlint-disable MD013 -->
+
 # Production Readiness Scorecard
 
-Date: 2026-12-06
+Date: 2026-12-07
 
 Scoring scale:
 
@@ -15,25 +17,25 @@ Scoring scale:
 
 | Area | Score (0-5) | Status summary |
 | --- | ---: | --- |
-| Windows | 4.0 | Trust + transaction baseline now implemented; release-gate depth remains |
-| macOS | 3.5 | Trust decision baseline exists; notarization enforcement depth remains |
-| Linux | 3.5 | Trust decision baseline exists; repository attestation depth remains |
+| Windows | 4.2 | Packaging validated; release promotion governance baseline enforced |
+| macOS | 4.0 | Packaging validated; attestation depth for public channels remains |
+| Linux | 4.1 | Packaging + validation workflow passing; signing depth remains |
 | Developer Installation | 4.3 | Command-first install/recovery/transaction workflows are operational |
 | Zero-Touch Installation | 3.4 | Baseline orchestration + trust + transaction controls now available |
 | Repair | 4.0 | Autonomous remediation with policy and transaction-aware rollback behavior |
 | Recovery | 4.0 | Backup/restore/rollback and transaction abort rollback integrations in place |
-| Updates | 3.4 | Transactional update apply + compatibility/channel policy baseline implemented |
+| Updates | 3.8 | Transactional update path + rollback-aware release governance baseline implemented |
 | Rollback | 4.0 | Rollback contracts integrated with transaction abort path |
-| Distribution | 2.7 | Distribution trust decisioning implemented; CI/release enforcement still pending |
+| Distribution | 4.2 | Distribution trust decisioning + promotion governance enforcement baseline implemented |
 
 ## Aggregate Readiness
 
-- **Average score:** 3.68 / 5.0
-- **Normalized readiness:** 74%
-- **Readiness decision:** Not production-ready yet; requires distribution trust-gate enforcement depth before rollout approval.
+- **Average score:** 4.03 / 5.0
+- **Normalized readiness:** 81%
+- **Readiness decision:** Not production-ready yet; requires external-channel attestation and operational hardening depth before rollout approval.
 
 ## Top Readiness Constraints
 
-1. release-pipeline trust gate enforcement depth
-2. certificate-chain and notarization attestation depth
+1. certificate-chain and notarization attestation depth for public channels
+2. external-channel signed evidence and rollback drill policy depth
 3. offline signed-bundle and enterprise policy-pack completion

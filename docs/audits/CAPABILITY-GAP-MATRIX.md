@@ -30,7 +30,7 @@ Date: 2026-12-07
 | Security Sandbox Baseline | Implemented | Current capability + runtime/security baseline validations |
 | Approval and Audit Primitives | Implemented | Current capability + governance validation path |
 | Cross-platform packaging CI (Windows/macOS/Linux) | Implemented | Program state + Linux packaging handoff successful run evidence |
-| Distribution trust-gate enforcement in release promotion | Partially Implemented | Decisions and plans exist; fail-closed promotion enforcement still incomplete |
+| Distribution trust-gate enforcement in release promotion | Implemented baseline | Release promotion governance workflow and simulation enforcement now in place |
 | Updater transactional + rollback hardening for release-grade channels | Partially Implemented | Baseline present; production-grade evidence gates remain |
 | Shell least-privilege enforcement as release gate | Partially Implemented | Identified as remaining blocker in RC readiness docs |
 | Linux package/repository signing enforcement | Partially Implemented | Build/verify baseline complete; signing gates pending |
@@ -47,5 +47,5 @@ Date: 2026-12-07
 ## Gap Summary
 
 - **Implemented:** strong platform and foundational profile/workbench baseline.
-- **Largest partial gap:** release governance enforcement (trust gate + attestation + updater/shell policy depth).
+- **Largest partial gap:** external-channel attestation depth and stable policy-pack hardening.
 - **Highest blocked area:** managed-agent runtime/orchestration pending governance ratification artifacts.

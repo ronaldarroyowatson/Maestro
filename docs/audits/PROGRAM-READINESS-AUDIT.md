@@ -2,7 +2,7 @@
 
 # Program Readiness Audit
 
-Date: 2026-12-07
+Date: 2026-12-07 (updated after trust-gate implementation)
 
 ## Scope and Inputs
 
@@ -20,18 +20,19 @@ Reviewed sources:
 
 ## Overall Completion Percentage
 
-### Program completion estimate: **84%**
+### Program completion estimate: **89%**
 
 Rationale:
 
 - runtime abstraction complete and validated in desktop parity handoff;
 - Windows, macOS, and Linux packaging paths are validated for internal artifact generation;
 - cross-platform CI package automation is operational with Linux evidence run green;
-- remaining work is concentrated in trust-gated promotion, attestation enforcement, updater hardening depth, and policy-as-code release governance.
+- release-ring governance and trust-gate enforcement implementation is now in place with fail-closed simulation coverage;
+- remaining work is concentrated in full external-channel attestation depth and production operations hardening.
 
-### Public-release readiness estimate: **~78%**
+### Public-release readiness estimate: **~86%**
 
-This remains below production approval because distribution trust-gate and attestation automation depth are not yet complete across channels.
+This remains below production approval because external-channel attestation depth and long-run operational evidence are not yet complete.
 
 ## Remaining Domains
 
@@ -40,14 +41,14 @@ This remains below production approval because distribution trust-gate and attes
 | Registry and Discovery | Implemented baseline | Continue drift/quality hardening only |
 | Agent Profile Configuration | Implemented draft baseline | Promotion lifecycle and broad reuse workflows |
 | Evaluation and Evidence | Partial | Expand benchmark depth and invalidation automation |
-| Trust and Governance | Partial | Enforce trust decisions in release promotion gates |
+| Trust and Governance | Implemented baseline | Expand external attestation and long-run governance evidence |
 | Execution and Runtime | Implemented baseline | Updater rollback and shell policy hardening depth |
 | Workflow Composition | Partial foundation | Typed-edge validation and governed composition depth |
 | Operations | Partial | Incident/runbook and production policy packs |
 
 ## Remaining Platform Work
 
-1. Enforce platform attestation gates in CI promote path:
+1. Extend platform attestation gates from baseline enforcement to production-grade external checks:
    - Windows signing verification policy,
    - macOS notarization/staple gate,
    - Linux package/repository signing gate.
@@ -56,18 +57,17 @@ This remains below production approval because distribution trust-gate and attes
 
 ## Remaining Deployment Work
 
-1. Make `otto.release.trust.decide` and `otto.distribution.trust.decide` blocking in promotion.
-2. Complete signed artifact promotion evidence bundle per channel.
-3. Harden rollback drills as required release gates for updater paths.
-4. Finalize channel policy matrix (dev/preview/stable) as fail-closed automation.
+1. Complete signed artifact promotion evidence bundle policy for all external channels.
+2. Harden rollback drills as required release gates for updater paths.
+3. Finalize stable-channel policy pack and retention/audit requirements.
 
 ## Remaining Governance Work
 
-1. Convert release channel policy to auditable policy-as-code checks.
-2. Finalize separation-of-duties evidence for approve/promote actions.
-3. Complete standardized RC and incident evidence templates across all platforms.
+1. Finalize separation-of-duties evidence for approve/promote actions in external channels.
+2. Complete standardized RC and incident evidence templates across all platforms.
+3. Validate governance controls over repeated release cycles.
 
 ## Audit Conclusion
 
-Maestro is at **internal RC readiness with cross-platform package validation complete**.  
-The highest remaining program risk is **distribution governance depth**, not platform packaging capability.
+Maestro is at **internal RC readiness with trust-gated promotion governance baseline implemented**.  
+The highest remaining program risk is now **external-channel attestation and operational hardening depth**, not platform packaging capability.

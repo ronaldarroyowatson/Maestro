@@ -1,3 +1,5 @@
+<!-- markdownlint-disable MD013 -->
+
 # Release Pipeline
 
 Date: 2026-12-06
@@ -28,10 +30,15 @@ Produce release artifacts that are built, signed, verified, promoted, released, 
 1. Validate trust gate decisions:
    - `otto.release.trust.decide`
    - `otto.distribution.trust.decide`
-2. Verify transaction-safety hooks for updater path:
+2. Validate attestation and evidence command families:
+   - `otto.release.attest.collect.v1`
+   - `otto.release.evidence.validate.v1`
+   - `otto.release.promote.decide.v1`
+   - `otto.release.rollback.request.v1`
+3. Verify transaction-safety hooks for updater path:
    - begin/update apply/commit
    - abort + rollback path on failure
-3. Validate shell policy controls (least-privilege command and URL policy).
+4. Validate shell policy controls (least-privilege command and URL policy).
 
 ## Stage 4 — Promote
 
@@ -63,3 +70,8 @@ Produce release artifacts that are built, signed, verified, promoted, released, 
 - [ ] Architecture/governance validations green.
 - [ ] Cross-platform readiness report attached.
 
+## Governance Enforcement Workflow
+
+Pipeline trust-gate enforcement is implemented in:
+
+- [release-promotion-governance.yml](../../.github/workflows/release-promotion-governance.yml)
