@@ -152,7 +152,7 @@ jobs:
         working-directory: Maestro
         run: |
           set -euxo pipefail
-          sudo apt-get install -y "$DEB"
+          sudo apt-get install -y "./$DEB"
           PACKAGE_NAME=$(dpkg-deb -f "$DEB" Package)
           dpkg -s "$PACKAGE_NAME" | tee linux-deb-install-status.txt
           dpkg -L "$PACKAGE_NAME" | tee linux-deb-installed-files.txt
