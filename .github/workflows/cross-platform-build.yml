@@ -1,6 +1,6 @@
 name: Cross-Platform Build and Validation
 
-on:
+"on":
   pull_request:
   push:
     branches:

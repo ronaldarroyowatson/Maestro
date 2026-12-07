@@ -1,6 +1,6 @@
 ---
 name: Architecture Governance
-on:
+"on":
   pull_request:
   push:
     branches:
