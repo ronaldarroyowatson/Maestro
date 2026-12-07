@@ -1,6 +1,14 @@
+<!-- markdownlint-disable MD024 -->
+
 # Deployment Program Roadmap
 
 Date: 2026-12-06
+
+## Current milestone selection update (2026-12-07)
+
+With cross-platform packaging validation complete, the single next milestone is:
+
+- [Distribution Trust-Gate and Attestation Enforcement V1](../governance/NEXT-PROGRAM-MILESTONE.md)
 
 ## Phase 1 — Packaging
 

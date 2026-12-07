@@ -10,6 +10,12 @@
 
 Maestro has an implemented runtime foundation, feature-first modules, discovery, graph/workflow primitives, security support, Otto integration contracts, and validation evidence. It is currently maturing from discovery and runtime stabilization toward the Agent Development Workbench and governed profile lifecycle.
 
+Program readiness update (2026-12-07):
+
+- Windows, macOS, and Linux packaging validation baselines are complete for internal artifact generation.
+- Cross-platform CI packaging automation is operational.
+- The primary remaining gap is release governance depth (trust-gated promotion + attestation enforcement), not platform packaging capability.
+
 Foundation progress: design tokens, reusable foundation component classes,
 the accessible application shell, contract-derived navigation, responsive
 navigation, reduced-motion support, and forced-colors support are complete.
@@ -147,3 +153,11 @@ Every phase advances:
 - Do not implement direct APIs or Maestro-private infrastructure.
 - Build thin vertical slices; deepen only after the slice passes end-to-end and failure-mode validation.
 - Record waivers, owners, expiry, and ADR decisions for every deviation.
+
+## Immediate next milestone
+
+The next program milestone is:
+
+- [Distribution Trust-Gate and Attestation Enforcement V1](docs/governance/NEXT-PROGRAM-MILESTONE.md)
+
+This milestone is prioritized because it yields the highest release-readiness gain by converting validated cross-platform packaging into governed promotable releases.
