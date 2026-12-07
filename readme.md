@@ -152,6 +152,12 @@ npm run typecheck
 npm test
 ```
 
+For cross-repository parity validation, use:
+
+- [Workspace Compatibility Matrix](WORKSPACE-COMPATIBILITY-MATRIX.md)
+- [Multi-Repository Sync Procedure](MULTI-REPO-SYNC-PROCEDURE.md)
+- [Otto Command Inventory](OTTO-COMMAND-INVENTORY.md)
+
 ## Development and contribution
 
 Before changing code or documentation, read [AI_AGENT.md](AI_AGENT.md), [CONTRIBUTING.md](CONTRIBUTING.md), and [.github/copilot-instructions.md](.github/copilot-instructions.md).
