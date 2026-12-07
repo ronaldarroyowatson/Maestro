@@ -6,12 +6,12 @@ Date: 2026-12-06
 
 ## Summary
 
-- Total Markdown documents: **277**
+- Total Markdown documents: **280**
 
 | Classification | Count |
 | --- | ---: |
-| Active | 82 |
-| Historical | 149 |
+| Active | 83 |
+| Historical | 151 |
 | Permanent | 45 |
 | Superseded | 1 |
 
@@ -130,7 +130,10 @@ Date: 2026-12-06
 | [docs/deployment/INSTALLER-PARITY-ANALYSIS.md](docs/deployment/INSTALLER-PARITY-ANALYSIS.md) | Historical |
 | [docs/deployment/INSTALLER-PROGRAM-HANDOFF.md](docs/deployment/INSTALLER-PROGRAM-HANDOFF.md) | Historical |
 | [docs/deployment/INSTALLER-READINESS-SCORECARD.md](docs/deployment/INSTALLER-READINESS-SCORECARD.md) | Historical |
+| [docs/deployment/LINUX-PACKAGING-DECISION.md](docs/deployment/LINUX-PACKAGING-DECISION.md) | Active |
+| [docs/deployment/LINUX-PACKAGING-HANDOFF.md](docs/deployment/LINUX-PACKAGING-HANDOFF.md) | Historical |
 | [docs/deployment/LINUX-PACKAGING-STRATEGY.md](docs/deployment/LINUX-PACKAGING-STRATEGY.md) | Active |
+| [docs/deployment/LINUX-PLATFORM-READINESS.md](docs/deployment/LINUX-PLATFORM-READINESS.md) | Historical |
 | [docs/deployment/MAESTRO-DEPLOYMENT-ARCHITECTURE.md](docs/deployment/MAESTRO-DEPLOYMENT-ARCHITECTURE.md) | Active |
 | [docs/deployment/MAESTRO-DESKTOP-RC1-ASSESSMENT.md](docs/deployment/MAESTRO-DESKTOP-RC1-ASSESSMENT.md) | Historical |
 | [docs/deployment/maestro-durable-installer-url-verification.md](docs/deployment/maestro-durable-installer-url-verification.md) | Historical |

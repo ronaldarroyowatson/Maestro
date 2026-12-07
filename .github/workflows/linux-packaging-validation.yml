@@ -1,0 +1,197 @@
+name: Linux Packaging and Validation
+
+"on":
+  pull_request:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  linux-packaging-validation:
+    name: Linux packaging foundation
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Maestro
+        uses: actions/checkout@v4
+        with:
+          path: Maestro
+
+      - name: Checkout Otto Protocol
+        uses: actions/checkout@v4
+        with:
+          repository: otto-systems/otto-protocol
+          path: otto-protocol
+
+      - name: Checkout Otto command service
+        uses: actions/checkout@v4
+        with:
+          repository: otto-systems/otto-command-service
+          ref: 631e1045197a71115cd8d4b6f71c4258ddf4237f
+          path: otto-command-service
+
+      - name: Checkout Otto Update
+        uses: actions/checkout@v4
+        with:
+          repository: otto-systems/otto-update
+          ref: 1fbe46b477b51c8f1b2ccfcd8023c1d472aff4a8
+          path: otto-update
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            Maestro/package-lock.json
+            otto-command-service/package-lock.json
+            otto-update/package-lock.json
+
+      - name: Install Linux packaging dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libwebkit2gtk-4.1-dev \
+            libayatana-appindicator3-dev \
+            libxdo-dev \
+            libssl-dev \
+            librsvg2-dev \
+            libfuse2 \
+            patchelf \
+            rpm \
+            dpkg-dev \
+            fakeroot
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Install Otto Protocol
+        working-directory: otto-protocol
+        run: npm ci
+
+      - name: Install Otto command service
+        working-directory: otto-command-service
+        run: npm ci
+
+      - name: Install Otto Update
+        working-directory: otto-update
+        run: npm ci
+
+      - name: Install Maestro
+        working-directory: Maestro
+        run: npm ci
+
+      - name: Generate Otto command surfaces
+        working-directory: otto-command-service
+        run: npm run generate:surfaces
+
+      - name: Verify Otto generated surfaces
+        working-directory: otto-update
+        run: git diff --exit-code -- src/generated_api/index.ts src/generated_cli/index.ts
+
+      - name: Validate Otto compatibility baseline
+        working-directory: otto-command-service
+        run: |
+          npm run typecheck
+          npm test -- tests/serviceParityCommands.test.ts tests/deploymentCoreCommands.test.ts tests/recoveryCoreCommands.test.ts tests/trustTransactionHardeningCommands.test.ts tests/autonomousRemediationCommands.test.ts tests/observabilityCommands.test.ts
+
+      - name: Validate Otto Update compatibility baseline
+        working-directory: otto-update
+        run: |
+          npm run typecheck
+          npm test
+
+      - name: Validate Maestro governance and runtime baseline
+        working-directory: Maestro
+        run: |
+          npm run typecheck
+          npm test -- tests/runtime/runtime-adapters.test.ts tests/runtime/runtime-parity.test.ts tests/command-architecture-parity.test.ts tests/maestro-ui-runtime.test.ts
+          npm run generate:parity
+          npm run validate:architecture
+          npm run validate:governance
+
+      - name: Build Linux packages
+        working-directory: Maestro
+        run: npm run tauri:build -- --bundles appimage,deb,rpm
+
+      - name: Collect package paths
+        working-directory: Maestro
+        run: |
+          set -euxo pipefail
+          APPIMAGE=$(find src-tauri/target/release/bundle -type f -name '*.AppImage' | head -n 1)
+          DEB=$(find src-tauri/target/release/bundle -type f -name '*.deb' | head -n 1)
+          RPM=$(find src-tauri/target/release/bundle -type f -name '*.rpm' | head -n 1)
+          echo "APPIMAGE=$APPIMAGE" >> "$GITHUB_ENV"
+          echo "DEB=$DEB" >> "$GITHUB_ENV"
+          echo "RPM=$RPM" >> "$GITHUB_ENV"
+
+      - name: Verify package integrity and metadata
+        working-directory: Maestro
+        run: |
+          set -euxo pipefail
+          test -f "$APPIMAGE"
+          test -f "$DEB"
+          test -f "$RPM"
+          sha256sum "$APPIMAGE" "$DEB" "$RPM" | tee linux-package-checksums.txt
+          file "$APPIMAGE" "$DEB" "$RPM" | tee linux-package-file-types.txt
+          dpkg-deb --info "$DEB" | tee linux-deb-info.txt
+          rpm -qpi "$RPM" | tee linux-rpm-info.txt
+
+      - name: Validate AppImage launch metadata
+        working-directory: Maestro
+        run: |
+          set -euxo pipefail
+          chmod +x "$APPIMAGE"
+          "$APPIMAGE" --appimage-version | tee linux-appimage-version.txt
+
+      - name: Validate DEB install and uninstall
+        working-directory: Maestro
+        run: |
+          set -euxo pipefail
+          sudo apt-get install -y "$DEB"
+          PACKAGE_NAME=$(dpkg-deb -f "$DEB" Package)
+          dpkg -s "$PACKAGE_NAME" | tee linux-deb-install-status.txt
+          dpkg -L "$PACKAGE_NAME" | tee linux-deb-installed-files.txt
+          sudo apt-get remove -y "$PACKAGE_NAME"
+          if dpkg -s "$PACKAGE_NAME" >/dev/null 2>&1; then
+            echo "Package still installed after remove" >&2
+            exit 1
+          fi
+
+      - name: Validate RPM package metadata and signature state
+        working-directory: Maestro
+        run: |
+          set -euxo pipefail
+          rpm -Kv "$RPM" | tee linux-rpm-signature-check.txt
+
+      - name: Upload Linux package artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-packages-${{ github.sha }}
+          path: |
+            Maestro/src-tauri/target/release/bundle/appimage/*
+            Maestro/src-tauri/target/release/bundle/deb/*
+            Maestro/src-tauri/target/release/bundle/rpm/*
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload Linux validation evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-validation-evidence-${{ github.sha }}
+          path: |
+            Maestro/linux-package-checksums.txt
+            Maestro/linux-package-file-types.txt
+            Maestro/linux-deb-info.txt
+            Maestro/linux-rpm-info.txt
+            Maestro/linux-appimage-version.txt
+            Maestro/linux-deb-install-status.txt
+            Maestro/linux-deb-installed-files.txt
+            Maestro/linux-rpm-signature-check.txt
+            Maestro/GUI-CLI-PARITY.json
+          if-no-files-found: error
+          retention-days: 14
