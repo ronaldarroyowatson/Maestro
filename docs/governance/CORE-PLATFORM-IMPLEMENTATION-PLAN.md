@@ -8,7 +8,7 @@
 
 This plan is retained as legacy planning history and is not active Maestro scope guidance.
 
-**Authority:** [PROJECT-VISION-DRAFT.md](../../PROJECT-VISION-DRAFT.md)
+**Authority:** [PROJECT-VISION-DRAFT.md](../historical/PROJECT-VISION-DRAFT.md)
 
 **Roadmap authority:** [IMPLEMENTATION-ROADMAP.md](IMPLEMENTATION-ROADMAP.md)
 

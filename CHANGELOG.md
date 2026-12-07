@@ -297,7 +297,7 @@
   - `features/authorization/services/authorization-engine/index.ts`
   - `features/authorization/index.ts`
 - Added [MAESTRO_FOUNDATION.md](MAESTRO_FOUNDATION.md) as the ratification-candidate root governing document for Maestro product, architecture, design, security, and AI contribution guidance.
-- Added the first-pass documentation audit in [docs/MAESTRO-DOCUMENTATION-AUDIT.md](docs/MAESTRO-DOCUMENTATION-AUDIT.md).
+- Added the first-pass documentation audit in [docs/MAESTRO-DOCUMENTATION-AUDIT.md](docs/audits/MAESTRO-DOCUMENTATION-AUDIT.md).
 - Added canonical [PRODUCT_REQUIREMENTS.md](PRODUCT_REQUIREMENTS.md) derived from the Foundation.
 - Added canonical [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md), [AI_AGENT.md](AI_AGENT.md), and [ARCHITECTURE.md](ARCHITECTURE.md) documentation derived from the Foundation.
 - Updated [SECURITY.md](SECURITY.md) and [ROADMAP.md](ROADMAP.md) to align with the Foundation maturity and governance model.

@@ -8,6 +8,15 @@ Builders discover and configure resources, work in the Agent Development Workben
 
 The Agent Profile is the primary governed object. Otto is the infrastructure platform and Maestro is the AI capability platform.
 
+## Documentation architecture
+
+Repository documentation is organized under [docs/](docs/):
+
+- [Documentation entry point](docs/README.md)
+- [Document inventory](docs/governance/DOCUMENT-INVENTORY.md)
+- [Document information architecture](docs/governance/DOCUMENT-INFORMATION-ARCHITECTURE.md)
+- [Document lifecycle policy](docs/governance/DOCUMENT-LIFECYCLE-POLICY.md)
+
 ## Foundation and documentation hierarchy
 
 Start with:
@@ -57,58 +66,58 @@ Historical governance context is maintained in:
   authorization foundation plan and scope.
 - [CORE-PLATFORM-HANDOFF.md](docs/governance/CORE-PLATFORM-HANDOFF.md) -
   authorization implementation, debt review, and next-sprint recommendation.
-- [VERTICAL-SLICE-IMPLEMENTATION-PLAN.md](VERTICAL-SLICE-IMPLEMENTATION-PLAN.md) -
+- [VERTICAL-SLICE-IMPLEMENTATION-PLAN.md](docs/historical/VERTICAL-SLICE-IMPLEMENTATION-PLAN.md) -
   implementation plan for the provider/model registry vertical slice.
-- [VERTICAL-SLICE-HANDOFF.md](VERTICAL-SLICE-HANDOFF.md) -
+- [VERTICAL-SLICE-HANDOFF.md](docs/historical/VERTICAL-SLICE-HANDOFF.md) -
   completed vertical slice, UX review, architecture review, and next sprint.
 
 Post-governance domain foundation:
 
-- [POST-GOVERNANCE-READINESS-REVIEW.md](POST-GOVERNANCE-READINESS-REVIEW.md)
-- [VERTICAL-SLICE-RECOMMENDATION.md](VERTICAL-SLICE-RECOMMENDATION.md)
-- [DOMAIN-FOUNDATION-HANDOFF.md](DOMAIN-FOUNDATION-HANDOFF.md)
+- [POST-GOVERNANCE-READINESS-REVIEW.md](docs/audits/POST-GOVERNANCE-READINESS-REVIEW.md)
+- [VERTICAL-SLICE-RECOMMENDATION.md](docs/historical/VERTICAL-SLICE-RECOMMENDATION.md)
+- [DOMAIN-FOUNDATION-HANDOFF.md](docs/historical/DOMAIN-FOUNDATION-HANDOFF.md)
 
 Primary Prompt Library domain:
 
-- [DOMAIN-READINESS-REVIEW.md](DOMAIN-READINESS-REVIEW.md)
-- [PRIMARY-DOMAIN-SELECTION.md](PRIMARY-DOMAIN-SELECTION.md)
-- [PRIMARY-DOMAIN-IMPLEMENTATION-PLAN.md](PRIMARY-DOMAIN-IMPLEMENTATION-PLAN.md)
-- [PRIMARY-DOMAIN-HANDOFF.md](PRIMARY-DOMAIN-HANDOFF.md)
+- [DOMAIN-READINESS-REVIEW.md](docs/audits/DOMAIN-READINESS-REVIEW.md)
+- [PRIMARY-DOMAIN-SELECTION.md](docs/historical/PRIMARY-DOMAIN-SELECTION.md)
+- [PRIMARY-DOMAIN-IMPLEMENTATION-PLAN.md](docs/historical/PRIMARY-DOMAIN-IMPLEMENTATION-PLAN.md)
+- [PRIMARY-DOMAIN-HANDOFF.md](docs/historical/PRIMARY-DOMAIN-HANDOFF.md)
 
 Next Maestro domain planning:
 
-- [DOMAIN-DEPENDENCY-ANALYSIS.md](DOMAIN-DEPENDENCY-ANALYSIS.md)
-- [MAESTRO-CAPABILITY-MAP.md](MAESTRO-CAPABILITY-MAP.md)
-- [NEXT-DOMAIN-RECOMMENDATION.md](NEXT-DOMAIN-RECOMMENDATION.md)
-- [NEXT-DOMAIN-IMPLEMENTATION-PLAN.md](NEXT-DOMAIN-IMPLEMENTATION-PLAN.md)
+- [DOMAIN-DEPENDENCY-ANALYSIS.md](docs/historical/DOMAIN-DEPENDENCY-ANALYSIS.md)
+- [MAESTRO-CAPABILITY-MAP.md](docs/architecture/MAESTRO-CAPABILITY-MAP.md)
+- [NEXT-DOMAIN-RECOMMENDATION.md](docs/historical/NEXT-DOMAIN-RECOMMENDATION.md)
+- [NEXT-DOMAIN-IMPLEMENTATION-PLAN.md](docs/historical/NEXT-DOMAIN-IMPLEMENTATION-PLAN.md)
 
 Context Library domain:
 
-- [CONTEXT-LIBRARY-HANDOFF.md](CONTEXT-LIBRARY-HANDOFF.md)
+- [CONTEXT-LIBRARY-HANDOFF.md](docs/historical/CONTEXT-LIBRARY-HANDOFF.md)
 
 Post-Context domain planning:
 
-- [POST-CONTEXT-CAPABILITY-REVIEW.md](POST-CONTEXT-CAPABILITY-REVIEW.md)
-- [NEXT-DOMAIN-JUSTIFICATION.md](NEXT-DOMAIN-JUSTIFICATION.md)
+- [POST-CONTEXT-CAPABILITY-REVIEW.md](docs/architecture/POST-CONTEXT-CAPABILITY-REVIEW.md)
+- [NEXT-DOMAIN-JUSTIFICATION.md](docs/historical/NEXT-DOMAIN-JUSTIFICATION.md)
 
 Workbench domain:
 
-- [WORKBENCH-HANDOFF.md](WORKBENCH-HANDOFF.md)
-- [GUI-CLI-PARITY-AUDIT.md](GUI-CLI-PARITY-AUDIT.md)
-- [COMMAND-ARCHITECTURE-REMEDIATION-PLAN.md](COMMAND-ARCHITECTURE-REMEDIATION-PLAN.md)
-- [GUI-CLI-PARITY-AUDIT-V2.md](GUI-CLI-PARITY-AUDIT-V2.md)
-- [ARCHITECTURE-LAWS.md](ARCHITECTURE-LAWS.md)
-- [ARCHITECTURE-COMPLIANCE-BASELINE.md](ARCHITECTURE-COMPLIANCE-BASELINE.md)
-- [APPROVED-ARCHITECTURE-EXEMPTIONS.md](APPROVED-ARCHITECTURE-EXEMPTIONS.md)
+- [WORKBENCH-HANDOFF.md](docs/runtime/WORKBENCH-HANDOFF.md)
+- [GUI-CLI-PARITY-AUDIT.md](docs/runtime/GUI-CLI-PARITY-AUDIT.md)
+- [COMMAND-ARCHITECTURE-REMEDIATION-PLAN.md](docs/architecture/COMMAND-ARCHITECTURE-REMEDIATION-PLAN.md)
+- [GUI-CLI-PARITY-AUDIT-V2.md](docs/runtime/GUI-CLI-PARITY-AUDIT-V2.md)
+- [ARCHITECTURE-LAWS.md](docs/architecture/ARCHITECTURE-LAWS.md)
+- [ARCHITECTURE-COMPLIANCE-BASELINE.md](docs/architecture/ARCHITECTURE-COMPLIANCE-BASELINE.md)
+- [APPROVED-ARCHITECTURE-EXEMPTIONS.md](docs/architecture/APPROVED-ARCHITECTURE-EXEMPTIONS.md)
 - [GUI-CLI-PARITY.json](GUI-CLI-PARITY.json)
 
 Post-compliance planning and execution package:
 
-- [ROADMAP-PROGRESS-ASSESSMENT.md](ROADMAP-PROGRESS-ASSESSMENT.md)
-- [NEXT-CAPABILITY-ANALYSIS.md](NEXT-CAPABILITY-ANALYSIS.md)
-- [NEXT-SPRINT-RECOMMENDATION.md](NEXT-SPRINT-RECOMMENDATION.md)
-- [NEXT-SPRINT-IMPLEMENTATION-PLAN.md](NEXT-SPRINT-IMPLEMENTATION-PLAN.md)
-- [NEXT-SPRINT-HANDOFF.md](NEXT-SPRINT-HANDOFF.md)
+- [ROADMAP-PROGRESS-ASSESSMENT.md](docs/audits/ROADMAP-PROGRESS-ASSESSMENT.md)
+- [NEXT-CAPABILITY-ANALYSIS.md](docs/architecture/NEXT-CAPABILITY-ANALYSIS.md)
+- [NEXT-SPRINT-RECOMMENDATION.md](docs/historical/NEXT-SPRINT-RECOMMENDATION.md)
+- [NEXT-SPRINT-IMPLEMENTATION-PLAN.md](docs/historical/NEXT-SPRINT-IMPLEMENTATION-PLAN.md)
+- [NEXT-SPRINT-HANDOFF.md](docs/historical/NEXT-SPRINT-HANDOFF.md)
 
 Maestro agent governance is maintained in:
 
@@ -154,9 +163,9 @@ npm test
 
 For cross-repository parity validation, use:
 
-- [Workspace Compatibility Matrix](WORKSPACE-COMPATIBILITY-MATRIX.md)
-- [Multi-Repository Sync Procedure](MULTI-REPO-SYNC-PROCEDURE.md)
-- [Otto Command Inventory](OTTO-COMMAND-INVENTORY.md)
+- [Workspace Compatibility Matrix](docs/audits/WORKSPACE-COMPATIBILITY-MATRIX.md)
+- [Multi-Repository Sync Procedure](docs/historical/MULTI-REPO-SYNC-PROCEDURE.md)
+- [Otto Command Inventory](docs/governance/OTTO-COMMAND-INVENTORY.md)
 
 ## Development and contribution
 
