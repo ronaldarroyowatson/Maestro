@@ -2,7 +2,7 @@
 
 # Linux Platform Readiness
 
-Date: 2026-12-06
+Date: 2026-12-07
 
 ## Objective
 
@@ -71,3 +71,9 @@ Linux automation is implemented in:
 - `.github/workflows/linux-packaging-validation.yml`
 
 This workflow is artifact-only and does not publish public releases.
+
+Latest execution evidence:
+
+- Workflow run: <https://github.com/ronaldarroyowatson/Maestro/actions/runs/47742554408>
+- Conclusion: success
+- Outputs: AppImage, DEB, RPM plus Linux validation evidence artifacts
